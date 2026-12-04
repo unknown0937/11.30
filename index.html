@@ -491,7 +491,7 @@ body.playing .intro{display:none}
 
     <!-- 상태바 -->
     <div class="status">
-      <span>11:30</span>
+      <span id="sbClock">11:30</span>
       <span class="r">
         <svg width="17" height="12" viewBox="0 0 17 12"><path fill="#fff" d="M8.5 2.3c2.4 0 4.6.9 6.3 2.5L16 3.6C14 1.6 11.4.5 8.5.5S3 1.6 1 3.6l1.2 1.2C3.9 3.2 6.1 2.3 8.5 2.3zm0 3.5c1.4 0 2.7.5 3.7 1.4l1.2-1.2C12.2 4.9 10.4 4.1 8.5 4.1S4.8 4.9 3.6 6l1.2 1.2c1-.9 2.3-1.4 3.7-1.4zm0 3.4c-.6 0-1.1.2-1.4.6l1.4 1.4 1.4-1.4c-.3-.4-.8-.6-1.4-.6z"/></svg>
         <span>23%</span><span class="bat"><i></i></span>
@@ -515,8 +515,8 @@ body.playing .intro{display:none}
     <section id="lock" class="view wall">
       <div class="lock-top">
         <div class="lock-ic">🔒</div>
-        <div class="lock-date">10월 30일 목요일</div>
-        <div class="lock-clock">11:30</div>
+        <div class="lock-date" id="lockDate">10월 30일 목요일</div>
+        <div class="lock-clock" id="lockClock">11:30</div>
       </div>
       <div class="notis">
         <div class="noti" data-open="kakao">
@@ -1122,8 +1122,22 @@ function newGame(name) {
     tries: 3, wrong: [], over: false,
     revealed: false, phase: 'guess',   // guess → answer(고백에 대답) → done
     pending: null, timers: [],
+    t0: Date.now(),       // 게임 시계: 이름을 넣은 순간이 밤 11:30이고, 그 뒤로 실제 시간만큼 흘러간다
   };
 }
+/* ===================== 게임 시계 ===================== */
+const gameMin = () => 23 * 60 + 30 + (S ? Math.floor((Date.now() - S.t0) / 60000) : 0);
+function clockText(ampm) {
+  const m = gameMin(), h = Math.floor(m / 60) % 24, mm = String(m % 60).padStart(2, '0');
+  return (ampm ? (h < 12 ? '오전 ' : '오후 ') : '') + (h % 12 || 12) + ':' + mm;
+}
+const stamp = () => clockText(true);   // 메시지·통화 기록에 찍히는 시각 (예: 오후 11:37, 자정 넘으면 오전 12:03)
+function tickClock() {
+  const t = clockText(false);
+  $('#sbClock').textContent = t; $('#lockClock').textContent = t;
+  $('#lockDate').textContent = gameMin() >= 24 * 60 ? '10월 31일 금요일' : '10월 30일 목요일';
+}
+setInterval(tickClock, 1000);
 /* 내 인스타 아이디: 한글 이름을 영어 발음대로 (예: 수진 → sujin). 미지만 mejee */
 const RR = {
   ini: ['g', 'kk', 'n', 'd', 'tt', 'r', 'm', 'b', 'pp', 's', 'ss', '', 'j', 'jj', 'ch', 'k', 't', 'p', 'h'],
@@ -1209,9 +1223,22 @@ $('#nameForm').addEventListener('submit', e => {
   if (!name) { inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); inp.focus(); return; }
   inp.blur();
   newGame(name);
+  tickClock();
   renderHome();
   show('lock');
+  /* 희승(차단한 사람)에게서 11:35, 11:40에 문자가 온다. 한 줄씩 2초 간격으로 온다. 답장은 할 수 없다 */
+  S.timers.push(setTimeout(() => heeseung(['그냥 밤이라서 그런가', '좀 보고 싶네']), 5 * 60000));
+  S.timers.push(setTimeout(() => heeseung(['…너는 벌써 나 다 잊었지?', '늦게 연락해서 미안. 이제 진짜 연락 안 할게', '어차피 안 읽겠지만']), 10 * 60000));
 });
+function heeseung(lines) {
+  const g = S;
+  lines.forEach((text, i) => S.timers.push(setTimeout(() => {
+    if (S !== g) return;
+    (S.hsMsgs = S.hsMsgs || []).push({ text, time: stamp() });
+    S.hsUnread = 1; S.badges.sms = (S.badges.sms || 0) + 1; renderHome(); if (inApp('sms')) renderApp();
+    if (S.unblocked) banner('<div class="ni ic-sms mini"></div>', '희승', esc(text), () => openApp('sms', 'thread', 'hs'));
+  }, i * 2000)));
+}
 
 /* ===================== 화면 1: 잠금화면 ===================== */
 $('#lock').addEventListener('click', e => {
@@ -1250,14 +1277,6 @@ function checkCode() {
     renderHome(); show('home');
     if (S.unread.sunoo) scheduleNudge('sunoo');
     if (!S.dmTimer) { S.dmTimer = true; const g = S; S.timers.push(setTimeout(() => { if (S === g) receiveDM(); }, 30000)); }
-    /* 희승(차단한 사람)에게서 5분, 10분 뒤 문자가 온다. 답장은 할 수 없다 */
-    if (!S.hsTimer) {
-      S.hsTimer = true; const g = S;
-      const hs = lines => { if (S !== g) return; (S.hsMsgs = S.hsMsgs || []).push(...lines); S.hsUnread = 1; S.badges.sms = (S.badges.sms || 0) + 1; renderHome(); if (inApp('sms')) renderApp();
-        if (S.unblocked) banner('<div class="ni ic-sms mini"></div>', '희승', esc(lines[lines.length - 1]), () => openApp('sms', 'thread', 'hs')); };
-      S.timers.push(setTimeout(() => hs(['그냥 밤이라서 그런가', '좀 보고 싶네']), 5 * 60000));
-      S.timers.push(setTimeout(() => hs(['…너는 벌써 나 다 잊었지?', '늦게 연락해서 미안. 이제 진짜 연락 안 할게', '어차피 안 읽겠지만']), 10 * 60000));
-    }
     if (!S.lonelyTimer) { S.lonelyTimer = true; const g = S; S.timers.push(setInterval(() => { if (S === g) lonelyTick(); }, 5000)); }
     const app = S.pending;
     if (app) setTimeout(() => app === 'kakao' ? openApp('kakao', 'chat', 'sunoo') : openApp(app), 450);
@@ -1309,8 +1328,8 @@ const head = (title, right = '') => `<header class="ah"><button class="ab" data-
 const tabs = (items, on) => `<nav class="tabs">${items.map(([icon, label, page]) =>
   `<button class="tab ${page === on ? 'on' : ''}" ${page ? `data-tab="${page}"` : `data-toast="준비 중인 기능입니다"`}><b>${icon}</b>${label}</button>`).join('')}</nav>`;
 const sys = text => ({ t: 'sys', text });
-const them = (name, text, time = '오후 11:30') => ({ t: 'them', name, text, time });
-const me = (text, time = '오후 11:30') => ({ t: 'me', text, time });
+const them = (name, text, time = stamp()) => ({ t: 'them', name, text, time });
+const me = (text, time = stamp()) => ({ t: 'me', text, time });
 
 /* ===================== 카카오톡 ===================== */
 const TODAY = '2025년 10월 30일 목요일';
@@ -2233,7 +2252,7 @@ function endCall(kind) {
   const name = hidden ? '발신번호 표시제한' : CHARS[c.who].label;
   const dur = `${Math.floor(c.sec / 60)}:${String(c.sec % 60).padStart(2, '0')}`;
   const missed = kind !== 'talked';
-  S.calls.unshift([name, missed ? (kind === 'declined' ? '휴대전화 · 거절' : '휴대전화 · 부재중') : `휴대전화 · 수신 (${dur})`, '오후 11:30', missed]);
+  S.calls.unshift([name, missed ? (kind === 'declined' ? '휴대전화 · 거절' : '휴대전화 · 부재중') : `휴대전화 · 수신 (${dur})`, stamp(), missed]);
   if (missed) { S.badges.phone++; renderHome(); }
   if (inApp('phone')) renderApp();
   if (kind === 'talked' && !hidden) addAffection(c.who);
@@ -3145,7 +3164,7 @@ function smsList() {
     { id: 'card', from: '1588-8100', last: '[Web발신] ○○카드 승인 4,800원 편의점 일시불', time: '오후 9:41' },
     { id: 'jake', from: '010-4821-0915', last: 'Hey! 재윤이야 ㅋㅋ 한국 번호 새로 만들었어. 저장해 줘!', time: '10월 27일', unread: S.unread.sms },
     /* 차단한 희승에게서 온 문자: 맨 아래에 있고, 차단을 풀어야 보인다 */
-    { id: 'hs', from: S.unblocked ? '희승' : '차단된 연락처', last: S.unblocked ? ((S.hsMsgs || []).slice(-1)[0] || '이제 나 안 보고 싶어?') : '가려진 메시지가 있습니다', time: '오후 11:02', hidden: !S.unblocked, unread: S.hsUnread },
+    { id: 'hs', from: S.unblocked ? '희승' : '차단된 연락처', last: S.unblocked ? (((S.hsMsgs || []).slice(-1)[0] || {}).text || '이제 나 안 보고 싶어?') : '가려진 메시지가 있습니다', time: ((S.hsMsgs || []).slice(-1)[0] || {}).time || '오후 11:02', hidden: !S.unblocked, unread: S.hsUnread },
   ];
 }
 PAGES.sms = {
@@ -3159,7 +3178,8 @@ PAGES.sms = {
     let body = `<div class="stime">${m.time}</div><div class="sb">${m.last}</div>`;
     if (id === 'hs') {
       S.hsUnread = 0;
-      const more = (S.hsMsgs || []).map(t => `<div class="sb${S.unblocked ? '' : ' blurred'}">${S.unblocked ? esc(t) : '●'.repeat(Math.min(t.length, 14))}</div>`).join('');
+      let lastT = '';
+      const more = (S.hsMsgs || []).map(({ text: t, time }) => (time !== lastT ? `<div class="stime">${lastT = time}</div>` : '') + `<div class="sb${S.unblocked ? '' : ' blurred'}">${S.unblocked ? esc(t) : '●'.repeat(Math.min(t.length, 14))}</div>`).join('');
       body = S.unblocked
         ? `<div class="stime">오늘 오후 11:02</div><div class="sb">이제 나 안 보고 싶어?</div>${more}<div class="stime">차단했던 연락처입니다</div>`
         : `<div class="stime">오늘 오후 11:02</div><div class="sb blurred">●●●● ●●●●●●●●●?</div>${more}<div class="stime">차단한 연락처의 메시지입니다.<br>설정 › 차단된 연락처에서 차단을 해제하면 볼 수 있어요.</div>`;
@@ -3306,7 +3326,7 @@ PAGES.insta = {
   dmthread() {
     S.dmUnread = 0; S.dmRead = true;   // DM을 읽어야 「내 스토리」로 태그할 수 있다
     const act = S.myStory ? '<div class="sec" style="text-align:center">스토리를 올렸어요 🍀</div>' : '<div style="padding:16px"><button class="chipb main" style="width:100%" data-go="compose">🍀 스토리 올리러 가기</button></div>';
-    return head('unknown') + `<div class="scroll"><div class="stime">오후 11:30</div><div class="dmb">${DM_TEXT}</div>${act}</div>`;
+    return head('unknown') + `<div class="scroll"><div class="stime">${S.dmTime || '오후 11:30'}</div><div class="dmb">${DM_TEXT}</div>${act}</div>`;
   },
   compose() {
     if (!S.dmRead) return head('스토리') + '<div class="scroll"><div class="sec" style="text-align:center">아직 올린 스토리가 없습니다</div></div>';
@@ -3413,7 +3433,7 @@ const TAG_REACT = {
 };
 function receiveDM() {
   if (S.dmGot) return;
-  S.dmGot = true; S.dmUnread = 1;
+  S.dmGot = true; S.dmUnread = 1; S.dmTime = stamp();
   banner('<div class="ni ic-insta mini"></div>', 'Instagram', `unknown: ${DM_TEXT}`, () => openApp('insta', 'dmthread'));
   if (inApp('insta')) renderApp();
 }
