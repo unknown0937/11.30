@@ -1662,7 +1662,10 @@ async function respond(id, text) {
   }
   if (HATE_YOU_RE.test(text)) return themSay(id, HATE_YOU[id]);
   if (UPSET_RE.test(text) && !/(나|날)\s*(미워|밉)/.test(text)) return themSay(id, UPSET[id]);   // "너 미워", "서운해" → 미안해하며 이유를 묻는다   // "너 싫어", "싫어해" (오타 보정이 "나 싫어"로 바꾸기 전에)
-  if (NOT_LIKE_RE.test(text)) return flirtSay(id, ci, 'notlike', NOT_LIKE[id]);   // "나 싫어?", "나한테 관심 없어?"
+  if (NOT_LIKE_RE.test(text)) {   // "나 싫어?", "나 미워?", "나 귀찮아?" — 같은 반응을 말만 살짝 바꿔서 (호감도는 셋 합쳐 처음 한 번)
+    const L = /미워|밉/.test(text) ? NOT_LIKE_MIWO : /귀찮/.test(text) ? NOT_LIKE_BOTHER : NOT_LIKE;
+    return flirtSay(id, ci, 'notlike', L[id]);
+  }   // "나 싫어?", "나한테 관심 없어?"
   if (LIKE_ME_RE.test(text) && !/얼마나|얼만큼|만큼/.test(text)) {
     if (S.affection[ci] >= 15) return likeMe(LIKE_ME_SERIOUS[id]);   // 호감도 15 이상: 웃음 없이 진지하게
     if (id === 'sh') { S.shDodge = true; return themSay(id, LIKE_ME.sh); }
@@ -2882,7 +2885,7 @@ const YEOBO_RIVAL = {
 /* "자기야"라고 불렀을 때 첫마디만 다른 사람 (나머지는 여보와 같다) */
 const JAGI_FIRST = { jay: '자기야??????', sh: '내가 너 남친 된 기분이다 ㅎㅎ', jw: '응 자기야 ㅎㅎ' };
 /* "나 안 좋아?", "나 싫어?", "나한테 관심 없어?" */
-const NOT_LIKE_RE = /(나|날)\s*(안\s*좋아|싫어|싫지|싫구나|별로)|나한테\s*관심\s*(없|1도)|나\s*안\s*궁금/;
+const NOT_LIKE_RE = /(나|날)\s*(안\s*좋아|싫어|싫지|싫구나|별로|미워|밉|귀찮)|나한테\s*관심\s*(없|1도)|나\s*안\s*궁금/;
 const NOT_LIKE = {
   jay: ['그걸 꼭 말로 해야 아냐', '싫으면 이 시간에 답장 안 하지'],
   sh: ['응', '장난장난 ㅎㅎ 싫을 리가 있냐'],
@@ -2890,6 +2893,22 @@ const NOT_LIKE = {
   jk: ['ㅋㅋ 그럴 리가 있냐', '말도 안 되는 소리 하지 마'],
   nk: ['그럼 내가 왜 연락하겠어 ㅋㅋ'],
   jw: ['당연히 아니지 ㅎㅎ', '그런 걱정은 하지 마'],
+};
+const NOT_LIKE_MIWO = {
+  jay: ['그걸 꼭 말로 해야 아냐', '미우면 이 시간에 답장 안 하지'],
+  sh: ['응', '장난장난 ㅎㅎ 미울 리가 있냐'],
+  sunoo: ['헐 무슨 소리야ㅠㅠ', '나 너 하나도 안 미운데에'],
+  jk: ['ㅋㅋ 그럴 리가 있냐', '너를 어떻게 미워해'],
+  nk: ['안 미워', '미우면 연락 안 하지 ㅋㅋ'],
+  jw: ['당연히 아니지 ㅎㅎ', '하나도 안 미워'],
+};
+const NOT_LIKE_BOTHER = {
+  jay: ['그걸 꼭 말로 해야 아냐', '귀찮으면 이 시간에 답장 안 하지'],
+  sh: ['응', '장난장난 ㅎㅎ 하나도 안 귀찮아'],
+  sunoo: ['헐 무슨 소리야ㅠㅠ', '나 너랑 연락하는 거 제일 좋아하는데에'],
+  jk: ['ㅋㅋ 그럴 리가 있냐', '더 연락해도 돼'],
+  nk: ['귀찮으면 답장 안 하지 ㅋㅋ'],
+  jw: ['당연히 아니지 ㅎㅎ', '네 연락은 언제든 좋아'],
 };
 /* 플레이어가 "너 미워", "서운해"라고 했을 때: 미안해하면서 뭘 잘못했는지 묻는다 */
 const UPSET_RE = /미워|미웡|밉다|서운(해|하다|했|함|하네)|섭섭/;
