@@ -1660,7 +1660,8 @@ async function respond(id, text) {
     if (ok && !(S.jagi = S.jagi || {})[id]) { S.jagi[id] = true; addAffection(ci); }   // 여보·자기야는 (둘 합쳐) 처음 한 번 호감도 +1
     return ok;
   }
-  if (HATE_YOU_RE.test(text)) return themSay(id, HATE_YOU[id]);   // "너 싫어", "싫어해" (오타 보정이 "나 싫어"로 바꾸기 전에)
+  if (HATE_YOU_RE.test(text)) return themSay(id, HATE_YOU[id]);
+  if (UPSET_RE.test(text) && !/(나|날)\s*(미워|밉)/.test(text)) return themSay(id, UPSET[id]);   // "너 미워", "서운해" → 미안해하며 이유를 묻는다   // "너 싫어", "싫어해" (오타 보정이 "나 싫어"로 바꾸기 전에)
   if (NOT_LIKE_RE.test(text)) return flirtSay(id, ci, 'notlike', NOT_LIKE[id]);   // "나 싫어?", "나한테 관심 없어?"
   if (LIKE_ME_RE.test(text) && !/얼마나|얼만큼|만큼/.test(text)) {
     if (S.affection[ci] >= 15) return likeMe(LIKE_ME_SERIOUS[id]);   // 호감도 15 이상: 웃음 없이 진지하게
@@ -2890,6 +2891,16 @@ const NOT_LIKE = {
   nk: ['그럼 내가 왜 연락하겠어 ㅋㅋ'],
   jw: ['당연히 아니지 ㅎㅎ', '그런 걱정은 하지 마'],
 };
+/* 플레이어가 "너 미워", "서운해"라고 했을 때: 미안해하면서 뭘 잘못했는지 묻는다 */
+const UPSET_RE = /미워|미웡|밉다|서운(해|하다|했|함|하네)|섭섭/;
+const UPSET = {
+  jay: ['왜', '내가 뭐 잘못했냐', '말해 봐 진짜 몰라서 그래'],
+  sh: ['응? 왜', '내가 뭐 서운하게 했어?', '말해 주면 바로 사과할게'],
+  sunoo: ['헐 왜애ㅠㅠ', '내가 뭐 잘못했어?', '미안해 일단 미안해'],
+  jk: ['어? 왜?', '내가 뭐 잘못했어?', '진짜 몰라서 그래 말해 줘'],
+  nk: ['왜', '내가 뭐 했어?', '미안해'],
+  jw: ['어 왜?', '내가 뭐 서운하게 했어?', '미안해 말해 주면 고칠게'],
+};
 /* 플레이어가 "너 싫어", "싫어해"라고 했을 때 */
 const HATE_YOU_RE = /(너|니|널|넌)\s*(진짜\s*|정말\s*|완전\s*)?싫(어|다|음)|^싫어해/;
 const HATE_YOU = {
@@ -3489,7 +3500,7 @@ function shareStory() {
   const later = (ms, i, tagged) => S.timers.push(setTimeout(() => {
     if (S !== g) return;
     const id = CHARS[i].chat;
-    enqueue(id, async () => { if (await themSay(id, TAG_REACT[id][tagged ? 'tagged' : 'other'])) addAffection(i, tagged ? 3 : -1); });
+    enqueue(id, async () => { if (await themSay(id, TAG_REACT[id][tagged ? 'tagged' : 'other'])) if (tagged) addAffection(i, 3); });   // 태그 안 된 멤버는 서운해해도 호감도는 그대로
   }, ms));
   later(2500, t, true);
   shuffle(CHARS.map((_, i) => i).filter(i => i !== t)).forEach((i, k) => later(9000 + k * rnd(4000, 7000), i, false));
