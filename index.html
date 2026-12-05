@@ -505,7 +505,8 @@ body.playing .intro{display:none}
 .gcancel{width:100%;margin-top:16px;padding:13px;border-radius:14px;background:#2a2735}
 .end{position:absolute;inset:0;z-index:80;background:#000;display:none;flex-direction:column;justify-content:center;padding:40px 32px;text-align:center;overflow:hidden}
 .end.show{display:flex}
-.end-bg{position:absolute;inset:0;background-size:cover;background-position:center 25%;opacity:0;transition:opacity 2.2s;filter:brightness(.4)}
+.end-bg{position:absolute;inset:0;background-size:cover;background-position:center 25%;opacity:0;transition:opacity 2.2s,filter 1.4s;filter:brightness(.4)}
+.end.pf .end-bg{filter:none}
 .end.reveal .end-bg{opacity:1}
 .end.bad .end-bg{filter:brightness(.3) grayscale(1)}
 .end.bad .etitle{color:#9aa0b4}
@@ -4237,7 +4238,7 @@ PAGES.settings = {
 function ending(type, i = S.culprit) {
   const c = CHARS[i] || CHARS[0];   // 비밀 엔딩은 정답(culprit)이 없어도 온다
   const e = $('#end');
-  e.className = 'end show ' + type + (type === 'happy' ? ' reveal' : '');
+  e.className = 'end show ' + type + (type === 'happy' ? ' reveal' : type === 'secret' ? ' pf' : '');
   const bg = type === 'happy' ? `background-image:url(${SELFIES['bed' + i]})` : type === 'secret' ? `background-image:url(${HS_PICS.hsend})` : photo(i);
   e.innerHTML = `<div class="end-bg" style="${bg}"></div><div class="elines"></div>`;
   const L = e.querySelector('.elines');
@@ -4266,7 +4267,11 @@ function ending(type, i = S.culprit) {
       <button data-restart>다시 하기</button>`;
     e.appendChild(f);
   };
-  S.timers.push(setTimeout(step, 900));
+  if (type === 'secret') {   // 비밀 엔딩: 사진이 먼저 밝게 떠오르고, 그다음 어두워지면서 문구가 나온다
+    requestAnimationFrame(() => e.classList.add('reveal'));
+    S.timers.push(setTimeout(() => e.classList.remove('pf'), 4200));
+    S.timers.push(setTimeout(step, 5600));
+  } else S.timers.push(setTimeout(step, 900));
 }
 $('#end').addEventListener('click', e => { if (e.target.closest('[data-restart]')) restart(); });
 
