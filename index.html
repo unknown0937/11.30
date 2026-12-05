@@ -1660,6 +1660,7 @@ async function respond(id, text) {
     if (ok && !(S.jagi = S.jagi || {})[id]) { S.jagi[id] = true; addAffection(ci); }   // 여보·자기야는 (둘 합쳐) 처음 한 번 호감도 +1
     return ok;
   }
+  if (HATE_YOU_RE.test(text)) return themSay(id, HATE_YOU[id]);   // "너 싫어", "싫어해" (오타 보정이 "나 싫어"로 바꾸기 전에)
   if (NOT_LIKE_RE.test(text)) return flirtSay(id, ci, 'notlike', NOT_LIKE[id]);   // "나 싫어?", "나한테 관심 없어?"
   if (LIKE_ME_RE.test(text) && !/얼마나|얼만큼|만큼/.test(text)) {
     if (S.affection[ci] >= 15) return likeMe(LIKE_ME_SERIOUS[id]);   // 호감도 15 이상: 웃음 없이 진지하게
@@ -2882,12 +2883,22 @@ const JAGI_FIRST = { jay: '자기야??????', sh: '내가 너 남친 된 기분�
 /* "나 안 좋아?", "나 싫어?", "나한테 관심 없어?" */
 const NOT_LIKE_RE = /(나|날)\s*(안\s*좋아|싫어|싫지|싫구나|별로)|나한테\s*관심\s*(없|1도)|나\s*안\s*궁금/;
 const NOT_LIKE = {
-  jay: ['…겠냐'],
-  sh: ['응', '장난장난'],
-  sunoo: ['헐 무슨 소리야ㅠㅠ', '나 너 엄청 좋아하는데에 🥺'],
+  jay: ['그걸 꼭 말로 해야 아냐', '싫으면 이 시간에 답장 안 하지'],
+  sh: ['응', '장난장난 ㅎㅎ 싫을 리가 있냐'],
+  sunoo: ['헐 무슨 소리야ㅠㅠ', '나 너 엄청 좋아하는데에'],
   jk: ['ㅋㅋ 그럴 리가 있냐', '말도 안 되는 소리 하지 마'],
   nk: ['그럼 내가 왜 연락하겠어 ㅋㅋ'],
-  jw: ['당연히 아니지 ㅎㅎ'],
+  jw: ['당연히 아니지 ㅎㅎ', '그런 걱정은 하지 마'],
+};
+/* 플레이어가 "너 싫어", "싫어해"라고 했을 때 */
+const HATE_YOU_RE = /(너|니|널|넌)\s*(진짜\s*|정말\s*|완전\s*)?싫(어|다|음)|^싫어해/;
+const HATE_YOU = {
+  jay: ['어 그래 ㅋㅋ', '근데 진짜야?', '진짜면 좀 상처받을 것 같은데'],
+  sh: ['ㅎㅎ 거짓말', '싫은 사람한테 이 시간에 카톡 안 하잖아'],
+  sunoo: ['헐 왜애ㅠㅠ', '내가 뭐 잘못했어?', '말해 주면 고칠게'],
+  jk: ['Wait 진짜?', 'ㅋㅋ 장난이지?', '장난이라고 해 줘'],
+  nk: ['왜', '나는 안 싫은데'],
+  jw: ['아 그래?', '그래도 나는 너 좋아 ㅎㅎ'],
 };
 /* 질투하냐는 말에 질투 난다고 했을 때 */
 const JEALOUS_YES_RE = /질투|^(응|웅|어|ㅇㅇ|맞아|그래|당연|ㅇ)(?![가-힣])/;
