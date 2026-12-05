@@ -1238,8 +1238,9 @@ $('#nameForm').addEventListener('submit', e => {
   show('lock');
   /* 희승(차단한 전 남친)에게서 11:35에 문자가 온다. 한 줄씩 2초 간격, '보고 싶네' 뒤에는 5초 쉬었다가 이어서 온다.
      차단을 풀었으면 문자가 온 뒤부터 답장할 수 있다 → 비밀 엔딩 (HS_* 참고) */
-  S.timers.push(setTimeout(() => heeseung(['그냥 밤이라서 그런가', '좀 보고 싶네']), 5 * 60000));
-  S.timers.push(setTimeout(() => heeseung(['…너는 벌써 나 다 잊었지?', '늦게 연락해서 미안. 이제 진짜 연락 안 할게', '어차피 안 읽겠지만']), 5 * 60000 + 2000 + 5000));
+  /* 그 전에 희승 인스타 게시물에 좋아요를 눌렀으면 이 문자들은 오지 않는다 ("너도 나 아직 못 잊었어?"가 대신 온다) */
+  S.timers.push(setTimeout(() => { if (!S.hsLikeTexted) heeseung(['그냥 밤이라서 그런가', '좀 보고 싶네']); }, 5 * 60000));
+  S.timers.push(setTimeout(() => { if (!S.hsLikeTexted) heeseung(['…너는 벌써 나 다 잊었지?', '늦게 연락해서 미안. 이제 진짜 연락 안 할게', '어차피 안 읽겠지만']); }, 5 * 60000 + 2000 + 5000));
 });
 function heeseung(lines) {
   const g = S;
