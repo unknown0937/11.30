@@ -1256,20 +1256,28 @@ $('#nameForm').addEventListener('submit', e => {
   tickClock();
   renderHome();
   show('lock');
-  /* 희승(차단한 전 남친)에게서 11:35에 문자가 온다. 한 줄씩 2초 간격, '보고 싶네' 뒤에는 5초 쉬었다가 이어서 온다.
+  /* 희승(차단한 전 남친)에게서 11:35에 문자가 온다. 한 줄씩 입력 중(1~3초) 뒤에, '보고 싶네' 뒤에는 5초 쉬었다가 이어서 온다.
      차단을 풀었으면 문자가 온 뒤부터 답장할 수 있다 → 비밀 엔딩 (HS_* 참고) */
   /* 그 전에 희승 인스타 게시물에 좋아요를 눌렀으면 이 문자들은 오지 않는다 ("너도 나 아직 못 잊었어?"가 대신 온다) */
-  S.timers.push(setTimeout(() => { if (!S.hsLikeTexted) heeseung(['그냥 밤이라서 그런가', '좀 보고 싶네']); }, 5 * 60000));
-  S.timers.push(setTimeout(() => { if (!S.hsLikeTexted) heeseung(['…너는 벌써 나 다 잊었지?', '늦게 연락해서 미안. 이제 진짜 연락 안 할게', '어차피 안 읽겠지만']); }, 5 * 60000 + 2000 + 5000));
+  S.timers.push(setTimeout(async () => {
+    const g = S;
+    if (S.hsLikeTexted || !await heeseung(['그냥 밤이라서 그런가', '좀 보고 싶네'])) return;
+    await wait(5000);
+    if (S === g && !S.hsLikeTexted) heeseung(['…너는 벌써 나 다 잊었지?', '늦게 연락해서 미안. 이제 진짜 연락 안 할게', '어차피 안 읽겠지만']);
+  }, 5 * 60000));
 });
-function heeseung(lines) {
+/* 정해진 시간에 오는 희승 문자: 한 줄마다 입력 중을 1~3초 보여 주고 보낸다 (차단 중이면 입력 중은 안 보인다) */
+async function heeseung(lines) {
   const g = S;
-  lines.forEach((text, i) => S.timers.push(setTimeout(() => {
-    if (S !== g) return;
+  for (const text of lines) {
+    hsTypeShow(true);
+    await wait(Math.min(3000, 1000 + text.length * 60 + rnd(0, 600))); if (S !== g) return false;
+    S.hsTyping = false;
     (S.hsMsgs = S.hsMsgs || []).push({ text, time: stamp() });
     S.hsUnread = 1; S.badges.sms = (S.badges.sms || 0) + 1; renderHome(); if (inApp('sms')) renderApp();
     if (S.unblocked) banner('<div class="ni ic-sms mini"></div>', '희승', esc(text), () => openApp('sms', 'thread', 'hs'));
-  }, i * 2000)));
+  }
+  return true;
 }
 
 /* 희승 인스타 게시물 (최신순, 글 없음). [사진 키들, 날짜, 좋아요 수]. 사진은 HS_PICS (맨 아래) */
