@@ -217,6 +217,11 @@ body.playing .intro{display:none}
 .typing .kb i{width:7px;height:7px;border-radius:50%;background:#c3c9d6;animation:blink 1.2s infinite}
 .typing .kb i:nth-child(2){animation-delay:.2s}
 .typing .kb i:nth-child(3){animation-delay:.4s}
+/* 문자: 입력 중 말풍선 (아이메시지처럼 점 세 개) */
+.sb.styping{display:inline-flex;gap:5px;padding:13px 14px}
+.sb.styping i{width:7px;height:7px;border-radius:50%;background:#9a9caa;animation:blink 1.2s infinite}
+.sb.styping i:nth-child(2){animation-delay:.2s}
+.sb.styping i:nth-child(3){animation-delay:.4s}
 @keyframes blink{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
 .kfoot{flex-shrink:0;padding:10px 12px 40px;background:#1c1c22;display:flex;gap:8px;flex-wrap:wrap}
 .kinput{flex:1;background:#2c2c34;border-radius:20px;padding:10px 16px;color:#6f6f7a;font-size:14px}
@@ -1323,7 +1328,9 @@ const hsCanReply = () => S.unblocked && (S.hsMsgs || []).some(m => !m.me) && !S.
 async function hsSay(lines) {
   const g = S;
   for (const text of lines) {
+    S.hsTyping = true; if (inApp('sms', 'thread', 'hs')) renderApp();   // 입력 중...
     await wait(900 + Math.min(text.length, 30) * 70); if (S !== g) return false;
+    S.hsTyping = false;
     (S.hsMsgs = S.hsMsgs || []).push({ text, time: stamp() });
     if (inApp('sms', 'thread', 'hs')) renderApp();
     else {
@@ -3385,7 +3392,7 @@ PAGES.sms = {
       let lastT = '';
       const more = (S.hsMsgs || []).map(({ text: t, time, me }) => (time !== lastT ? `<div class="stime">${lastT = time}</div>` : '') + `<div class="sb${me ? ' me' : ''}${S.unblocked ? '' : ' blurred'}">${S.unblocked ? esc(t) : '●'.repeat(Math.min(t.length, 14))}</div>`).join('');
       body = S.unblocked
-        ? `<div class="stime">오늘 오후 11:02</div><div class="sb">이제 나 안 보고 싶어?</div>${more}${(S.hsMsgs || []).some(x => x.me) ? '' : '<div class="stime">차단했던 연락처입니다</div>'}`
+        ? `<div class="stime">오늘 오후 11:02</div><div class="sb">이제 나 안 보고 싶어?</div>${more}${S.hsTyping ? '<div class="sb styping"><i></i><i></i><i></i></div>' : ''}${(S.hsMsgs || []).some(x => x.me) ? '' : '<div class="stime">차단했던 연락처입니다</div>'}`
         : `<div class="stime">오늘 오후 11:02</div><div class="sb blurred">●●●● ●●●●●●●●●?</div>${more}<div class="stime">차단한 연락처의 메시지입니다.<br>설정 › 차단된 연락처에서 차단을 해제하면 볼 수 있어요.</div>`;
       const foot = S.unblocked && S.hsState === 'ask' && !S.over ? `<div class="kquick"><button type="button" class="chipb main" style="background:#2f7bf6;color:#fff" data-act="hsyes">${HS_ANSWER_YES}</button><button type="button" class="chipb" data-act="hsno">${HS_ANSWER_NO}</button></div>`
         : hsCanReply() ? `<form class="kform" data-chat="hs"><input maxlength="80" placeholder="문자 메시지" autocomplete="off"><button type="submit" style="background:#2f7bf6;color:#fff">전송</button></form>`
