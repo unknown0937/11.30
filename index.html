@@ -1485,6 +1485,7 @@ async function hsPAnswer(yes) {
 const HS_VOICE_RE = /(노래|목소리|음성).{0,8}(들려|듣고|불러|들을)|노래 ?(해|불러) ?줘|불러 ?줘|전화 ?(해|하자|걸어|줘|할래)/;
 const HS_VOICE = ['지금?', { h: 1 }, '잠깐만'];
 const HS_CALL = [{ audio: 'hsvoice' }];
+const HS_LYRIC = '나랑 영원히 함께 해줘';   // 희승이 쓴 가사. 비밀 엔딩 마지막 줄에도 나온다
 const HS_MEET_RE = /보러 ?(와|올래|오면)|와 ?줘|오면 ?안 ?돼|만나(고 ?싶|자|러|면 ?안)|볼래|보고 ?싶어 ?지금|시간 ?(돼|되|있)|지금 ?(와|나와|볼|봐)|데리러/;
 const HS_MEET = ['지금?', '응 바로 갈게', '어디야? 따뜻하게 하고 기다려'];
 const HS_COME = ['있지', '지금 어디야?', '안 되겠다 보고 싶어서', '내가 갈게'];
@@ -1587,7 +1588,9 @@ async function hsDateReply(text) {
     await wait(2500); if (S !== g) return;
     incomingCall('hs', HS_CALL, () => {
       S.hsCalling = false;
-      if (S.hsComeDue) hsCome(HS_COME); else { hsQuiet(); if (inApp('sms', 'thread', 'hs')) renderApp(); }
+      /* 노래가 끝나고 처음 보내는 문자: 방금 부른 노래의 가사 */
+      if (S.hsComeDue) { hsCome([HS_LYRIC, 2000, ...HS_COME]); return; }
+      S.hsChain = (S.hsChain || Promise.resolve()).then(async () => { if (!S.hsEnded) await hsSay([HS_LYRIC]); }).catch(() => {});
     });
     return;
   }
