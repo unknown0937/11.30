@@ -4282,6 +4282,15 @@ function fit() {
   $('#phone').style.transform = `scale(${s})`;
 }
 addEventListener('resize', fit);
+/* 휴대폰에서 입력 칸을 누르면 키보드가 올라오면서 브라우저가 폰 화면을 위로 밀어 올려 뒤의 배경화면이 보이는 일이 있다.
+   밀려난 만큼 바로 되돌린다 (메시지 목록처럼 원래 스크롤되는 곳은 건드리지 않는다) */
+function unshift() {
+  ['.phone', '.screen', '#app', '#home'].forEach(q => { const el = document.querySelector(q); if (el && el.scrollTop) el.scrollTop = 0; });
+  if (window.scrollY || document.documentElement.scrollTop || document.body.scrollTop) { window.scrollTo(0, 0); document.body.scrollTop = 0; }
+}
+document.addEventListener('focusin', () => { unshift(); setTimeout(unshift, 50); setTimeout(unshift, 300); });
+document.addEventListener('scroll', e => { if (e.target === document || ['phone', 'screen', 'app'].some(c => e.target.classList && (e.target.classList.contains(c) || e.target.id === c))) unshift(); }, true);
+if (window.visualViewport) visualViewport.addEventListener('resize', () => setTimeout(unshift, 50));
 
 /* ===================== 스토리 사진 (사용자가 올린 사진, base64) ===================== */
 const STORY_IMG = [
