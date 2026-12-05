@@ -299,6 +299,11 @@ body.playing .intro{display:none}
 .ptime{padding:4px 14px 0;font-size:11.5px;color:var(--sub)}
 .myav{background:#dbdbdb !important;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
 .myav svg{width:100%;height:100%;fill:#fff;stroke:none}
+.igsh{padding:54px 12px 8px;min-height:96px}
+.igsearch{flex:1;display:flex;align-items:center;gap:8px;background:#262626;border-radius:10px;padding:8px 12px;color:#a8a8a8}
+.igsearch svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;flex-shrink:0}
+.igsearch input{flex:1;background:none;border:0;outline:0;color:#fff;font-size:16px;min-width:0}
+.igrow .av{width:48px;height:48px}
 .logo-insta{font-family:"Snell Roundhand","Brush Script MT","Segoe Script",cursive;font-size:28px;font-weight:600}
 .stories{display:flex;gap:14px;padding:8px 14px 14px;overflow-x:auto;border-bottom:1px solid var(--line)}
 .stories::-webkit-scrollbar{display:none}
@@ -3818,11 +3823,26 @@ const IG = {
   menu: '<svg viewBox="0 0 24 24"><path d="M5 9h14M9 15h10"/></svg>',
 };
 /* 아래 탭: 홈 · 릴스 · DM · 검색 · 내 프로필 */
+function igResults(q) {
+  q = q.trim().toLowerCase().replace(/\s/g, '');
+  if (!q) return '<div class="sec" style="text-align:center;padding:40px 16px;color:var(--sub)">아이디나 이름을 검색해 보세요</div>';
+  const rows = CHARS.map((c, i) => [c, i]).filter(([c]) => [c.handle, c.name, c.label].some(x => x.toLowerCase().replace(/\s/g, '').includes(q)))
+    .map(([c, i]) => `<div class="row igrow" data-go="profile:${i}">${avatarPh(i, 'round')}<div class="mid"><div class="t1">${c.handle}</div><div class="t2">${c.name}</div></div></div>`);
+  if (S.instaUnblocked && ['heeseung', '이희승', '희승'].some(x => x.includes(q) || q.includes(x)))
+    rows.unshift(`<div class="row igrow" data-go="hsprofile"><div class="av round" style="background-image:url(${HS_PICS.hsprof});background-size:cover;background-position:center"></div><div class="mid"><div class="t1">heeseung</div><div class="t2">이희승</div></div></div>`);
+  return rows.join('') || '<div class="sec" style="text-align:center;padding:40px 16px;color:var(--sub)">검색 결과가 없습니다</div>';
+}
+/* 검색창에 칠 때마다 결과만 바꾼다 (입력 칸은 그대로) */
+document.addEventListener('input', e => {
+  if (e.target.id !== 'igq') return;
+  S.igq = e.target.value;
+  const r = $('#igres'); if (r) r.innerHTML = igResults(S.igq);
+});
 const igTabs = on => `<nav class="tabs igtabs">
   <button class="tab ${on === 'feed' ? 'on' : ''}" data-tab="feed">${on === 'feed' ? IG.homeOn : IG.home}</button>
   <button class="tab" data-toast="준비 중인 기능입니다">${IG.reels}</button>
   <button class="tab igdm" data-go="dm">${IG.send}${S.dmUnread ? '<i></i>' : ''}</button>
-  <button class="tab" data-toast="준비 중인 기능입니다">${IG.search}</button>
+  <button class="tab ${on === 'search' ? 'on' : ''}" data-tab="search">${IG.search}</button>
   <button class="tab ${on === 'me' ? 'on' : ''}" data-tab="me"><span class="igme">${myAv('round')}</span></button></nav>`;
 PAGES.insta = {
   start: 'feed',
@@ -3864,6 +3884,10 @@ PAGES.insta = {
     return head('스토리 만들기') + `<div class="scroll"><div class="cmp" style="background:var(--wallbg)"><div class="mys-t">보고 싶다 🍀</div>${t === null ? '<div class="mys-tag dim">@누구를 태그할까?</div>' : `<div class="mys-tag">@${CHARS[t].handle}</div>`}</div>
       <div class="sec">태그할 사람 (한 명)</div><div class="tagl">${CHARS.map((c, i) => `<button class="tagb ${t === i ? 'on' : ''}" data-tag="${i}">${avatarPh(i, 'round')}<span>${c.handle}</span></button>`).join('')}</div>
       <div style="padding:16px 16px 30px"><button class="chipb main" style="width:100%;${t === null ? 'opacity:.4' : ''}" data-act="share">스토리에 공유</button></div></div>`;
+  },
+  /* 검색: 아이디나 이름으로 찾는다. 희승은 인스타 차단을 풀어야 검색된다 */
+  search() {
+    return `<header class="ah igsh"><div class="igsearch">${IG.search}<input id="igq" placeholder="검색" autocomplete="off" value="${esc(S.igq || '')}"></div></header><div class="scroll"><div id="igres">${igResults(S.igq || '')}</div></div>` + igTabs('search');
   },
   /* 내 프로필 (아래 탭의 「프로필」) */
   me() {
