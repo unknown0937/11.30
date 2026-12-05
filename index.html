@@ -1251,6 +1251,11 @@ function heeseung(lines) {
   }, i * 2000)));
 }
 
+const HS_POSTS = [
+  ['linear-gradient(160deg,#3a2140,#ff9ec4)', '🌸', '2025년 4월 5일 · 올해도 같이 봤다'],
+  ['linear-gradient(160deg,#151821,#3b4256)', '🎹', '2025년 2월 · 작업실. 아직 멀었다'],
+  ['linear-gradient(160deg,#0f1a33,#9fb4e0)', '❄️', '2024년 12월 · 첫눈'],
+];
 /* ===================== 희승 비밀 엔딩 =====================
    희승은 2025년 봄(4월 11일)에 헤어지고 차단한 전 남친. 곡을 쓰는 재능이 있지만 겸손하고 수줍음이 많다. 폰 배경화면의 밤 벚꽃이 둘이 같이 보러 갔던 공원이다.
    차단을 풀고 11:35에 문자가 온 뒤부터 답장할 수 있다. 따뜻하게 답하면 호감(hsAff)이 오르고,
@@ -1413,6 +1418,7 @@ $('#app').addEventListener('click', e => {
   else if (t.dataset.tag) { S.composeTag = +t.dataset.tag; renderApp(); }
   else if (t.dataset.act === 'share') shareStory();
   else if (t.dataset.act === 'unblock') { S.unblocked = true; toast('희승 차단을 해제했습니다'); renderApp(); }
+  else if (t.dataset.act === 'iunblock') { S.instaUnblocked = true; toast('leeheeseung 차단을 해제했습니다'); go('hsprofile'); }
   else if (t.dataset.act === 'mystory') openMyStory();
   else if (t.dataset.story) openStory(+t.dataset.story);
   else if (t.dataset.go) { const [p, ...a] = t.dataset.go.split(':'); go(p, a.join(':')); }
@@ -3500,9 +3506,33 @@ PAGES.insta = {
   },
   /* 내 프로필 (아래 탭의 「프로필」) */
   me() {
-    return head(myHandle()) + `<div class="scroll"><div class="prof">${avatar(S.name, '#555', 'round')}<div class="pstat"><div><b>0</b>게시물</div><div><b>312</b>팔로워</div><div><b>286</b>팔로잉</div></div></div>
+    return head(myHandle(), '<span data-go="isettings">☰</span>') + `<div class="scroll"><div class="prof">${avatar(S.name, '#555', 'round')}<div class="pstat"><div><b>0</b>게시물</div><div><b>312</b>팔로워</div><div><b>286</b>팔로잉</div></div></div>
       <div class="pbio"><b>${esc(S.name)}</b><br>🌙</div>
       <div class="sec" style="text-align:center;padding:40px 16px">아직 게시물이 없어요</div></div>` + tabs(INSTA_TABS, 'me');
+  },
+  /* 내 프로필 ☰ → 설정 및 활동 → 제한된 계정: 희승(leeheeseung)이 차단돼 있다. 차단을 풀면 프로필을 볼 수 있다 (문자 차단과는 따로) */
+  isettings() {
+    const row = (icon, label, attr) => `<div class="row" ${attr}><span style="width:24px;text-align:center">${icon}</span><div class="mid"><div class="t1" style="font-weight:400">${label}</div></div><span style="color:var(--sub)">›</span></div>`;
+    return head('설정 및 활동') + `<div class="scroll">
+      <div class="sec">내 계정</div>
+      ${row('👤', '계정 센터', 'data-toast="준비 중인 기능입니다"')}${row('🔔', '알림', 'data-toast="준비 중인 기능입니다"')}${row('⏱️', '사용 시간', 'data-toast="오늘 사용 시간: 3시간 12분"')}
+      <div class="sec">내 콘텐츠를 볼 수 있는 사람</div>
+      ${row('🔒', '계정 공개 범위', 'data-toast="비공개 계정입니다"')}${row('⭐', '친한 친구', 'data-toast="친한 친구 6명"')}${row('🚫', '제한된 계정', 'data-go="irestricted"')}
+      </div>`;
+  },
+  irestricted() {
+    const body = S.instaUnblocked
+      ? '<div class="sec" style="text-align:center;padding:40px 16px">제한된 계정이 없습니다</div>'
+      : `<div class="row"><div class="av round" style="background-color:#3a3a44">이</div><div class="mid"><div class="t1">leeheeseung</div><div class="t2">이희승 · 2025.4.11 차단</div></div><button class="unblk" data-act="iunblock">차단 해제</button></div>`;
+    return head('제한된 계정') + `<div class="scroll"><div class="sec">차단한 계정은 회원님의 프로필과 게시물을 볼 수 없습니다.</div>${body}</div>`;
+  },
+  /* 희승 인스타: 게시물은 셋, 마지막 게시물이 헤어지기 며칠 전의 밤 벚꽃 */
+  hsprofile() {
+    if (!S.instaUnblocked) return head('leeheeseung') + '<div class="scroll"><div class="sec" style="text-align:center;padding:40px 16px">차단한 계정입니다</div></div>';
+    const tiles = HS_POSTS.map(([bg, emo, cap]) => `<div style="background:${bg}" data-toast="${cap}">${emo}</div>`).join('');
+    return head('leeheeseung') + `<div class="scroll"><div class="prof"><div class="av round" style="background-color:#3a3a44">이</div><div class="pstat"><div><b>${HS_POSTS.length}</b>게시물</div><div><b>2,031</b>팔로워</div><div><b>84</b>팔로잉</div></div></div>
+      <div class="pbio"><b>이희승</b><br>🎹</div>
+      <div class="pgrid">${tiles}</div></div>`;
   },
   /* 프로필에서 게시물 하나를 눌렀을 때 */
   post(id) {
