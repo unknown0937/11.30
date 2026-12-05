@@ -1252,12 +1252,11 @@ function heeseung(lines) {
   }, i * 2000)));
 }
 
-/* 희승 인스타 게시물 (최신순). [사진 키, 날짜, 글]. 사진은 HS_PICS (맨 아래) */
+/* 희승 인스타 게시물 (최신순, 글 없음). [사진 키들, 날짜, 좋아요 수]. 사진은 HS_PICS (맨 아래) */
 const HS_POSTS = [
-  ['hsroad', '2025년 6월 2일', '혼자 걷는 길'],
-  ['hscafe', '2025년 3월 28일', '오랜만에 단 거'],
-  ['hstoy', '2025년 2월 14일', '하나 살까 고민만 30분'],
-  ['hscat', '2025년 1월 9일', '연습실 앞 아가들'],
+  [['hsroad'], '2025년 6월 2일', 312],
+  [['hscafe', 'hstoy'], '2025년 3월 28일', 287],
+  [['hscat'], '2025년 1월 9일', 298],
 ];
 /* 희승 게시물에 실수로라도 좋아요를 누르면 (처음 한 번) 희승에게서 문자가 온다. 문자 차단을 안 풀었으면 가려진 채로 쌓인다 */
 function hsLike(k) {
@@ -3543,17 +3542,18 @@ PAGES.insta = {
   /* 희승 인스타: 게시물은 셋, 마지막 게시물이 헤어지기 며칠 전의 밤 벚꽃 */
   hsprofile() {
     if (!S.instaUnblocked) return head('leeheeseung') + '<div class="scroll"><div class="sec" style="text-align:center;padding:40px 16px">차단한 계정입니다</div></div>';
-    const tiles = HS_POSTS.map(([k], n) => `<div style="background-image:url(${HS_PICS[k]})" data-go="hspost:${n}"></div>`).join('');
+    const tiles = HS_POSTS.map(([ks], n) => `<div style="background-image:url(${HS_PICS[ks[0]]})" data-go="hspost:${n}"></div>`).join('');
     return head('leeheeseung') + `<div class="scroll"><div class="prof"><div class="av round" style="background-image:url(${HS_PICS.hscafe})"></div><div class="pstat"><div><b>${HS_POSTS.length}</b>게시물</div><div><b>2,031</b>팔로워</div><div><b>84</b>팔로잉</div></div></div>
       <div class="pbio"><b>이희승</b><br>🎹</div>
       <div class="pgrid">${tiles}</div></div>`;
   },
   hspost(n) {
-    const [k, date, text] = HS_POSTS[+n], liked = (S.hsLiked || {})[k];
+    const [ks, date, likes] = HS_POSTS[+n], k = ks[0], liked = (S.hsLiked || {})[k];
+    const media = ks.length === 1 ? `<div class="pimg pph" style="aspect-ratio:4/5;background-image:url(${HS_PICS[k]})"></div>`
+      : `<div class="pwrap"><div class="pcar" style="aspect-ratio:4/5">${ks.map(x => `<div style="background-image:url(${HS_PICS[x]})"></div>`).join('')}</div><span class="pcnt">1/${ks.length}</span></div>`;
     return head('게시물') + `<div class="scroll"><article class="post"><div class="ph-h"><div class="av round" style="background-image:url(${HS_PICS.hscafe})"></div><div><b>leeheeseung</b><small>${date}</small></div></div>
-      <div class="pimg pph" style="aspect-ratio:4/5;background-image:url(${HS_PICS[k]})"></div>
-      <div class="pact"><span data-act="hslike" data-k="${k}" style="cursor:pointer;${liked ? 'color:#ff3b5c' : ''}">${liked ? '♥' : '♡'}</span> 💬 ➤</div><div class="ptxt"><b>좋아요 ${[312, 287, 254, 298][+n] + (liked ? 1 : 0)}개</b></div>
-      <div class="ptxt"><b>leeheeseung</b> ${text}</div></article></div>`;
+      ${media}
+      <div class="pact"><span data-act="hslike" data-k="${k}" style="cursor:pointer;${liked ? 'color:#ff3b5c' : ''}">${liked ? '♥' : '♡'}</span> 💬 ➤</div><div class="ptxt"><b>좋아요 ${likes + (liked ? 1 : 0)}개</b></div></article></div>`;
   },
   /* 프로필에서 게시물 하나를 눌렀을 때 */
   post(id) {
