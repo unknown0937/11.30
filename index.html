@@ -1341,10 +1341,13 @@ function hsLike(k) {
    hsState: open → ask(고백 대답 기다림) → end / closed / blocked */
 const HS_COLD_RE = /연락 ?(하지 ?마|하지마|그만|끊)|하지 ?마|꺼져|짜증|싫어|싫다|귀찮|다시 ?차단|차단할|차단한다|미련|끝났|끝난 ?사이|됐어|그만해|역겨|최악|다시는|보고 ?싶지 ?않|안 ?보고 ?싶|잊었|기억 ?안/;
 /* 희승: 재능 있지만 겸손하고, 수줍고 조용하고, 섬세하게 상대 마음부터 챙긴다. 전 남친이라 말은 짧고 담백하게 */
+/* "나 아직 좋아해?", "나 아직 사랑해?" (내가 고백하는 게 아니라 묻는 말: '너'가 없을 때) */
+const HS_STILL_RE = /^(?!.*너)(나|날|나를)? ?아직(도)? ?(좋아|사랑)/;
 /* "같이 잘까?", "나랑 잘래?" */
 const HS_SLEEP_RE = /(같이|나랑|우리) ?(잘(까|래|자|래요)|자(자|고 ?갈래|고 ?싶))/;
 const HS_TALK = [
   [/안 ?잊|못 ?잊|계속 ?생각|네 ?생각|너 ?생각/, ['나도', '자주 생각났어'], 1],
+  [HS_STILL_RE, t => ['응', `아직도 ${/사랑/.test(t) ? '사랑해' : '좋아해'}`]],
   [/얼마나 ?(나를?|날)? ?(좋아|사랑)/, ['그걸 어떻게 말로 해', { h: 1 }, '헤어지고 나서 하루도 안 빼고 생각났을 만큼', '그 정도면 알겠지?']],
   [/바보|멍청/, ['응 맞아', '나 진짜 바보인 것 같아', '바보라서 아직도 너 못 잊고', '이 시간에 미친 사람처럼 너한테 연락이나 하고 있잖아']],
   [HS_SLEEP_RE, [{ t: 3000 }, '혹시 파트너라도 하자는 건가?', '그렇게라도 널 볼 수 있다면 좋아']],
@@ -1466,7 +1469,7 @@ async function hsReply(text) {
     return;
   }
   const n = S.hsSent = (S.hsSent || 0) + 1;
-  if (HS_PASK_RE.test(t) && !/안 ?(좋아|사랑)|싫|얼마나/.test(t)) {
+  if (HS_PASK_RE.test(t) && !/안 ?(좋아|사랑)|싫|얼마나/.test(t) && !HS_STILL_RE.test(t)) {
     if (!await hsSay(HS_PASK) || S.over || hsClosed()) return;
     S.hsState = 'pask';
     if (inApp('sms', 'thread', 'hs')) renderApp();
@@ -1474,7 +1477,7 @@ async function hsReply(text) {
   }
   const hit = HS_TALK.find(([re, L]) => L && re.test(t));
   const idle = () => HS_IDLES[(S.hsIdleN = (S.hsIdleN || 0) + 1) % HS_IDLES.length];
-  let lines = hit ? (typeof hit[1] === 'function' ? hit[1]() : hit[1]) : n === 1 ? HS_FIRST : idle();
+  let lines = hit ? (typeof hit[1] === 'function' ? hit[1](t) : hit[1]) : n === 1 ? HS_FIRST : idle();
   if (lines === S.hsLast) lines = idle();   // 같은 대답을 연달아 하지 않는다
   S.hsLast = lines;
   if (!await hsSay(lines)) return;
