@@ -278,14 +278,33 @@ body.playing .intro{display:none}
 
 /* ===================== 인스타 ===================== */
 .app-insta{background:#000!important}
+.igh{gap:0;padding:54px 8px 6px;min-height:96px}
+.igi{width:44px;height:40px;display:grid;place-items:center;color:#fff;position:relative;flex-shrink:0}
+.igi svg,.tab svg,.igact svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.igl{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;margin-left:44px}
+.igl small{font-size:16px;color:#fff;transform:translateY(2px)}
+.igheart i{position:absolute;top:7px;right:8px;width:9px;height:9px;border-radius:50%;background:#ff3040;border:1.5px solid #000}
+.igtabs{padding:10px 0 34px;background:#000}
+.igtabs .tab{color:#fff;min-width:52px;height:30px;justify-content:center}
+.igdm{position:relative}
+.igdm i{position:absolute;top:0;right:12px;width:8px;height:8px;border-radius:50%;background:#ff3040}
+.igme .av{width:28px;height:28px;font-size:12px;border-radius:50%}
+.igtabs .tab.on .igme .av{box-shadow:0 0 0 2px #000,0 0 0 3.5px #fff}
+.phring{padding:2px;border-radius:50%;background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf);flex-shrink:0;cursor:pointer}
+.phring .av{border:2px solid #000;display:block}
+.ph-h .phm{margin-left:auto;width:36px}
+.ph-h > div{cursor:pointer}
+.igact{align-items:center;gap:14px;font-size:0}
+.igsave{margin-left:auto;display:flex}
+.ptime{padding:4px 14px 0;font-size:11.5px;color:var(--sub)}
 .logo-insta{font-family:"Snell Roundhand","Brush Script MT","Segoe Script",cursive;font-size:28px;font-weight:600}
 .stories{display:flex;gap:14px;padding:8px 14px 14px;overflow-x:auto;border-bottom:1px solid var(--line)}
 .stories::-webkit-scrollbar{display:none}
-.story{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;width:66px;flex-shrink:0;cursor:pointer}
+.story{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;width:80px;flex-shrink:0;cursor:pointer}
 .story .ring{padding:2.5px;border-radius:50%;background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf)}
 .story .ring.seen{background:#3a3a3a}
-.story .ring .av{width:58px;height:58px;border-radius:50%;border:3px solid #000}
-.story span{width:66px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.story .ring .av{width:72px;height:72px;border-radius:50%;border:3px solid #000}
+.story span{width:80px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .post{border-bottom:1px solid var(--line);padding-bottom:12px}
 .ph-h{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer}
 .ph-h .av{width:34px;height:34px;border-radius:50%;font-size:13px}
@@ -308,7 +327,7 @@ body.playing .intro{display:none}
 .dmicon{position:relative;cursor:pointer}
 .dmicon i{position:absolute;top:-6px;right:-8px;min-width:16px;height:16px;border-radius:8px;background:var(--red);color:#fff;font-size:10px;font-style:normal;display:grid;place-items:center}
 .mys-add{position:relative}
-.mys-add i{position:absolute;right:0;bottom:0;width:20px;height:20px;border-radius:50%;background:#2f7bf6;border:2px solid #000;color:#fff;font-style:normal;font-size:14px;display:grid;place-items:center}
+.mys-add i{position:absolute;right:0;bottom:0;width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid #000;color:#000;font-style:normal;font-size:17px;font-weight:600;display:grid;place-items:center}
 .dmb{max-width:270px;margin:8px 14px;padding:11px 14px;border-radius:18px;background:#26272f;font-size:14.5px;line-height:1.5}
 .mys{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
 .mys-t{font-size:30px;font-weight:700;text-shadow:0 2px 12px rgba(0,0,0,.6)}
@@ -3774,13 +3793,33 @@ const commentHTML = ([h, t], fresh) => `<div class="pcm ${fresh ? 'new' : ''}"><
 function postHTML(p) {
   const c = CHARS[p.who];
   const cm = [...p.cmt, ...(S.comments[p.id] || [])].map(x => commentHTML(x)).join('');
-  return `<article class="post"><div class="ph-h" data-go="profile:${p.who}">${avatarPh(p.who, 'round')}<div><b>${c.handle}</b><small>${p.time}</small></div></div>
+  return `<article class="post"><div class="ph-h"><span class="phring" data-go="profile:${p.who}">${avatarPh(p.who, 'round')}</span><div data-go="profile:${p.who}"><b>${c.handle}</b></div><button class="igi phm" data-toast="준비 중인 기능입니다">${IG.menu}</button></div>
     ${postMedia(p)}
-    <div class="pact">♡ 💬 ➤</div><div class="ptxt"><b>좋아요 ${p.likes}개</b></div>
-    <div class="ptxt"><b>${c.handle}</b> ${p.text}</div><div class="pcms" data-cms="${p.id}">${cm}</div>
+    <div class="pact igact">${IG.heart}${IG.cmt}${IG.send}<span class="igsave">${IG.save}</span></div><div class="ptxt"><b>좋아요 ${p.likes}개</b></div>
+    <div class="ptxt"><b>${c.handle}</b> ${p.text}</div><div class="pcms" data-cms="${p.id}">${cm}</div><div class="ptime">${p.time}</div>
     <form class="cform" data-post="${p.id}"><input maxlength="60" placeholder="댓글 달기..." autocomplete="off"><button type="submit">게시</button></form></article>`;
 }
-const INSTA_TABS = [['🏠', '홈', 'feed'], ['🔍', '검색'], ['➕', '게시글 추가'], ['🎬', '릴스'], ['👤', '프로필', 'me']];
+/* 실제 인스타처럼 선으로 그린 아이콘 */
+const IG = {
+  plus: '<svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>',
+  star: '<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M12 8.2l1.2 2.5 2.7.3-2 1.9.5 2.7-2.4-1.3-2.4 1.3.5-2.7-2-1.9 2.7-.3z" fill="currentColor" stroke="none"/></svg>',
+  heart: '<svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"/></svg>',
+  home: '<svg viewBox="0 0 24 24"><path d="M4 10.5L12 4l8 6.5V20h-5v-6h-6v6H4z"/></svg>',
+  homeOn: '<svg viewBox="0 0 24 24"><path d="M4 10.5L12 4l8 6.5V20h-5v-6h-6v6H4z" fill="currentColor"/></svg>',
+  reels: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M10.2 9.3v5.4l4.5-2.7z" fill="currentColor" stroke="none"/></svg>',
+  send: '<svg viewBox="0 0 24 24"><path d="M21 4L3 10.5l7.2 2.6L13 20.5z"/><path d="M10.2 13.1L21 4"/></svg>',
+  search: '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5"/></svg>',
+  cmt: '<svg viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-4-7.2 8.5 8.5 0 0 1 4 7.2zM20.5 12l.8 6.6-4.6-2.5"/></svg>',
+  save: '<svg viewBox="0 0 24 24"><path d="M6 3.5h12v17l-6-5.2-6 5.2z"/></svg>',
+  menu: '<svg viewBox="0 0 24 24"><path d="M5 9h14M9 15h10"/></svg>',
+};
+/* 아래 탭: 홈 · 릴스 · DM · 검색 · 내 프로필 */
+const igTabs = on => `<nav class="tabs igtabs">
+  <button class="tab ${on === 'feed' ? 'on' : ''}" data-tab="feed">${on === 'feed' ? IG.homeOn : IG.home}</button>
+  <button class="tab" data-toast="준비 중인 기능입니다">${IG.reels}</button>
+  <button class="tab igdm" data-go="dm">${IG.send}${S.dmUnread ? '<i></i>' : ''}</button>
+  <button class="tab" data-toast="준비 중인 기능입니다">${IG.search}</button>
+  <button class="tab ${on === 'me' ? 'on' : ''}" data-tab="me"><span class="igme">${avatar(S.name, '#555', 'round')}</span></button></nav>`;
 PAGES.insta = {
   start: 'feed',
   feed() {
@@ -3788,12 +3827,13 @@ PAGES.insta = {
       ? `<div class="story" data-act="mystory"><div class="ring ${S.myStory.seen ? 'seen' : ''}">${avatar('나', '#555', 'round')}</div><span>내 스토리</span></div>`
       : S.dmRead
         ? `<div class="story" data-go="compose"><div class="ring seen mys-add">${avatar('나', '#555', 'round')}<i>+</i></div><span>내 스토리</span></div>`
-        : `<div class="story" data-toast="아직 올린 스토리가 없습니다"><div class="ring seen">${avatar('나', '#555', 'round')}</div><span>내 스토리</span></div>`;
+        : `<div class="story" data-toast="아직 올린 스토리가 없습니다"><div class="ring seen mys-add">${avatar('나', '#555', 'round')}<i>+</i></div><span>내 스토리</span></div>`;
     const hsStory = S.hsState === 'dating' && S.hsDateOn ? `<div class="story" data-act="hsstory"><div class="ring ${S.hsStorySeen ? 'seen' : 'cf'}"><div class="av round" style="background-image:url(${HS_PICS.hsprof});background-size:cover;background-position:center"></div></div><span>heeseung</span></div>` : '';
     const stories = mine + hsStory +
       STORY_ORDER.map(i => [CHARS[i], i]).map(([c, i]) => `<div class="story" data-story="${i}"><div class="ring ${S.seenStories.has(i) ? 'seen' : loveSpec(i) && loveSpec(i).cf ? 'cf' : ''}">${avatarPh(i, 'round')}</div><span>${c.handle}</span></div>`).join('');
     const posts = instaPosts().map(postHTML).join('');
-    return head('<span class="logo-insta">Instagram</span>', `<span>♡</span><span class="dmicon" data-go="dm">✉️${S.dmUnread ? '<i>1</i>' : ''}</span>`) + `<div class="scroll"><div class="stories">${stories}</div>${posts}</div>` + tabs(INSTA_TABS, 'feed');
+    const hd = `<header class="ah igh"><button class="igi" ${S.dmRead && !S.myStory ? 'data-go="compose"' : 'data-toast="준비 중인 기능입니다"'}>${IG.plus}</button><div class="igl"><span class="logo-insta">Instagram</span><small>⌄</small></div><button class="igi" data-toast="준비 중인 기능입니다">${IG.star}</button><button class="igi igheart" data-toast="새로운 알림이 없습니다">${IG.heart}<i></i></button></header>`;
+    return hd + `<div class="scroll"><div class="stories">${stories}</div>${posts}</div>` + igTabs('feed');
   },
   profile(i) {
     i = +i;
@@ -3825,7 +3865,7 @@ PAGES.insta = {
   me() {
     return head(myHandle(), '<span data-go="isettings">☰</span>') + `<div class="scroll"><div class="prof">${avatar(S.name, '#555', 'round')}<div class="pstat"><div><b>0</b>게시물</div><div><b>312</b>팔로워</div><div><b>286</b>팔로잉</div></div></div>
       <div class="pbio"><b>${esc(S.name)}</b><br>🌙</div>
-      <div class="sec" style="text-align:center;padding:40px 16px">아직 게시물이 없어요</div></div>` + tabs(INSTA_TABS, 'me');
+      <div class="sec" style="text-align:center;padding:40px 16px">아직 게시물이 없어요</div></div>` + igTabs('me');
   },
   /* 내 프로필 ☰ → 설정 및 활동 → 제한된 계정: 희승(heeseung)이 차단돼 있다. 차단을 풀면 프로필을 볼 수 있다 (문자 차단과는 따로) */
   isettings() {
