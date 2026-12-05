@@ -2825,12 +2825,28 @@ async function extraTalk(id, ci, c, text) {
   }
   const e = EXTRA.find(x => x.re.test(text.trim()));
   if (!e) return undefined;
+  /* "나랑 결혼할래?": 호감도 15 이상이면 장난으로 안 받고 진지하게 */
+  if (e.key === 'marry' && S.affection[ci] >= 15) {
+    const ok = await themSay(id, MARRY_SERIOUS[id]);
+    const done = S.extraAff = S.extraAff || {};
+    if (ok && !done['marry' + id]) { done['marry' + id] = true; addAffection(ci); }
+    return ok;
+  }
   if (e.key === 'dream') S.dreamAsk = id;   // 다음 말에서 꿈 내용을 본다
   const ok = await themSay(id, e.lines[id]);
   const done = S.extraAff = S.extraAff || {};
   if (ok && e.aff && !done[e.key + id]) { done[e.key + id] = true; addAffection(ci); }
   return ok;
 }
+/* "나랑 결혼할래?" — 호감도 15 이상일 때 (그 아래는 EXTRA의 marry: 장난스럽게 받음) */
+const MARRY_SERIOUS = {
+  jay: ['너 지금 장난 아니지', '나 그런 말 들으면 진짜 진지해진다', '나중에 딴말하기 없기다'],
+  sh: ['ㅎㅎ 이번엔 진짜로 들리네', '좋아. 나 너 옆에 오래 있을 자신 있어'],
+  sunoo: ['진짜로?', '나 지금 심장 너무 빨리 뛰어', '나는 좋아. 너랑이면'],
+  jk: ['이번엔 웃음이 안 나오네', '진짜 그러고 싶어. 너랑'],
+  nk: ['그 말 나한테만 해', '나는 진심으로 들었어'],
+  jw: ['그 말 진짜 좋다', '나중에 꼭 다시 물어봐 줘', '그때는 내가 먼저 대답할게'],
+};
 /* 여보·자기야·서방을 두 번째부터 부르면 (묻지 않고 그냥 대답) */
 const YEOBO_AGAIN = { jay: '왜', sh: '왜 불러 ㅎㅎ', sunoo: '웅 왜애?', jk: '응~', nk: '응 왜 ㅋㅋ', jw: '응 ㅎㅎ' };
 /* 여보·자기야를 딴 사람한테 보내려던 거라며 그 사람 이름을 대면 (x = 이름) */
