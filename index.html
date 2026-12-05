@@ -218,7 +218,7 @@ body.playing .intro{display:none}
 .typing .kb i:nth-child(2){animation-delay:.2s}
 .typing .kb i:nth-child(3){animation-delay:.4s}
 /* 문자: 입력 중 말풍선 (아이메시지처럼 점 세 개) */
-.sb.styping{display:inline-flex;gap:5px;padding:13px 14px}
+.sb.styping{display:flex;gap:5px;padding:12px 14px}
 .sb.styping i{width:7px;height:7px;border-radius:50%;background:#9a9caa;animation:blink 1.2s infinite}
 .sb.styping i:nth-child(2){animation-delay:.2s}
 .sb.styping i:nth-child(3){animation-delay:.4s}
@@ -241,8 +241,17 @@ body.playing .intro{display:none}
 .ctable div:last-child{border:0}
 .ctable span{color:var(--sub)}
 .sms .scroll{padding:8px 14px}
-.sb{max-width:250px;padding:10px 14px;border-radius:18px;background:#26272f;font-size:14.5px;line-height:1.5;margin:4px 0;word-break:keep-all}
-.sb.me{background:#2f7bf6;margin-left:auto}
+/* 문자 말풍선: 아이메시지처럼 글자 길이만큼, 같은 사람 말은 촘촘히 붙고, 묶음 마지막에만 꼬리 */
+.sb{width:fit-content;max-width:72%;padding:7px 13px;border-radius:18px;background:#26262b;font-size:16px;line-height:1.35;margin:2px 0;word-break:keep-all;position:relative}
+.sb.me{background:#0a84ff;color:#fff;margin-left:auto}
+.sb.gap{margin-top:10px}
+.sb.tail{margin-bottom:6px}
+.sb.tail::before,.sb.tail::after{content:'';position:absolute;bottom:0;height:20px}
+.sb.tail::before{left:-7px;width:20px;background:#26262b;border-bottom-right-radius:16px}
+.sb.tail::after{left:-10px;width:10px;background:#0f1016;border-bottom-right-radius:10px}
+.sb.me.tail::before{left:auto;right:-7px;background:#0a84ff;border-bottom-right-radius:0;border-bottom-left-radius:16px}
+.sb.me.tail::after{left:auto;right:-10px;border-bottom-right-radius:0;border-bottom-left-radius:10px}
+.sb.styping.tail::before,.sb.styping.tail::after{display:none}
 .stime{text-align:center;font-size:11.5px;color:var(--sub);margin:16px 0 6px}
 .blurred{filter:blur(4px);user-select:none}
 .unblk{color:#0a84ff;font-size:14px;padding:6px 8px}
@@ -1207,6 +1216,12 @@ function renderApp() {
   const thread = c.page === 'chat' || c.page === 'thread';
   el.classList.toggle('chat', c.page === 'chat');
   el.classList.toggle('sms', c.page === 'thread');
+  /* 문자: 같은 사람이 연달아 보낸 말풍선은 묶고, 묶음 마지막에만 꼬리를 단다 */
+  if (c.page === 'thread') el.querySelectorAll('.sb').forEach(b => {
+    const me = b.classList.contains('me'), nx = b.nextElementSibling, pv = b.previousElementSibling;
+    if (!nx || !nx.classList.contains('sb') || nx.classList.contains('me') !== me) b.classList.add('tail');
+    if (pv && pv.classList.contains('sb') && pv.classList.contains('me') !== me) b.classList.add('gap');
+  });
   const sc = el.querySelector('.scroll');
   if (sc) sc.scrollTop = thread ? sc.scrollHeight : 0;
   const inp = el.querySelector('.kform input');
