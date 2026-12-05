@@ -1303,8 +1303,11 @@ function hsLike(k) {
    hsState: open → ask(고백 대답 기다림) → end / closed / blocked */
 const HS_COLD_RE = /연락 ?(하지 ?마|하지마|그만|끊)|하지 ?마|꺼져|짜증|싫어|싫다|귀찮|다시 ?차단|차단할|차단한다|미련|끝났|끝난 ?사이|됐어|그만해|역겨|최악|다시는|보고 ?싶지 ?않|안 ?보고 ?싶|잊었|기억 ?안/;
 /* 희승: 재능 있지만 겸손하고, 수줍고 조용하고, 섬세하게 상대 마음부터 챙긴다. 전 남친이라 말은 짧고 담백하게 */
+/* "같이 잘까?", "나랑 잘래?" */
+const HS_SLEEP_RE = /(같이|나랑|우리) ?(잘(까|래|자|래요)|자(자|고 ?갈래|고 ?싶))/;
 const HS_TALK = [
   [/안 ?잊|못 ?잊|계속 ?생각|네 ?생각|너 ?생각/, ['나도', '자주 생각났어'], 1],
+  [HS_SLEEP_RE, [{ t: 3000 }, '혹시 파트너라도 하자는 건가?', '그렇게라도 널 볼 수 있다면 좋아']],
   [/차단 ?(풀|해제)/, ['알아', { h: 1 }, '풀어 줘서 고마워'], 1],
   [HS_COLD_RE, null],
   [/후회/, ['응', 2000, '매일'], 2],
@@ -1384,12 +1387,18 @@ async function hsHesitate(times) {
 async function hsSay(lines) {
   const g = S;
   await wait(rnd(800, 2000)); if (S !== g) return false;   // 읽고 나서 잠깐 있다가 쓰기 시작
-  if (Math.random() < 0.35 && !(await hsHesitate(1))) return false;
+  if (!(lines[0] && lines[0].t) && Math.random() < 0.35 && !(await hsHesitate(1))) return false;
+  let typed = false;
   for (const text of lines) {
     if (typeof text === 'number') { await wait(text); if (S !== g) return false; continue; }   // 머뭇거림 (입력 중 표시 없이)
+    if (typeof text === 'object' && text.t) {   // { t: ms } = 그만큼 계속 입력 중이다가 다음 줄을 바로 보낸다
+      S.hsTyping = true; if (inApp('sms', 'thread', 'hs')) renderApp();
+      await wait(text.t); if (S !== g) return false;
+      typed = true; continue;
+    }
     if (typeof text === 'object') { if (!await hsHesitate(text.h)) return false; continue; }
     S.hsTyping = true; if (inApp('sms', 'thread', 'hs')) renderApp();   // 입력 중...
-    await wait(Math.min(3000, 1000 + text.length * 60 + rnd(0, 600))); if (S !== g) return false;   // 1~3초 입력하다가 보낸다
+    if (typed) typed = false; else await wait(Math.min(3000, 1000 + text.length * 60 + rnd(0, 600))); if (S !== g) return false;   // 1~3초 입력하다가 보낸다
     S.hsTyping = false;
     (S.hsMsgs = S.hsMsgs || []).push({ text, time: stamp() });
     if (inApp('sms', 'thread', 'hs')) renderApp();
@@ -1477,6 +1486,7 @@ const HS_MEET_RE = /보러 ?(와|올래|오면)|와 ?줘|오면 ?안 ?돼|만나
 const HS_MEET = ['지금?', '응 바로 갈게', '어디야? 따뜻하게 하고 기다려'];
 const HS_COME = ['있지', '지금 어디야?', '안 되겠다 보고 싶어서', '내가 갈게'];
 const HS_DATE_TALK = [   // 사귀고 난 뒤의 대답 (앞에 있는 것부터 먼저 찾는다)
+  [HS_SLEEP_RE, ['어?', { h: 2 }, '아 잠깐만', '나 지금 얼굴 진짜 빨개졌어', '그런 말을 그렇게 갑자기 하면 어떡해', { h: 1 }, '싫다는 건 아니고', '그냥 너무 떨려서 그래', '너만 괜찮으면 나도 좋아']],
   [/(내|나의|나) ?생일/, () => ['당연하지', S.myBirthday ? `${myBday()}이잖아` : '어떻게 잊어', '올해는 내가 제일 먼저 축하할게']],
   [/왜.{0,8}헤어|헤어진 ?이유|그때 ?왜|왜 ?그랬|왜 ?떠났/, ['그때는 내가 너무 어렸어', '이번엔 안 놓칠게']],
   [/헤어지지|떠나지 ?마|가지 ?마|놓지 ?마/, ['안 떠나', '이번엔 내가 꽉 붙잡고 있을게']],
