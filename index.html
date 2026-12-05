@@ -1466,10 +1466,10 @@ async function hsPAnswer(yes) {
   if (!await hsSay(HS_PYES())) return;
   hsDating();
 }
-/* 다시 사귀기로 한 뒤: 20초 동안 연인처럼 자유롭게 문자할 수 있다.
+/* 다시 사귀기로 한 뒤: 1분 동안 연인처럼 자유롭게 문자할 수 있다.
    그 사이 "노래 들려줘", "목소리 들려줘" → 희승이 전화를 걸어 노래만 불러 준다 (멘트 없음).
    "보러 와", "지금 시간 돼?", "지금 만나고 싶어" 등을 먼저 보내면 → 희승이 바로 오겠다고 하고 비밀 엔딩.
-   아무 말 없으면 20초쯤 뒤 희승이 먼저 찾아오겠다고 연락 → 비밀 엔딩 */
+   아무 말 없으면 1분쯤 뒤 희승이 먼저 찾아오겠다고 연락 → 비밀 엔딩 */
 const HS_VOICE_RE = /(노래|목소리|음성).{0,8}(들려|듣고|불러|들을)|노래 ?(해|불러) ?줘|불러 ?줘|전화 ?(해|하자|걸어|줘|할래)/;
 const HS_VOICE = ['지금?', { h: 1 }, '잠깐만'];
 const HS_CALL = [{ audio: 'hsvoice' }];
@@ -1518,11 +1518,11 @@ function hsDating() {
   if (S.hsState !== 'dating' || S.hsEnded) return;
   const g = S;
   S.hsDateOn = true;   // 고마워까지 다 보낸 뒤부터 답장할 수 있다
-  S.timers.push(setTimeout(() => {   // 20초쯤 지나면 희승이 찾아오겠다고 한다
+  S.timers.push(setTimeout(() => {   // 1분쯤 지나면 희승이 찾아오겠다고 한다
     if (S !== g || S.hsEnded) return;
     if (S.hsCalling) { S.hsComeDue = true; return; }   // 통화 중이면 끊고 나서
     hsCome(HS_COME);
-  }, 20000));
+  }, 60000));
   if (inApp('sms', 'thread', 'hs')) renderApp();
 }
 function hsCome(lines) {
