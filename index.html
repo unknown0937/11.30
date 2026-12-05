@@ -1355,17 +1355,17 @@ const HS_FIRST = ['답장 왔네', '안 해도 괜찮았는데. 고마워'];
 const HS_IDLES = [['응', '듣고 있어'], ['그렇구나'], ['응 계속 말해 줘'], ['아 그랬구나'], ['응']];
 const HS_BYE = ['응 알겠어', '불편하게 해서 미안해', '잘 지내'];
 const HS_ASK = [{ h: 1 }, '있지', { h: 2 }, '나 아직도 너 좋아해', '너무 보고 싶어', '그때 내가 진짜 잘못했어', '우리 다시 만나면 안 될까?'];
-const HS_YES = () => ['진짜?', { h: 1 }, '잠깐만 나 지금 좀 떨려서', `고마워 ${call()}`, '지금 어디야? 내가 갈게'];
+const HS_YES = () => ['진짜?', { h: 1 }, '잠깐만 나 지금 좀 떨려서', `고마워 ${call()}`];
 const HS_ANSWER_YES = '다시 만나자', HS_ANSWER_NO = '미안...';
 /* 내가 먼저 "좋아해", "다시 만나자", "사귀자" 등을 보내면: 확인하고 → 응 / 아니 미안 */
 const HS_PASK_RE = /좋아해|사랑해|사랑한다|다시 ?(만나|사귀|시작)|사귀자|사귈래/;
 const HS_PASK = ['잠깐', '진짜로?', '나랑 다시 사귀고 싶다는 거지?'];
 const HS_PASK_YES = '응', HS_PASK_NO = '아니 미안';
-const HS_PYES = () => ['아', { h: 1 }, '나 지금 손 떨려', '그 말 내가 먼저 하려고 했는데', `고마워 ${call()}`, '지금 어디야? 내가 갈게'];
+const HS_PYES = () => ['아', { h: 1 }, '나 지금 손 떨려', '그 말 내가 먼저 하려고 했는데', `고마워 ${call()}`];
 const HS_PNO = ['아', '그렇구나', '미안 내가 혼자 착각했네', '내가 너무 부담스럽게 했지', '미안 이제 연락 안 할게'];
 const hsClosed = () => ['end', 'closed', 'blocked'].includes(S.hsState);
 const hsWaiting = () => S.hsState === 'ask' || S.hsState === 'pask';   // 선택지를 기다리는 중
-const hsCanReply = () => S.unblocked && (S.hsMsgs || []).some(m => !m.me) && (S.hsState === 'dating' ? !S.hsEnded : !S.over && !hsClosed() && !hsWaiting());
+const hsCanReply = () => S.unblocked && (S.hsMsgs || []).some(m => !m.me) && (S.hsState === 'dating' ? S.hsDateOn && !S.hsEnded : !S.over && !hsClosed() && !hsWaiting());
 /* 희승이 보내는 문자: 한 줄씩, 길이에 맞춰 조금씩 쉬었다가 */
 /* 입력 중 표시를 켰다 끄기: 전 남친이라 썼다 지웠다 망설인다 */
 const hsTypeShow = on => { S.hsTyping = on; if (inApp('sms', 'thread', 'hs')) renderApp(); };
@@ -1464,56 +1464,68 @@ async function hsPAnswer(yes) {
   if (!await hsSay(HS_PYES())) return;
   hsDating();
 }
-/* 다시 사귀기로 한 뒤: 희승이 오는 동안 계속 문자할 수 있다.
-   "노래 들려줘", "목소리 들려줘" → 희승이 전화를 걸어 노래를 불러 준다 → 통화가 끝나면 비밀 엔딩.
-   통화 없이 1분 30초 동안 아무 말이 없으면 "거의 다 왔어" 하고 엔딩 */
+/* 다시 사귀기로 한 뒤: 20초 동안 연인처럼 자유롭게 문자할 수 있다.
+   그 사이 "노래 들려줘", "목소리 들려줘" → 희승이 전화를 걸어 노래만 불러 준다 (멘트 없음).
+   "보러 와", "지금 시간 돼?", "지금 만나고 싶어" 등을 먼저 보내면 → 희승이 바로 오겠다고 하고 비밀 엔딩.
+   아무 말 없으면 20초쯤 뒤 희승이 먼저 찾아오겠다고 연락 → 비밀 엔딩 */
 const HS_VOICE_RE = /(노래|목소리|음성).{0,8}(들려|듣고|불러|들을)|노래 ?(해|불러) ?줘|불러 ?줘|전화 ?(해|하자|걸어|줘|할래)/;
 const HS_VOICE = ['지금?', { h: 1 }, '잠깐만'];
-const HS_CALL = ['여보세요', '노래 듣고 싶다며', { pause: 1500 }, '부끄러우니까 아무 말 하지 말고 들어', { audio: 'hsvoice' }, { pause: 1200 }, '어땠어?', '너한테 제일 먼저 들려주고 싶었어', '나 이제 나갈게. 조금만 기다려'];
+const HS_CALL = [{ audio: 'hsvoice' }];
+const HS_MEET_RE = /보러 ?(와|올래|오면)|와 ?줘|오면 ?안 ?돼|만나(고 ?싶|자|러|면 ?안)|볼래|보고 ?싶어 ?지금|시간 ?(돼|되|있)|지금 ?(와|나와|볼|봐)|데리러/;
+const HS_MEET = ['지금?', '응 바로 갈게', '어디야? 따뜻하게 하고 기다려'];
+const HS_COME = ['있지', '지금 어디야?', '안 되겠다 보고 싶어서', '내가 갈게'];
 const HS_DATE_TALK = [
-  [/보고 ?싶|빨리 ?와|언제 ?와/, ['나도', '지금 뛰어가는 중이야']],
+  [/보고 ?싶/, ['나도', '아까부터 계속 보고 싶었어']],
   [/좋아|사랑/, ['나도', '이번엔 말 아끼지 않을게']],
-  [/어디|도착/, ['거의 다 와 가', '추우니까 안에 있어']],
-  [/추워|춥/, ['내 목도리 하고 가고 있어', '가서 둘러 줄게']],
-  [/설레|떨려|심장/, ['나도 아까부터 계속 그래']],
+  [/자기|여보|애기/, ['응 ㅎㅎ', '그렇게 불러 주니까 좀 이상하다', '좋다는 뜻이야']],
+  [/꿈|실감|믿기|진짜야/, ['나도 아직 실감이 안 나', '자고 일어나도 그대로였으면 좋겠다']],
+  [/설레|떨려|심장/, ['나도 아직 손 떨려']],
   [/고마워|고맙/, ['내가 더 고마워']],
   [/미안/, ['미안할 거 하나도 없어']],
-  [/뭐 ?해|뭐하/, ['너한테 가는 중']],
+  [/뭐 ?해|뭐하/, ['너랑 문자하지', '자꾸 웃음이 나서 큰일이야']],
+  [/추워|춥/, ['따뜻하게 하고 있어', '감기 걸리면 나 속상해']],
+  [/잘해|약속/, ['응 약속할게', '이번엔 진짜 잘할게']],
 ];
-const HS_DATE_IDLES = [['응 ㅎㅎ', '가서 마저 얘기하자'], ['응', '조금만 기다려'], ['ㅎㅎ 알겠어']];
+const HS_DATE_IDLES = [['응 ㅎㅎ'], ['응', '계속 얘기해 줘'], ['그 말 들으니까 좋다'], ['ㅎㅎ 알겠어']];
 function hsDating() {
   if (S.hsState !== 'dating' || S.hsEnded) return;
   const g = S;
-  clearTimeout(S.hsDateT);
-  S.hsDateT = setTimeout(async () => {
-    if (S !== g || S.hsState !== 'dating' || S.hsEnded || S.inCall || S.hsCalling) return;
-    if (!await hsSay(['나 거의 다 왔어'])) return;
-    hsToEnding();
-  }, 90000);
-  S.timers.push(S.hsDateT);
+  S.hsDateOn = true;   // 고마워까지 다 보낸 뒤부터 답장할 수 있다
+  S.timers.push(setTimeout(() => {   // 20초쯤 지나면 희승이 찾아오겠다고 한다
+    if (S !== g || S.hsEnded) return;
+    if (S.hsCalling) { S.hsComeDue = true; return; }   // 통화 중이면 끊고 나서
+    hsCome(HS_COME);
+  }, 20000));
   if (inApp('sms', 'thread', 'hs')) renderApp();
 }
-async function hsToEnding() {
-  const g = S;
+function hsCome(lines) {
   if (S.hsEnded) return;
   S.hsEnded = true; if (inApp('sms', 'thread', 'hs')) renderApp();
-  await wait(3000); if (S !== g) return;
-  ending('secret');
+  const g = S;
+  S.hsChain = (S.hsChain || Promise.resolve()).then(async () => {
+    if (!await hsSay(lines)) return;
+    await wait(3000); if (S !== g) return;
+    ending('secret');
+  }).catch(() => {});
 }
 async function hsDateReply(text) {
   if (S.hsEnded || S.hsCalling) return;
   const g = S, t = text.trim();
-  hsDating();
+  if (HS_MEET_RE.test(t)) { hsCome(HS_MEET); return; }
   if (HS_VOICE_RE.test(t)) {
-    S.hsCalling = true; clearTimeout(S.hsDateT);
+    S.hsCalling = true;
     if (!await hsSay(HS_VOICE)) return;
     await wait(2500); if (S !== g) return;
-    incomingCall('hs', HS_CALL, () => hsToEnding());
+    incomingCall('hs', HS_CALL, () => {
+      S.hsCalling = false;
+      if (S.hsComeDue) hsCome(HS_COME); else if (inApp('sms', 'thread', 'hs')) renderApp();
+    });
     return;
   }
   const hit = HS_DATE_TALK.find(([re]) => re.test(t));
-  let lines = hit ? hit[1] : HS_DATE_IDLES[(S.hsIdleN = (S.hsIdleN || 0) + 1) % HS_DATE_IDLES.length];
-  if (lines === S.hsLast) lines = HS_DATE_IDLES[(S.hsIdleN = S.hsIdleN + 1) % HS_DATE_IDLES.length];
+  const idle = () => HS_DATE_IDLES[(S.hsIdleN = (S.hsIdleN || 0) + 1) % HS_DATE_IDLES.length];
+  let lines = hit ? hit[1] : idle();
+  if (lines === S.hsLast) lines = idle();
   S.hsLast = lines;
   await hsSay(lines);
 }
@@ -2526,7 +2538,7 @@ async function answerCall() {
   c.answered = true; clearTimeout(c.timeout);
   /* 노래가 있는 통화: 휴대폰 브라우저가 막지 않도록 '응답'을 누른 순간 소리를 미리 깨워 둔다 */
   const song = c.script && c.script.find(l => l.audio);
-  if (song) { c.audio = new Audio(HS_AUDIO[song.audio]); c.audio.muted = true; c.audio.play().then(() => { c.audio.pause(); c.audio.currentTime = 0; c.audio.muted = false; }).catch(() => { c.audio.muted = false; }); }
+  if (song) { c.audio = new Audio(HS_AUDIO[song.audio]); c.audio.muted = true; c.audio.play().then(() => { if (c.songOn) return; c.audio.pause(); c.audio.currentTime = 0; c.audio.muted = false; }).catch(() => { c.audio.muted = false; }); }
   const el = $('#call');
   el.className = 'call show talking';
   el.querySelector('.call-btns').innerHTML = '<button class="cb red" data-call="end">📞<span>종료</span></button>';
@@ -2539,8 +2551,7 @@ async function answerCall() {
     if (l.h) continue;
     if (l.audio) {   // 노래가 흘러나온다. 끝날 때까지 기다린다
       await wait(600); if (S !== g || S.inCall !== c) return;
-      sub.insertAdjacentHTML('beforeend', '<div>♪ (희승이 노래를 부른다)</div>');
-      const a = c.audio; a.muted = false; a.currentTime = 0;
+      const a = c.audio; c.songOn = true; a.muted = false; a.currentTime = 0;
       await new Promise(res => { const tm = setTimeout(res, 14000); a.onended = () => { clearTimeout(tm); res(); }; a.play().catch(() => {}); });
       if (S !== g || S.inCall !== c) return;
       continue;
