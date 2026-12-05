@@ -1710,7 +1710,7 @@ function checkCode() {
     document.body.classList.add('playing');
     renderHome(); show('home');
     if (S.unread.sunoo) scheduleNudge('sunoo');
-    if (!S.dmTimer) { S.dmTimer = true; const g = S; S.timers.push(setTimeout(() => { if (S === g) receiveDM(); }, 30000)); }
+    if (!S.dmTimer) { S.dmTimer = true; const g = S; S.timers.push(setTimeout(() => { if (S === g) receiveDM(); }, 60000)); }   // 잠금을 풀고 1분 뒤 "보고 싶은 사람 태그" DM
     if (!S.lonelyTimer) { S.lonelyTimer = true; const g = S; S.timers.push(setInterval(() => { if (S === g) lonelyTick(); }, 5000)); }
     const app = S.pending;
     if (app) setTimeout(() => app === 'kakao' ? openApp('kakao', 'chat', 'sunoo') : openApp(app), 450);
