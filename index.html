@@ -1261,9 +1261,9 @@ $('#nameForm').addEventListener('submit', e => {
   /* 그 전에 희승 인스타 게시물에 좋아요를 눌렀으면 이 문자들은 오지 않는다 ("너도 나 아직 못 잊었어?"가 대신 온다) */
   S.timers.push(setTimeout(async () => {
     const g = S;
-    if (S.hsLikeTexted || !await heeseung(['그냥 밤이라서 그런가', '좀 보고 싶네'])) return;
+    if (S.hsLikeTexted || S.hsSent || !await heeseung(['그냥 밤이라서 그런가', '좀 보고 싶네'])) return;   // 이미 희승과 대화 중이면 오지 않는다
     await wait(5000);
-    if (S === g && !S.hsLikeTexted) heeseung(['…너는 벌써 나 다 잊었지?', '늦게 연락해서 미안. 이제 진짜 연락 안 할게', '어차피 안 읽겠지만']);
+    if (S === g && !S.hsLikeTexted && !S.hsSent) heeseung(['…너는 벌써 나 다 잊었지?', '늦게 연락해서 미안. 이제 진짜 연락 안 할게', '어차피 안 읽겠지만']);
   }, 5 * 60000));
 });
 /* 정해진 시간에 오는 희승 문자: 한 줄마다 입력 중을 1~3초 보여 주고 보낸다 (차단 중이면 입력 중은 안 보인다) */
@@ -1308,7 +1308,6 @@ const HS_TALK = [
   [/차단 ?(풀|해제)/, ['알아', { h: 1 }, '풀어 줘서 고마워'], 1],
   [HS_COLD_RE, null],
   [/후회/, ['응', 2000, '매일'], 2],
-  [/다시 ?(만나|시작|사귀)/, [{ h: 2 }, '그 말 내가 먼저 하고 싶었는데'], 2],
   [/내 ?생각 ?(했|해|나)/, ['응', '안 한 날이 더 적어'], 1],
   [/배경 ?화면|배경화면/, ['그 사진?', { h: 1 }, '나도 아직 못 지웠어'], 2],
   [/벚꽃/, ['벌써 그렇게 됐네', { h: 1 }, '내년엔 같이 보면 좋겠다'], 1],
@@ -1322,7 +1321,6 @@ const HS_TALK = [
   [/전화|목소리/, ['지금?', '목소리 들으면 나 말 못 할 것 같은데'], 1],
   [/안 ?자\s*[?]?$|왜 ?안 ?자|아직 ?안 ?자/, ['잠이 안 와서', '너는 왜 안 자'], 0],
   [/보고 ?싶/, ['아', '그 말 들으니까 좀 좋다'], 2],
-  [/좋아해|사랑/, ['진짜로?', '나도', '아직 그래'], 2],
   [/미안/, ['네가 미안할 건 없어', '그때 내가 표현을 너무 못했지'], 1],
   [/왜.{0,8}헤어|헤어진 ?이유|그때 ?왜|왜 ?그랬|왜 ?떠났/, ['그때 내가 많이 서툴렀어', '너 혼자 많이 힘들었을 것 같아', '변명은 안 할게'], 1],
   [/실수|잘못 ?눌|손가락|모르고 ?눌/, ['아 그렇구나', '괜히 혼자 설렜네'], 0],
@@ -1360,8 +1358,15 @@ const HS_BYE = ['응 알겠어', '불편하게 해서 미안해', '잘 지내'];
 const HS_ASK = [{ h: 1 }, '있지', { h: 2 }, '나 아직도 너 좋아해', '너무 보고 싶어', '그때 내가 진짜 잘못했어', '우리 다시 만나면 안 될까?'];
 const HS_YES = () => ['진짜?', { h: 1 }, '잠깐만 나 지금 좀 떨려서', `고마워 ${call()}`, '지금 어디야? 내가 갈게'];
 const HS_ANSWER_YES = '다시 만나자', HS_ANSWER_NO = '미안...';
+/* 내가 먼저 "좋아해", "다시 만나자", "사귀자" 등을 보내면: 확인하고 → 응 / 아니 미안 */
+const HS_PASK_RE = /좋아해|사랑해|사랑한다|다시 ?(만나|사귀|시작)|사귀자|사귈래/;
+const HS_PASK = ['잠깐', '진짜로?', '나랑 다시 사귀고 싶다는 거지?'];
+const HS_PASK_YES = '응', HS_PASK_NO = '아니 미안';
+const HS_PYES = () => ['아', { h: 1 }, '나 지금 손 떨려', '그 말 내가 먼저 하려고 했는데', `고마워 ${call()}`, '지금 어디야? 내가 갈게'];
+const HS_PNO = ['아', '그렇구나', '괜찮아. 내가 혼자 앞서갔네'];
 const hsClosed = () => ['end', 'closed', 'blocked'].includes(S.hsState);
-const hsCanReply = () => S.unblocked && (S.hsMsgs || []).some(m => !m.me) && !S.over && !hsClosed() && S.hsState !== 'ask';
+const hsWaiting = () => S.hsState === 'ask' || S.hsState === 'pask';   // 선택지를 기다리는 중
+const hsCanReply = () => S.unblocked && (S.hsMsgs || []).some(m => !m.me) && !S.over && !hsClosed() && !hsWaiting();
 /* 희승이 보내는 문자: 한 줄씩, 길이에 맞춰 조금씩 쉬었다가 */
 /* 입력 중 표시를 켰다 끄기: 전 남친이라 썼다 지웠다 망설인다 */
 const hsTypeShow = on => { S.hsTyping = on; if (inApp('sms', 'thread', 'hs')) renderApp(); };
@@ -1401,7 +1406,7 @@ function hsSend(text) {
   S.hsChain = (S.hsChain || Promise.resolve()).then(() => hsReply(text)).catch(() => {});
 }
 async function hsReply(text) {
-  if (S.over || hsClosed() || S.hsState === 'ask') return;
+  if (S.over || hsClosed() || hsWaiting()) return;
   const g = S, t = text.trim();
   if (HS_COLD_RE.test(t) && !HS_TALK[0][0].test(t)) {
     S.hsState = 'closed';
@@ -1409,13 +1414,20 @@ async function hsReply(text) {
     return;
   }
   const n = S.hsSent = (S.hsSent || 0) + 1;
+  if (HS_PASK_RE.test(t) && !/안 ?(좋아|사랑)|싫/.test(t)) {
+    if (!await hsSay(HS_PASK) || S.over || hsClosed()) return;
+    S.hsState = 'pask';
+    if (inApp('sms', 'thread', 'hs')) renderApp();
+    return;
+  }
   const hit = HS_TALK.find(([re, L]) => L && re.test(t));
   const idle = () => HS_IDLES[(S.hsIdleN = (S.hsIdleN || 0) + 1) % HS_IDLES.length];
   let lines = hit ? (typeof hit[1] === 'function' ? hit[1]() : hit[1]) : n === 1 ? HS_FIRST : idle();
   if (lines === S.hsLast) lines = idle();   // 같은 대답을 연달아 하지 않는다
   S.hsLast = lines;
   if (!await hsSay(lines)) return;
-  if (n < 5 || S.over || hsClosed()) return;
+  if (n < 5 || S.over || hsClosed() || S.hsAsked) return;
+  S.hsAsked = true;
   /* 다섯 번째 문자에 답한 뒤 4초쯤 있다가 고백 */
   await wait(4000); if (S !== g || S.over || hsClosed()) return;
   if (!await hsSay(HS_ASK)) return;
@@ -1435,6 +1447,22 @@ async function hsAnswer(yes) {
   }
   S.hsState = 'end'; S.over = true; renderApp();
   if (!await hsSay(HS_YES())) return;
+  await wait(3000); if (S !== g) return;
+  ending('secret');
+}
+/* 내가 먼저 고백했을 때의 선택: 응 → 비밀 엔딩 / 아니 미안 → 희승이 물러나고 대화는 이어진다 (희승 고백은 더 안 온다) */
+async function hsPAnswer(yes) {
+  if (S.hsState !== 'pask' || S.over) return;
+  const g = S;
+  (S.hsMsgs = S.hsMsgs || []).push({ text: yes ? HS_PASK_YES : HS_PASK_NO, time: stamp(), me: true });
+  S.hsAsked = true;
+  if (!yes) {
+    S.hsState = 'open'; renderApp();
+    await hsSay(HS_PNO);
+    return;
+  }
+  S.hsState = 'end'; S.over = true; renderApp();
+  if (!await hsSay(HS_PYES())) return;
   await wait(3000); if (S !== g) return;
   ending('secret');
 }
@@ -1517,6 +1545,7 @@ $('#app').addEventListener('click', e => {
   else if (t.dataset.act === 'unblock') { S.unblocked = true; toast('희승 차단을 해제했습니다'); renderApp(); }
   else if (t.dataset.act === 'hslike') hsLike(t.dataset.k);
   else if (t.dataset.act === 'hsyes' || t.dataset.act === 'hsno') hsAnswer(t.dataset.act === 'hsyes');
+  else if (t.dataset.act === 'hspyes' || t.dataset.act === 'hspno') hsPAnswer(t.dataset.act === 'hspyes');
   else if (t.dataset.act === 'iunblock') { S.instaUnblocked = true; toast('leeheeseung 차단을 해제했습니다'); go('hsprofile'); }
   else if (t.dataset.act === 'mystory') openMyStory();
   else if (t.dataset.story) openStory(+t.dataset.story);
@@ -3448,7 +3477,8 @@ PAGES.sms = {
       body = S.unblocked
         ? `<div class="stime">오늘 오후 11:02</div><div class="sb">이제 나 안 보고 싶어?</div>${more}${S.hsTyping ? '<div class="sb styping"><i></i><i></i><i></i></div>' : ''}${(S.hsMsgs || []).some(x => x.me) ? '' : '<div class="stime">차단했던 연락처입니다</div>'}`
         : `<div class="stime">오늘 오후 11:02</div><div class="sb blurred">●●●● ●●●●●●●●●?</div>${more}<div class="stime">차단한 연락처의 메시지입니다.<br>설정 › 차단된 연락처에서 차단을 해제하면 볼 수 있어요.</div>`;
-      const foot = S.unblocked && S.hsState === 'ask' && !S.over ? `<div class="kquick"><button type="button" class="chipb main" style="background:#2f7bf6;color:#fff" data-act="hsyes">${HS_ANSWER_YES}</button><button type="button" class="chipb" data-act="hsno">${HS_ANSWER_NO}</button></div>`
+      const foot = S.unblocked && S.hsState === 'pask' && !S.over ? `<div class="kquick"><button type="button" class="chipb main" style="background:#2f7bf6;color:#fff" data-act="hspyes">${HS_PASK_YES}</button><button type="button" class="chipb" data-act="hspno">${HS_PASK_NO}</button></div>`
+        : S.unblocked && S.hsState === 'ask' && !S.over ? `<div class="kquick"><button type="button" class="chipb main" style="background:#2f7bf6;color:#fff" data-act="hsyes">${HS_ANSWER_YES}</button><button type="button" class="chipb" data-act="hsno">${HS_ANSWER_NO}</button></div>`
         : hsCanReply() ? `<form class="kform" data-chat="hs"><input maxlength="80" placeholder="문자 메시지" autocomplete="off"><button type="submit" style="background:#2f7bf6;color:#fff">전송</button></form>`
         : `<div class="kinput">${S.unblocked && S.hsState === 'closed' ? '대화가 끝났습니다' : '이 대화에는 답장할 수 없습니다'}</div>`;
       return head(m.from) + `<div class="scroll">${body}</div><div class="kfoot" style="background:#0f1016">${foot}</div>`;
