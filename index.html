@@ -466,6 +466,7 @@ body.playing .intro{display:none}
 .end.reveal .end-bg{opacity:1}
 .end.bad .end-bg{filter:brightness(.3) grayscale(1)}
 .end.bad .etitle{color:#9aa0b4}
+.end.secret .etitle{color:#ffc6dd;font-size:34px}
 .elines,.efin{position:relative;z-index:1}
 .elines{display:flex;flex-direction:column;gap:16px}
 .el{font-size:17px;line-height:1.6;color:#fff;animation:fadein 1s;text-shadow:0 2px 12px rgba(0,0,0,.6);word-break:keep-all}
@@ -1235,7 +1236,8 @@ $('#nameForm').addEventListener('submit', e => {
   tickClock();
   renderHome();
   show('lock');
-  /* 희승(차단한 사람)에게서 11:35에 문자가 온다. 한 줄씩 2초 간격, '보고 싶네' 뒤에는 5초 쉬었다가 이어서 온다. 답장은 할 수 없다 */
+  /* 희승(차단한 전 남친)에게서 11:35에 문자가 온다. 한 줄씩 2초 간격, '보고 싶네' 뒤에는 5초 쉬었다가 이어서 온다.
+     차단을 풀었으면 문자가 온 뒤부터 답장할 수 있다 → 비밀 엔딩 (HS_* 참고) */
   S.timers.push(setTimeout(() => heeseung(['그냥 밤이라서 그런가', '좀 보고 싶네']), 5 * 60000));
   S.timers.push(setTimeout(() => heeseung(['…너는 벌써 나 다 잊었지?', '늦게 연락해서 미안. 이제 진짜 연락 안 할게', '어차피 안 읽겠지만']), 5 * 60000 + 2000 + 5000));
 });
@@ -1247,6 +1249,96 @@ function heeseung(lines) {
     S.hsUnread = 1; S.badges.sms = (S.badges.sms || 0) + 1; renderHome(); if (inApp('sms')) renderApp();
     if (S.unblocked) banner('<div class="ni ic-sms mini"></div>', '희승', esc(text), () => openApp('sms', 'thread', 'hs'));
   }, i * 2000)));
+}
+
+/* ===================== 희승 비밀 엔딩 =====================
+   희승은 2025년 봄(4월 11일)에 헤어지고 차단한 전 남친. 폰 배경화면의 밤 벚꽃이 둘이 같이 보러 갔던 공원이다.
+   차단을 풀고 11:35에 문자가 온 뒤부터 답장할 수 있다. 따뜻하게 답하면 호감(hsAff)이 오르고,
+   3 이상이면 "그 공원 기억나?" → 기억난다고 하면 "나 지금 거기 와 있어" → 나간다고 하면 비밀 엔딩.
+   차갑게 대하거나 공원·만나자는 말을 거절하면 대화가 끝나고, 멤버의 고백을 받아주면 "잘 지내" 한 줄 뒤 끝난다.
+   hsState: open → park → invite → end / closed */
+const HS_COLD_RE = /연락 ?(하지 ?마|하지마|그만|끊)|하지 ?마|꺼져|짜증|싫어|싫다|귀찮|차단|미련|끝났|끝난 ?사이|됐어|그만해|역겨|최악|다시는|보고 ?싶지 ?않|안 ?보고 ?싶|잊었|기억 ?안/;
+const HS_TALK = [
+  [/안 ?잊|못 ?잊|계속 ?생각|네 ?생각|너 ?생각/, ['나도', '하루도 안 빠지고 생각났어'], 1],
+  [HS_COLD_RE, null],
+  [/보고 ?싶/, ['진짜?', '나 방금 그 말 몇 번이나 다시 읽었어'], 2],
+  [/좋아해|사랑/, ['나도', '아직도 많이'], 2],
+  [/미안/, ['네가 왜 미안해', '그때 내가 더 잘했어야 했는데'], 1],
+  [/헤어|왜 ?그랬|그때|왜 ?떠났/, ['그때 내가 너무 어렸어', '너 힘들게 한 거 다 알아', '변명은 안 할게'], 1],
+  [/누구|누군/, ['나야 희승이', '모르는 척하는 거면 좀 서운한데'], 0],
+  [/왜 ?연락|무슨 ?일|갑자기 ?왜|왜\s*[?]?$/, ['그냥', '오늘따라 너 생각이 많이 나서'], 0],
+  [/잘 ?지냈|잘 ?지내|요즘|어떻게 ?지내/, ['그냥 그럭저럭 지냈어', '너는 잘 지내는 것 같아서 다행이다'], 1],
+  [/술|취했/, ['아니 안 마셨어', '그래서 더 용기 낸 거야'], 0],
+  [/안녕|오랜만|하이/, ['응 오랜만이야', '답장 와서 놀랐어'], 1],
+  [/기억/, ['나는 다 기억나', '네가 좋아하던 노래까지'], 1],
+];
+const HS_FIRST = ['답장 올 줄 몰랐어', '읽어 준 것만으로도 고마워'];
+const HS_IDLE = ['응', '듣고 있어'];
+const HS_BYE = ['그래', '알았어. 미안해', '잘 지내'];
+const HS_PARK = ['있잖아', '우리 벚꽃 보러 갔던 공원 기억나?'];
+const HS_PARK_NO = ['그렇구나', '나만 기억하고 있었네', '그래도 괜찮아. 잘 자'];
+const HS_INVITE = ['나 지금 거기 와 있어', '벚꽃은 다 졌는데 이상하게 너 생각이 나서', '나올 수 있어? 아니면 그냥 여기서 조금만 더 있다 갈게'];
+const HS_INVITE_NO = ['그래', '그래도 답장해 줘서 고마웠어', '잘 자'];
+const HS_INVITE_YES = ['진짜?', '천천히 와. 나 여기 있을게'];
+const hsCanReply = () => S.unblocked && (S.hsMsgs || []).some(m => !m.me) && !S.over && !['end', 'closed'].includes(S.hsState);
+/* 희승이 보내는 문자: 한 줄씩, 길이에 맞춰 조금씩 쉬었다가 */
+async function hsSay(lines) {
+  const g = S;
+  for (const text of lines) {
+    await wait(900 + Math.min(text.length, 30) * 70); if (S !== g) return false;
+    (S.hsMsgs = S.hsMsgs || []).push({ text, time: stamp() });
+    if (inApp('sms', 'thread', 'hs')) renderApp();
+    else {
+      S.hsUnread = 1; S.badges.sms = (S.badges.sms || 0) + 1; renderHome(); if (inApp('sms')) renderApp();
+      banner('<div class="ni ic-sms mini"></div>', '희승', esc(text), () => openApp('sms', 'thread', 'hs'));
+    }
+  }
+  return true;
+}
+function hsSend(text) {
+  if (!hsCanReply()) return;
+  (S.hsMsgs = S.hsMsgs || []).push({ text, time: stamp(), me: true });
+  renderApp();
+  S.hsChain = (S.hsChain || Promise.resolve()).then(() => hsReply(text)).catch(() => {});
+}
+async function hsReply(text) {
+  if (S.over || ['end', 'closed'].includes(S.hsState)) return;
+  const g = S, t = text.trim(), st = S.hsState || 'open';
+  const close = async lines => { S.hsState = 'closed'; await hsSay(lines); if (S === g && inApp('sms', 'thread', 'hs')) renderApp(); };
+  if (st === 'invite') {
+    if (/못|안 ?(가|나가|돼)|싫|아니|ㄴㄴ|다음에|내일|늦었|피곤/.test(t)) return close(HS_INVITE_NO);
+    if (/갈게|나갈게|기다려|^(응|웅|ㅇㅇ|어|알았|ㄱㄱ|좋아|그래)|지금|당장|바로|가자|갈까|나갈까/.test(t)) {
+      S.hsState = 'end';
+      if (!await hsSay(HS_INVITE_YES)) return;
+      await wait(3500); if (S !== g || S.over) return;
+      S.over = true; ending('secret');
+      return;
+    }
+    return hsSay(['기다릴게']);
+  }
+  if (HS_COLD_RE.test(t) && !HS_TALK[0][0].test(t)) return close(HS_BYE);
+  if (st === 'park') {
+    if (/아니|몰라|모르|기억 ?안|글쎄/.test(t)) return close(HS_PARK_NO);
+    S.hsState = 'invite';
+    return hsSay(HS_INVITE);
+  }
+  const hit = HS_TALK.find(([re, L]) => L && re.test(t));
+  const first = !S.hsReplied; S.hsReplied = true;
+  const [lines, d] = hit ? [hit[1], hit[2]] : first ? [HS_FIRST, 1] : [HS_IDLE, 0];
+  S.hsAff = (S.hsAff || 0) + d;
+  if (!await hsSay(lines)) return;
+  if (S.hsAff >= 3 && (S.hsState || 'open') === 'open') {
+    S.hsState = 'park';
+    await wait(2500); if (S !== g) return;
+    await hsSay(HS_PARK);
+  }
+}
+/* 멤버의 고백을 받아주면: 희승과 얘기 중이었다면 "잘 지내" 한 줄 뒤 대화가 끝난다 */
+function hsFarewell() {
+  if (!S.hsReplied || ['end', 'closed'].includes(S.hsState)) return;
+  S.hsState = 'closed';
+  const g = S;
+  S.timers.push(setTimeout(() => { if (S !== g) return; S.hsMsgs.push({ text: '잘 지내', time: stamp() }); S.hsUnread = 1; renderHome(); if (inApp('sms')) renderApp(); }, 6000));
 }
 
 /* ===================== 화면 1: 잠금화면 ===================== */
@@ -1842,6 +1934,7 @@ $('#app').addEventListener('submit', e => {
     const text = inp.value.trim();
     if (!text) return;
     inp.value = '';
+    if (k.dataset.chat === 'hs') { hsSend(text); return; }
     send(k.dataset.chat, text);
     return;
   }
@@ -3135,6 +3228,7 @@ function heartStory(ci) {
 /* 고백을 받아주면(해피엔딩 직전): 잠시 뒤 전화 → 하트 스토리, 스토리에 "사랑해"로 답장하면 엔딩 */
 function postLoveStory(ci, chat) {
   const g = S;
+  hsFarewell();
   S.loveStory = ci; S.loveChat = chat;
   S.timers.push(setTimeout(() => { if (S === g) loveCall(ci); }, 2500));
 }
@@ -3242,11 +3336,13 @@ PAGES.sms = {
     if (id === 'hs') {
       S.hsUnread = 0;
       let lastT = '';
-      const more = (S.hsMsgs || []).map(({ text: t, time }) => (time !== lastT ? `<div class="stime">${lastT = time}</div>` : '') + `<div class="sb${S.unblocked ? '' : ' blurred'}">${S.unblocked ? esc(t) : '●'.repeat(Math.min(t.length, 14))}</div>`).join('');
+      const more = (S.hsMsgs || []).map(({ text: t, time, me }) => (time !== lastT ? `<div class="stime">${lastT = time}</div>` : '') + `<div class="sb${me ? ' me' : ''}${S.unblocked ? '' : ' blurred'}">${S.unblocked ? esc(t) : '●'.repeat(Math.min(t.length, 14))}</div>`).join('');
       body = S.unblocked
-        ? `<div class="stime">오늘 오후 11:02</div><div class="sb">이제 나 안 보고 싶어?</div>${more}<div class="stime">차단했던 연락처입니다</div>`
+        ? `<div class="stime">오늘 오후 11:02</div><div class="sb">이제 나 안 보고 싶어?</div>${more}${(S.hsMsgs || []).some(x => x.me) ? '' : '<div class="stime">차단했던 연락처입니다</div>'}`
         : `<div class="stime">오늘 오후 11:02</div><div class="sb blurred">●●●● ●●●●●●●●●?</div>${more}<div class="stime">차단한 연락처의 메시지입니다.<br>설정 › 차단된 연락처에서 차단을 해제하면 볼 수 있어요.</div>`;
-      return head(m.from) + `<div class="scroll">${body}</div><div class="kfoot" style="background:#0f1016"><div class="kinput">이 대화에는 답장할 수 없습니다</div></div>`;
+      const foot = hsCanReply() ? `<form class="kform" data-chat="hs"><input maxlength="80" placeholder="문자 메시지" autocomplete="off"><button type="submit" style="background:#2f7bf6;color:#fff">전송</button></form>`
+        : `<div class="kinput">${S.unblocked && S.hsState === 'closed' ? '대화가 끝났습니다' : '이 대화에는 답장할 수 없습니다'}</div>`;
+      return head(m.from) + `<div class="scroll">${body}</div><div class="kfoot" style="background:#0f1016">${foot}</div>`;
     }
     if (id === 'jake') {
       S.unread.sms = 0;
@@ -3686,16 +3782,17 @@ PAGES.settings = {
 /* ===================== 엔딩 ===================== */
 /* type: happy(고백 수락) / bad(고백 거절) / missed(3번 다 틀림) */
 function ending(type, i = S.culprit) {
-  const c = CHARS[i];
+  const c = CHARS[i] || CHARS[0];   // 비밀 엔딩은 정답(culprit)이 없어도 온다
   const e = $('#end');
   e.className = 'end show ' + type + (type === 'happy' ? ' reveal' : '');
-  const bg = type === 'happy' ? `background-image:url(${SELFIES['bed' + i]})` : photo(i);
+  const bg = type === 'happy' ? `background-image:url(${SELFIES['bed' + i]})` : type === 'secret' ? 'background:var(--wallbg)' : photo(i);
   e.innerHTML = `<div class="end-bg" style="${bg}"></div><div class="elines"></div>`;
   const L = e.querySelector('.elines');
   const lines = {
     happy: [`내일 아침, ${josa(c.label, '이', '가')} 온다.`, '오늘 밤은 잠이 안 올 것 같다.'],
     bad: ['그날 밤, 더 이상 연락은 오지 않았다.'],
     missed: ['끝까지 못 알아보네 ㅎㅎ', '괜찮아.', '내일 직접 말해줄게.'],
+    secret: ['그날 밤, 그 공원으로 달려갔다.', '벚꽃은 없었지만', '그 사람은 그대로였다.'],
   }[type];
   let k = 0;
   const step = () => {
@@ -3709,9 +3806,10 @@ function ending(type, i = S.culprit) {
     e.classList.add('reveal');
     const f = document.createElement('div');
     f.className = 'efin';
-    const title = { happy: 'HAPPY END', bad: 'BAD END', missed: 'THE END' }[type];
+    const title = { happy: 'HAPPY END', bad: 'BAD END', missed: 'THE END', secret: 'SECRET END' }[type];
     f.innerHTML = `<div class="etitle">${title}</div>
-      <div class="ewho">${esc(josa(S.name, '을', '를'))} 좋아하는 사람은<br><b>${c.label}</b><br><span style="font-size:13px">${c.role} · @${c.handle}</span></div>
+      ${type === 'secret' ? '<div class="ewho">비밀 엔딩 · 다시, 봄<br><b>희승</b><br><span style="font-size:13px">2025년 봄에 헤어진 사람</span></div>'
+        : `<div class="ewho">${esc(josa(S.name, '을', '를'))} 좋아하는 사람은<br><b>${c.label}</b><br><span style="font-size:13px">${c.role} · @${c.handle}</span></div>`}
       <button data-restart>다시 하기</button>`;
     e.appendChild(f);
   };
