@@ -1362,7 +1362,7 @@ const HS_PASK_RE = /좋아해|사랑해|사랑한다|다시 ?(만나|사귀|시�
 const HS_PASK = ['잠깐', '진짜로?', '나랑 다시 사귀고 싶다는 거지?'];
 const HS_PASK_YES = '응', HS_PASK_NO = '아니 미안';
 const HS_PYES = () => ['아', { h: 1 }, '나 지금 손 떨려', '그 말 내가 먼저 하려고 했는데', `고마워 ${call()}`, '지금 어디야? 내가 갈게'];
-const HS_PNO = ['아', '그렇구나', '괜찮아. 내가 혼자 앞서갔네'];
+const HS_PNO = ['아', '그렇구나', '미안 내가 혼자 착각했네', '내가 너무 부담스럽게 했지', '미안 이제 연락 안 할게'];
 const hsClosed = () => ['end', 'closed', 'blocked'].includes(S.hsState);
 const hsWaiting = () => S.hsState === 'ask' || S.hsState === 'pask';   // 선택지를 기다리는 중
 const hsCanReply = () => S.unblocked && (S.hsMsgs || []).some(m => !m.me) && !S.over && !hsClosed() && !hsWaiting();
@@ -1449,15 +1449,15 @@ async function hsAnswer(yes) {
   await wait(3000); if (S !== g) return;
   ending('secret');
 }
-/* 내가 먼저 고백했을 때의 선택: 응 → 비밀 엔딩 / 아니 미안 → 희승이 물러나고 대화는 이어진다 (희승 고백은 더 안 온다) */
+/* 내가 먼저 고백했을 때의 선택: 응 → 비밀 엔딩 / 아니 미안 → 희승이 사과하고 대화가 끝난다 */
 async function hsPAnswer(yes) {
   if (S.hsState !== 'pask' || S.over) return;
   const g = S;
   (S.hsMsgs = S.hsMsgs || []).push({ text: yes ? HS_PASK_YES : HS_PASK_NO, time: stamp(), me: true });
   S.hsAsked = true;
-  if (!yes) {
-    S.hsState = 'open'; renderApp();
-    await hsSay(HS_PNO);
+  if (!yes) {   // 희승이 사과하고 물러난다. 이후로는 연락이 오지 않는다
+    S.hsState = 'closed'; renderApp();
+    await hsSay(HS_PNO); if (S === g && inApp('sms', 'thread', 'hs')) renderApp();
     return;
   }
   S.hsState = 'end'; S.over = true; renderApp();
