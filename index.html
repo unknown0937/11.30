@@ -1335,7 +1335,7 @@ const HS_FIRST = ['답장 왔네', '안 해도 괜찮았는데. 고마워'];
 const HS_IDLES = [['응', '듣고 있어'], ['그렇구나'], ['응 계속 말해 줘'], ['아 그랬구나'], ['응']];
 const HS_BYE = ['응 알겠어', '불편하게 해서 미안해', '잘 지내'];
 const HS_ASK = ['있지', '나 아직도 너 좋아해', '너무 보고 싶어', '그때 내가 진짜 잘못했어', '우리 다시 만나면 안 될까?'];
-const HS_YES = () => [`고마워 ${call()}`, '지금 어디야?', '혹시 지금 시간 돼?'];
+const HS_YES = () => ['진짜?', '잠깐만 나 지금 좀 떨려서', `고마워 ${call()}`, '지금 어디야? 내가 갈게'];
 const HS_ANSWER_YES = '다시 만나자', HS_ANSWER_NO = '미안...';
 const hsClosed = () => ['end', 'closed', 'blocked'].includes(S.hsState);
 const hsCanReply = () => S.unblocked && (S.hsMsgs || []).some(m => !m.me) && !S.over && !hsClosed() && S.hsState !== 'ask';
