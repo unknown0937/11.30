@@ -1622,10 +1622,13 @@ async function respond(id, text) {
     }
   }
   const jagi = /자기야|자기얌|자갸/.test(text);
+  /* "자기야"는 처음 부를 때만 딴 사람한테 보내려던 건지 묻고, 그 뒤로는 그냥 "응" */
+  if (jagi && (S.jagiAsked = S.jagiAsked || {})[id]) return themSay(id, ['응']);
   if (jagi || /여보(?!세)|서방/.test(text)) {   // 서방도 여보와 같은 반응
     const first = jagi && JAGI_FIRST[id] ? [JAGI_FIRST[id], ...YEOBO[id].first.slice(1)] : YEOBO[id].first;
     const ok = await themSay(id, first);
     if (ok) S.yeobo = id;
+    if (ok && jagi) S.jagiAsked[id] = true;
     if (ok && !(S.jagi = S.jagi || {})[id]) { S.jagi[id] = true; addAffection(ci); }   // 여보·자기야는 (둘 합쳐) 처음 한 번 호감도 +1
     return ok;
   }
