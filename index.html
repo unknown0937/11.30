@@ -3689,8 +3689,8 @@ PAGES.sms = {
     let body = `<div class="stime">${m.time}</div><div class="sb">${m.last}</div>`;
     if (id === 'hs') {
       S.hsUnread = 0;
-      let lastT = '';
-      const more = (S.hsMsgs || []).map(({ text: t, time, me }) => (time !== lastT ? `<div class="stime">${lastT = time}</div>` : '') + `<div class="sb${me ? ' me' : ''}${S.unblocked ? '' : ' blurred'}">${S.unblocked ? esc(t) : '●'.repeat(Math.min(t.length, 14))}</div>`).join('');
+      /* 시간은 대화가 시작될 때 맨 위에 한 번만 뜬다 */
+      const more = (S.hsMsgs || []).map(({ text: t, me }) => `<div class="sb${me ? ' me' : ''}${S.unblocked ? '' : ' blurred'}">${S.unblocked ? esc(t) : '●'.repeat(Math.min(t.length, 14))}</div>`).join('');
       body = S.unblocked
         ? `<div class="stime">오늘 오후 11:02</div><div class="sb">이제 나 안 보고 싶어?</div>${more}${S.hsTyping ? '<div class="sb styping"><i></i><i></i><i></i></div>' : ''}${(S.hsMsgs || []).some(x => x.me) ? '' : '<div class="stime">차단했던 연락처입니다</div>'}`
         : `<div class="stime">오늘 오후 11:02</div><div class="sb blurred">●●●● ●●●●●●●●●?</div>${more}<div class="stime">차단한 연락처의 메시지입니다.<br>설정 › 차단된 연락처에서 차단을 해제하면 볼 수 있어요.</div>`;
