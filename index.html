@@ -1312,6 +1312,9 @@ const HS_TALK = [
   [/내 ?생각 ?(했|해|나)/, ['응', '안 한 날이 더 적어'], 1],
   [/배경 ?화면|배경화면/, ['그 사진?', { h: 1 }, '나도 아직 못 지웠어'], 2],
   [/벚꽃/, ['벌써 그렇게 됐네', { h: 1 }, '내년엔 같이 보면 좋겠다'], 1],
+  /* "내 생일 언제야?", "내 생일 기억해?" → 잠금 비밀번호로 정해진 내 생일 */
+  [/(내|나의|나) ?생일/, () => ['당연하지', S.myBirthday ? `${myBday()}이잖아` : '어떻게 잊어'], 1],
+  [/(너|네|니) ?생일/, ['내 생일은 몰라도 돼', '네 생일만 기억하면 되지'], 1],
   [/생일/, ['네 생일은 아직 알람 맞춰 놨어', '끄는 법을 모르겠더라'], 1],
   [/커플 ?링|반지|선물|목걸이/, ['그거 아직 서랍에 있어', '버리지는 못하겠더라'], 1],
   [/변했|그대로/, ['글쎄', '조금은 어른이 됐으면 좋겠는데'], 0],
@@ -1408,7 +1411,7 @@ async function hsReply(text) {
   const n = S.hsSent = (S.hsSent || 0) + 1;
   const hit = HS_TALK.find(([re, L]) => L && re.test(t));
   const idle = () => HS_IDLES[(S.hsIdleN = (S.hsIdleN || 0) + 1) % HS_IDLES.length];
-  let lines = hit ? hit[1] : n === 1 ? HS_FIRST : idle();
+  let lines = hit ? (typeof hit[1] === 'function' ? hit[1]() : hit[1]) : n === 1 ? HS_FIRST : idle();
   if (lines === S.hsLast) lines = idle();   // 같은 대답을 연달아 하지 않는다
   S.hsLast = lines;
   if (!await hsSay(lines)) return;
