@@ -1623,8 +1623,8 @@ async function respond(id, text) {
   }
   const jagi = /자기야|자기얌|자갸/.test(text);
   if (jagi || /여보(?!세)|서방/.test(text)) {   // 서방도 여보와 같은 반응
-    /* 여보·자기야·서방은 (셋 합쳐) 처음 부를 때만 딴 사람한테 보내려던 건지 묻고, 그 뒤로는 그냥 "응" */
-    if ((S.jagiAsked = S.jagiAsked || {})[id]) return themSay(id, ['응']);
+    /* 여보·자기야·서방은 (셋 합쳐) 처음 부를 때만 딴 사람한테 보내려던 건지 묻고, 그 뒤로는 YEOBO_AGAIN으로 그냥 대답 */
+    if ((S.jagiAsked = S.jagiAsked || {})[id]) return themSay(id, [YEOBO_AGAIN[id]]);
     const first = jagi && JAGI_FIRST[id] ? [JAGI_FIRST[id], ...YEOBO[id].first.slice(1)] : YEOBO[id].first;
     const ok = await themSay(id, first);
     if (ok) S.yeobo = id;
@@ -2822,6 +2822,8 @@ async function extraTalk(id, ci, c, text) {
   if (ok && e.aff && !done[e.key + id]) { done[e.key + id] = true; addAffection(ci); }
   return ok;
 }
+/* 여보·자기야·서방을 두 번째부터 부르면 (묻지 않고 그냥 대답) */
+const YEOBO_AGAIN = { jay: '왜', sh: '왜 불러 ㅎㅎ', sunoo: '웅 왜애?', jk: '응~', nk: '응 왜 ㅋㅋ', jw: '응 ㅎㅎ' };
 /* 여보·자기야를 딴 사람한테 보내려던 거라며 그 사람 이름을 대면 (x = 이름) */
 const YEOBO_RIVAL = {
   jay: x => [`${x}?`, '하… 내가 훨씬 낫지 않냐', '진짜 어이없네'],
