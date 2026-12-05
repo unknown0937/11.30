@@ -1366,12 +1366,13 @@ async function hsHesitate(times) {
    그 밖에도 한 번 대답할 때 첫 줄 앞에서 가끔(35%) 썼다 지웠다 한다 */
 async function hsSay(lines) {
   const g = S;
+  await wait(rnd(800, 2000)); if (S !== g) return false;   // 읽고 나서 잠깐 있다가 쓰기 시작
   if (Math.random() < 0.35 && !(await hsHesitate(1))) return false;
   for (const text of lines) {
     if (typeof text === 'number') { await wait(text); if (S !== g) return false; continue; }   // 머뭇거림 (입력 중 표시 없이)
     if (typeof text === 'object') { if (!await hsHesitate(text.h)) return false; continue; }
     S.hsTyping = true; if (inApp('sms', 'thread', 'hs')) renderApp();   // 입력 중...
-    await wait(900 + Math.min(text.length, 30) * 70); if (S !== g) return false;
+    await wait(Math.min(3000, 1000 + text.length * 60 + rnd(0, 600))); if (S !== g) return false;   // 1~3초 입력하다가 보낸다
     S.hsTyping = false;
     (S.hsMsgs = S.hsMsgs || []).push({ text, time: stamp() });
     if (inApp('sms', 'thread', 'hs')) renderApp();
