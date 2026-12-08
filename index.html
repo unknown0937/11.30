@@ -2024,11 +2024,9 @@ async function respond(id, text) {
   }
   /* "올릴까 말까?"에 대한 대답: 좋다고 하면 게시물을 올리고, 올리지 말라고 하면 "너한테만 보여주려고 한 거였어" */
   if (S.songAsk && S.songAsk[id]) {   // 노래 공유에 대한 대답
-    const no = /별로|싫|안 ?좋|노잼|취향 ?아/.test(text);
-    if (no || /좋|최고|대박|미쳤|띵곡|명곡|들을|듣고|들어|들었|ㅇㅇ|응|웅|고마|감동|설레/.test(text)) {
-      S.songAsk[id] = false;
-      return themSay(id, no ? SONG_SHARE[id].no : SONG_SHARE[id].yes);
-    }
+    const no = /별로|싫|안 ?좋|노잼|취향 ?아/.test(text);   // 별로라는 말이 아니면 뭐라고 하든 좋다는 걸로 받는다
+    S.songAsk[id] = false;
+    return themSay(id, no ? SONG_SHARE[id].no : SONG_SHARE[id].yes);
   }
   if (S.postAsk && S.postAsk[id] === 'ask') {
     const no = /올리지|올리면 ?안|별로|하지 ?마|안 ?올|싫|ㄴㄴ|말아|나만|아니/.test(text);
@@ -2874,7 +2872,7 @@ const SWEAR = {
 /* 호감도 12 두 번째: 밤에 노래를 하나 보내 온다 */
 const SONG_SHARE = {
   jay: { ask: ['야 이거 들어 봐', { song: ['Wherever You Are', 'ONE OK ROCK'] }, '기타로 연습하다가 너 생각나서 ㅋㅋ'], yes: ['ㅋㅋ 그치', '다음에 기타로 쳐 줄게'], no: ['ㅋㅋ 아 그래?', '그래도 언젠가 기타로 쳐 줄 거야'] },
-  sh: { ask: ['자기 전에 이 노래 듣는데', { song: ['8 Letters', "Why Don't We"] }, '갑자기 네 생각나서 ㅎㅎ'], yes: ['그치 ㅎㅎ', '제목 뜻도 한번 찾아봐'], no: ['ㅎㅎ 취향 아니구나', '그래도 제목 뜻은 찾아봐'] },
+  sh: { ask: ['자기 전에 이 노래 듣는데', { song: ['8 Letters', "Why Don't We"] }, '갑자기 네 생각나서 ㅎㅎ', '제목 뜻도 한번 찾아봐'], yes: ['그치 ㅎㅎ', '뜻은 찾아봤어?'], no: ['ㅎㅎ 취향 아니구나', '그래도 제목 뜻은 꼭 찾아봐'] },
   sunoo: { ask: ['이 노래 완전 너 같아', { song: ['내 손을 잡아', '아이유'] }, '들어 봐아'], yes: ['헤헤 그치이', '나 이거 들을 때마다 너 생각해'], no: ['힝 왜애', '나는 이거 들으면 너 생각나는데'] },
   jk: { ask: ['호주 있을 때 밤마다 듣던 노래야', { song: ['Lavish Lullaby', 'Masego'] }, '그때 너 생각 많이 했다 ㅋㅋ'], yes: ['ㅋㅋ 그치?', '가사 한번 잘 들어 봐'], no: ['ㅋㅋ 아 진짜?', '가사는 진심인데'] },
   nk: { ask: [{ song: ['I Love You 3000', 'Stephanie Poetri'] }, '들어 봐'], yes: ['그치', '제목 봐'], no: ['그냥 들어', '제목 보라고'] },
