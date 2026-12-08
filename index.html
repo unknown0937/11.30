@@ -2334,8 +2334,8 @@ function addAffection(who, n = 1) {
     const g = S;
     S.timers.push(setTimeout(() => { if (S === g) enqueue(id, () => oopsSend(id)); }, 10000));
   }
-  /* 호감도 12: "이거 인스타에 올릴까 말까?" 하고 사진을 보내 온다 (한 게임에 두 명까지) */
-  if (S.affection[who] >= 12 && !(S.postAsk = S.postAsk || {})[id] && (S.postAskN || 0) < 2 && !S.over && !rejectedChat(id)) {
+  /* 호감도 12: "이거 인스타에 올릴까 말까?" 하고 사진을 보내 온다 (한 게임에 한 명만) */
+  if (S.affection[who] >= 12 && !(S.postAsk = S.postAsk || {})[id] && (S.postAskN || 0) < 1 && !S.over && !rejectedChat(id)) {
     S.postAsk[id] = 'pending'; S.postAskN = (S.postAskN || 0) + 1;
     const g = S;
     S.timers.push(setTimeout(() => { if (S === g) enqueue(id, async () => { if (await themSay(id, POST_ASK[id].ask(`pa${who}`))) S.postAsk[id] = 'ask'; }); }, 8000));
