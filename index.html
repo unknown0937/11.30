@@ -3306,6 +3306,13 @@ async function extraTalk(id, ci, c, text) {
       return ok;
     }
   }
+  /* 정원 말투("뭐해여의")를 따라 하면 귀여워한다 */
+  if (id === 'jw' && /여의/.test(text)) {
+    const ok = await themSay(id, ['나 따라 하는 거야?', '귀엽다 정말ㅎㅎㅎㅎㅎㅎ']);
+    const done = S.extraAff = S.extraAff || {};
+    if (ok && !done.yeouijw) { done.yeouijw = true; addAffection(ci); }
+    return ok;
+  }
   const e = EXTRA.find(x => x.re.test(text.trim()));
   if (!e) return undefined;
   /* "나랑 결혼할래?": 호감도 15 이상이면 장난으로 안 받고 진지하게 */
