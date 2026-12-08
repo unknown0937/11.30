@@ -207,6 +207,7 @@ body.playing .intro{display:none}
 .km.me{justify-content:flex-end}
 .km.me .kb{background:var(--kakao);color:#191919;border-radius:16px 4px 16px 16px}
 .kt{font-size:10.5px;color:#aab5c3;flex-shrink:0}
+.k1{display:block;font-style:normal;font-weight:700;color:#fee500;text-align:right;font-size:11px;margin-bottom:1px}
 .km.cont{margin-top:2px}
 .km.cont .av{visibility:hidden}
 .km.cont .kn{display:none}
@@ -1835,7 +1836,7 @@ PAGES.kakao = {
     let body = msgs.map((m, i) => {
       const isNew = i >= msgs.length - (S.newCount[id] || 0);
       if (m.t === 'sys') { prev = null; return `<div class="ksys">${m.text}</div>`; }
-      if (m.t === 'me') { prev = null; return `<div class="km me ${isNew ? 'new' : ''}"><span class="kt">${m.time}</span><div class="kb">${esc(m.text)}</div></div>`; }
+      if (m.t === 'me') { prev = null; return `<div class="km me ${isNew ? 'new' : ''}"><span class="kt">${m.un ? '<i class="k1">1</i>' : ''}${m.time}</span><div class="kb">${esc(m.text)}</div></div>`; }
       const who = m.name === UNKNOWN ? unknownName() : m.name;
       const cont = prev === who; prev = who;
       const bubble = m.img ? `<div class="kb kimg"><img src="${SELFIES[m.img]}" data-zoom="${m.img}" alt="사진"></div>`
@@ -1865,6 +1866,11 @@ function chatFoot(id) {
   else if (S.confess[id] === 'answer') quick = `<button type="button" class="chipb main" data-act="cyes">${ANSWER_YES}</button><button type="button" class="chipb" data-act="cno">${ANSWER_NO}</button>`;
   return `<div class="kfoot">${quick ? `<div class="kquick">${quick}</div>` : ''}<form class="kform" data-chat="${id}"><input maxlength="80" placeholder="메시지 입력" autocomplete="off"><button type="submit">전송</button></form></div>`;
 }
+function markRead(id) {
+  let any = false;
+  for (const m of S.extra[id] || []) if (m.un) { m.un = false; any = true; }
+  if (any) refreshChat(id);
+}
 function refreshChat(id) {
   if (inApp('kakao', 'chat', id) || inApp('kakao', 'list')) renderApp();
 }
@@ -1891,6 +1897,7 @@ async function themSay(id, lines) {
     const l = lines[k];
     if (l && l.pause) { await wait(l.pause); if (S !== g) return false; continue; }   // { pause: ms } = 망설이는 시간
     await wait(k === 0 ? rnd(1000, 2500) : rnd(400, 1000)); if (S !== g) return false;
+    markRead(id);   // 보내기 전에 내 메시지를 읽는다 (대답할 말이 없으면 안 읽어서 1이 남는다)
     if (Math.random() < (k === 0 ? 0.45 : 0.2)) {
       S.typing = id; refreshChat(id);
       await wait(rnd(700, 1600)); if (S !== g) return false;
@@ -1969,7 +1976,7 @@ function typoGuess(text, onlyTypo) {
 function send(id, text) {
   hsJealous();
   if (id !== 'unknown') S.flirtLast[id] = LOVE_RE.test(text) || CUTE_RE.test(text) || intentOf(text) === 'flirt';
-  pushMsg(id, me(text));
+  pushMsg(id, { ...me(text), un: true });   // un: 상대가 아직 안 읽음 (말풍선 옆에 노란 1)
   /* 다른 멤버 얘기를 세 번째로 하면, 대답 뒤에 "근데 왜 자꾸 내 앞에서 딴 남자 얘기해?" */
   const ci = charOfChat(id), om = S.otherMention = S.otherMention || {};
   const third = ci >= 0 && CHARS.some(o => o !== CHARS[ci] && text.includes(o.label)) && (om[id] = (om[id] || 0) + 1) === 3;
