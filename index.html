@@ -1135,6 +1135,12 @@ const topicOf = (t, order) => order.find(k => TOPICS[k].re.test(t));
 /* 플레이어 생일(잠금 비밀번호) → "3월 14일" */
 const myBday = () => `${+S.myBirthday.slice(0, 2)}월 ${+S.myBirthday.slice(2)}일`;
 async function topicSay(id, topic) {
+  if (topic === 'wholike') {   // "누구 좋아해?"는 EXTRA의 wholike와 같게 (호감도 10까지 돌려 말하고, 그 뒤로는 이름을 댄다)
+    const ci = charOfChat(id), done = S.extraAff = S.extraAff || {};
+    const ok = await themSay(id, whoLikeLines(id, ci, EXTRA.find(x => x.key === 'wholike').lines[id]));
+    if (ok && !done['wholike' + id]) { done['wholike' + id] = true; addAffection(ci); }
+    return ok;
+  }
   const key = id + ':' + topic;
   const lines = pickLine(TOPICS[topic].lines[id], (S.topicN[key] = (S.topicN[key] || 0) + 1) - 1).map(l => typeof l === 'function' ? l() : l);
   const ok = await themSay(id, lines);
@@ -2979,6 +2985,16 @@ const DREAM_SHY = {
   jw: ['좀 궁금해지는데? ㅎㅎㅎ', '사실 나도 어제 꿈에 너 나왔어', '내용은 비밀 ㅎㅎㅎ'],
 };
 /* 그 밖의 말: re에 맞으면 각자 대사. aff = 처음 한 번 호감도 +1 */
+/* 호감도 10을 넘으면 "누구 좋아해?"에 내 이름을 대며 대놓고 말한다 */
+const WHO_LIKE_DIRECT = {
+  get jay() { return [`${josa(S.name, '이라고', '라고')} 있는데`, '어릴 때부터 쭉 걔만 좋아했어 ㅋㅋ']; },
+  get sh() { return [`${josa(S.name, '이라고', '라고')} 있는데`, '내가 되게 좋아해ㅎㅎ']; },
+  get sunoo() { return [`${josa(S.name, '이라는', '라는')} 애 있잖아`, '걔 엄청 좋아해 헤헤']; },
+  get jk() { return [`${josa(S.name, '이라고', '라고')} 엄마 친구 딸 있거든 ㅋㅋ`, '걔 진짜 많이 좋아해']; },
+  get nk() { return [`${josa(S.name, '이라고', '라고')} 있어`, '좋아해 많이']; },
+  get jw() { return [`${josa(S.name, '이라고', '라고')} 알바 같이 하던 애 있는데`, '그 애 진짜 많이 좋아해 ㅎㅎ']; },
+};
+const whoLikeLines = (id, ci, soft) => S.affection[ci] > 10 ? WHO_LIKE_DIRECT[id] : soft;
 const EXTRA = [
   /* "너 여친 누구야?": 아직 없다면서 그 자리를 나한테 넘긴다 */
   { key: 'whogf', aff: true, re: /(여친|여자 ?친구).{0,6}(누구|누군)/, lines: {
@@ -3350,8 +3366,8 @@ async function extraTalk(id, ci, c, text) {
     return ok;
   }
   if (e.key === 'dream') S.dreamAsk = id;   // 다음 말에서 꿈 내용을 본다
-  /* "좋아하는 사람 있어?": 호감도 10까지는 돌려 말하고, 그 뒤로는 "누구 좋아해?"처럼 대놓고 말한다 */
-  const say = e.key === 'havelike' && S.affection[ci] > 10 ? EXTRA.find(x => x.key === 'wholike').lines[id] : e.lines[id];
+  /* "좋아하는 사람 있어?", "누구 좋아해?": 호감도 10까지는 돌려 말하고, 그 뒤로는 내 이름을 대며 대놓고 말한다 */
+  const say = e.key === 'havelike' || e.key === 'wholike' ? whoLikeLines(id, ci, e.lines[id]) : e.lines[id];
   const ok = await themSay(id, say);
   const done = S.extraAff = S.extraAff || {};
   if (ok && e.aff && !done[e.key + id]) { done[e.key + id] = true; addAffection(ci); }
