@@ -451,6 +451,7 @@ body.playing .intro{display:none}
 
 /* ===================== 인터넷 ===================== */
 .app-web{background:#101219!important}
+.websf input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:inherit}
 .sbox{margin:18px 16px;padding:13px 18px;border-radius:26px;background:#1f2230;color:#7d8299;font-size:15px;display:flex;gap:10px}
 .weblogo{text-align:center;font-size:34px;font-weight:800;margin-top:30px;letter-spacing:-1px;background:linear-gradient(90deg,#ff86b0,#9a7bff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .shortcuts{display:grid;grid-template-columns:repeat(4,1fr);padding:8px 16px 10px;text-align:center;font-size:11.5px;color:var(--sub);gap:8px}
@@ -4275,6 +4276,26 @@ PAGES.blog = {
 };
 
 /* ===================== 인터넷 ===================== */
+/* 검색창에 직접 쳤을 때 나오는 결과 (성훈이 보낸 노래 "8 Letters"의 뜻) */
+const WEB_RESULTS = [
+  [/8\s*letters?|에잇\s*레터|8\s*글자|여덟\s*글자/i, [
+    ['지식백과', '8 letters 뜻', '"I love you"를 알파벳으로 세면 여덟 글자라서, 8 letters는 "사랑해"를 돌려 말하는 표현이에요.'],
+    ['음악 · 가사 해석', "Why Don't We - 8 Letters", '직접 꺼내기 어려운 여덟 글자, I love you를 언젠가는 말하겠다는 고백 노래예요.'],
+    ['커뮤니티', '남자가 8 letters 노래 보내면 무슨 뜻이에요?', 'I(1) love(4) you(3) 합쳐서 8글자요. 그냥 노래 추천 아니고 고백입니다 ㅋㅋㅋ'],
+  ]],
+];
+const webResults = q => {
+  const hit = WEB_RESULTS.find(([re]) => re.test(q));
+  if (hit) return hit[1];
+  const old = SEARCHES.find(([x]) => x.replace(/\s/g, '') === q.replace(/\s/g, ''));
+  return old ? old[1] : [];
+};
+document.addEventListener('submit', e => {
+  if (!e.target.classList.contains('websf')) return;
+  e.preventDefault();
+  const q = e.target.querySelector('input').value.trim();
+  if (q) go('q', q);
+});
 const SEARCHES = [
   ['모르는 사람이 나 알지 답장 뭐라고 해', [['○○지식인', '모르는 사람이 "나 알지?"라고 보냈어요', '힌트를 돌려서 말할 거예요. 폰 속 메모나 대화랑 하나씩 맞춰 보세요!'], ['커뮤니티', '"나 기억나?"는 고백 전 단계다 vs 아니다', '댓글 1,024개 · 무조건 고백 전 단계임 ㅋㅋ']]],
   ['좋아하는 사람한테 하는 행동', [['연애 칼럼', '좋아하면 나오는 행동 BEST 5', '1. 사소한 걸 기억한다 2. 핑계를 만들어 연락한다 3. 걱정을 한다 4. 뭔가를 챙겨준다 5. 호칭에 신경 쓴다']]],
@@ -4287,11 +4308,18 @@ PAGES.web = {
   start: 'home',
   home() {
     const sc = [['📰', '뉴스'], ['🌤', '날씨'], ['🗺', '지도'], ['🛒', '쇼핑']].map(([e, l]) => `<div data-toast="${l} — 준비 중입니다"><div>${e}</div>${l}</div>`).join('');
-    return head('', '<span>⋯</span>') + `<div class="scroll"><div class="weblogo">search</div><div class="sbox">🔍 검색어를 입력하세요</div>
+    return head('', '<span>⋯</span>') + `<div class="scroll"><div class="weblogo">search</div><form class="sbox websf">🔍 <input id="webq" placeholder="검색어를 입력하세요" autocomplete="off"></form>
       <div class="shortcuts">${sc}</div><div class="sec">최근 검색어</div>
       ${S.arrived   /* 최근 검색어는 (알 수 없음)에게 연락이 온 뒤에야 생긴다 */
         ? SEARCHES.map(([q], i) => `<div class="row" data-go="search:${i}"><span style="color:var(--sub)">🕘</span><div class="mid"><div class="t1" style="font-weight:400">${q}</div></div><span class="chev">↖</span></div>`).join('')
         : '<div class="sec" style="text-align:center;padding:30px 16px">최근 검색어가 없습니다</div>'}</div>`;
+  },
+  /* 검색창에 직접 친 검색어 */
+  q(q) {
+    const res = webResults(q);
+    return head(q) + `<div class="scroll"><form class="sbox websf">🔍 <input id="webq" value="${esc(q)}" autocomplete="off"></form>${res.length
+      ? res.map(([s, t, p]) => `<div class="res"><small>${s}</small><b>${t}</b><p>${p}</p></div>`).join('')
+      : `<div class="sec" style="text-align:center;padding:40px 16px">'${esc(q)}'에 대한 검색 결과가 없습니다</div>`}</div>`;
   },
   search(i) {
     const [q, res] = SEARCHES[i];
