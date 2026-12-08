@@ -3503,6 +3503,20 @@ function lonelyTick() {
   const ua = S.unreadAt = S.unreadAt || {}, cling = S.clingSent = S.clingSent || {};
   const cc = !S.clingDone && CHARS.find((c, i) => S.affection[i] >= 15 && !rejectedChat(c.chat) && S.unread[c.chat] && ua[c.chat] && now - ua[c.chat] >= 20000 && !S.hold[c.chat]);
   if (cc) { S.clingDone = true; S.cling = { chat: cc.chat, at: now + 6000 }; enqueue(cc.chat, () => themSay(cc.chat, CLINGY[cc.chat](call(), S.name))); return; }
+  /* 호감도 12~14인 사람의 메시지를 25초 동안 안 읽으면, 가볍게 집착하듯 한 번 더 보낸다 (멤버마다 한 번) */
+  const lc = S.lightCling = S.lightCling || {};
+  const lcc = CHARS.find((c, i) => S.affection[i] >= 12 && S.affection[i] < 15 && !lc[c.chat] && !rejectedChat(c.chat) && S.unread[c.chat] && ua[c.chat] && now - ua[c.chat] >= 25000 && !S.hold[c.chat]);
+  if (lcc) { lc[lcc.chat] = true; enqueue(lcc.chat, () => themSay(lcc.chat, LIGHT_CLING[lcc.chat])); return; }
+  /* 읽씹: 내가 말을 건 적 있는 사람의 마지막 메시지를 읽고 30초 동안 답장을 안 하면 서운해한다 (멤버마다 한 번) */
+  const rd = S.readAt = S.readAt || {}, rk = S.readKey = S.readKey || {}, ig = S.ignoredSent = S.ignoredSent || {};
+  for (const c of CHARS) {
+    const m = S.extra[c.chat] || [], last = m[m.length - 1];
+    if (!last || last.t !== 'them' || S.unread[c.chat] || !m.some(x => x.t === 'me')) { delete rd[c.chat]; continue; }
+    if (rk[c.chat] !== m.length) { rk[c.chat] = m.length; rd[c.chat] = now; continue; }   // 방금 읽은 메시지
+    if (!ig[c.chat] && now - rd[c.chat] >= 30000 && !S.hold[c.chat] && S.typing !== c.chat && !rejectedChat(c.chat)) {
+      ig[c.chat] = true; enqueue(c.chat, () => themSay(c.chat, IGNORED[c.chat])); return;
+    }
+  }
   /* 독촉 뒤에도 30초 동안 안 읽으면 이름만 한 번 더 부른다 ("미지야") */
   const cl = S.cling;
   if (cl && !cl.called && now - cl.at >= 30000) {
@@ -3518,6 +3532,24 @@ function lonelyTick() {
   enqueue(c.chat, () => themSay(c.chat, L[Math.floor(Math.random() * L.length)]));
 }
 /* 호감도 15 이상인데 20초 동안 안 읽을 때 (n = "미지야"처럼 부르는 말, nm = 이름만. 종성·니키는 "미지."처럼 이름만 부른다) */
+/* 호감도 12~14: 안 읽으면 가볍게 집착 */
+const LIGHT_CLING = {
+  jay: ['뭐 하는데 안 읽어 ㅋㅋ', '나 심심하다고'],
+  sh: ['많이 바빠? ㅎㅎ', '그냥 네 답장 기다리는 중'],
+  sunoo: ['어디 갔어어', '나 혼자 기다리는 중이야'],
+  jk: ['폰 어디 뒀냐 ㅋㅋ', '빨리 와'],
+  nk: ['안 읽네', '뭐 해'],
+  jw: ['ㅎㅎ 바쁜가 보다', '나중에 보면 답장 줘'],
+};
+/* 읽씹: 읽고 답장을 안 하면 */
+const IGNORED = {
+  jay: ['읽었으면서 답이 없네 ㅋㅋ', '나 지금 읽씹당한 거냐'],
+  sh: ['읽은 거 다 보이는데 ㅎㅎ', '바쁘면 나중에라도 답장 줘'],
+  sunoo: ['읽어 놓구 답장 안 해 주기야?', '나 서운해애'],
+  jk: ['ㅋㅋ 읽씹?', '나 이런 거 처음 당해 봐'],
+  nk: ['읽었잖아', '왜 답 안 해'],
+  jw: ['ㅎㅎ 읽은 거 봤어', '천천히 해도 되는데 기다리고 있을게'],
+};
 const CLINGY = {
   jay: (n, nm) => [`${nm}.`, '왜 안 읽냐', '혹시 나 말고 딴 애랑 연락 중이냐...?'],
   sh: n => [n, '바쁜 거 알아 ㅎㅎ', '근데 좀 서운하다', '혹시 나 지겨워…?'],
