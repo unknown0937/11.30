@@ -1173,7 +1173,7 @@ function newGame(name) {
     unread: { sunoo: 2, sms: 1 },
     extra: {}, newCount: {}, touched: {}, clock: 0, asked: {}, arrived: false,
     queue: {}, nudged: {}, nudgeT: {}, hold: {}, flirtLast: {}, flirtNudged: {},
-    comments: {}, shContacted: false, affection: [5, 5, 5, 5, 5, 5], replied: {}, chimed: {}, cmtDM: {}, jealous: {}, flirted: {}, confess: {}, love: {}, topicN: {}, myBirthday: null, unblocked: false, likeWindow: null, calls: [], inCall: null, heartStory: {}, called: {}, askN: {}, askState: {}, dmGot: false, dmRead: false, dmUnread: 0, dmTimer: false, myStory: null, composeTag: null, memoOpen: new Set(), cuteN: {},
+    comments: {}, shContacted: false, affection: [3, 3, 3, 3, 3, 3], replied: {}, chimed: {}, cmtDM: {}, jealous: {}, flirted: {}, confess: {}, love: {}, topicN: {}, myBirthday: null, unblocked: false, likeWindow: null, calls: [], inCall: null, heartStory: {}, called: {}, askN: {}, askState: {}, dmGot: false, dmRead: false, dmUnread: 0, dmTimer: false, myStory: null, composeTag: null, memoOpen: new Set(), cuteN: {},
     step: 0, typing: null,
     tries: 3, wrong: [], over: false,
     revealed: false, phase: 'guess',   // guess → answer(고백에 대답) → done
@@ -3637,7 +3637,7 @@ async function askOut(id, ci, text) {
     /* "응"이라고 해도 진짜 사귀지는 않는다: 설레하기만 하고 호감도가 오른다 (진짜로 이어지는 건 고백 루트뿐) */
     if (ASK_YES_RE.test(text)) {
       S.askState[id] = 'done';
-      if (await themSay(id, flutter())) addAffection(ci, 5);
+      if (await themSay(id, flutter())) addAffection(ci, 3);
       return true;
     }
     if (ASK_NO_RE.test(text)) { S.askState[id] = null; S.askN[id] = 0; await themSay(id, a.no); return true; }
