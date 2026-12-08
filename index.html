@@ -367,6 +367,7 @@ body.playing .intro{display:none}
 .sv-img video{width:100%;height:100%;object-fit:cover;display:block}
 .story .ring.cf{background:#1fc14b}
 .sv-cf{display:inline-flex;align-items:center;gap:3px;background:#1fc14b;color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:10px}
+.sv-text.plain{top:50%;bottom:auto;transform:translate(-50%,-50%);background:none;font-size:22px;font-weight:600;padding:0}
 .sv-text{position:absolute;left:50%;bottom:200px;transform:translateX(-50%) rotate(-2deg);white-space:nowrap;background:rgba(0,0,0,.55);color:#fff;font-weight:700;font-size:19px;padding:7px 14px;border-radius:8px}
 .sv-quick{position:absolute;right:12px;bottom:96px;background:rgba(255,77,125,.9);color:#fff;font-weight:700;font-size:14px;padding:8px 14px;border-radius:20px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 .sv-tag{position:absolute;left:50%;bottom:150px;transform:translateX(-50%) rotate(-3deg);background:#fff;color:#111;font-weight:700;font-size:16px;padding:6px 12px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
@@ -4071,8 +4072,8 @@ function openStory(i) {
   const heart = S.heartStory[i];   // 사귀게 된 사람은 하트 스토리를 올린다
   const txt = !heart && (S.textStory || {})[i];   // 호감도 12 세 번째: 글귀 스토리 (친한 친구)
   const ls = loveSpec(i), cf = (ls && ls.cf) || !!txt;
-  sv.innerHTML = `${ls ? `<div class="sv-img"${ls.img ? ` style="background-image:url(${SELFIES[ls.img]})"` : ''}>${ls.video ? `<video src="${ls.video()}" autoplay loop playsinline${ls.muted ? ' muted' : ''}></video>` : ''}</div>` : heart ? '<div class="sv-img hs">♥</div>' : `<div class="sv-img" style="${photo(i)}"></div>`}<div class="sv-shade"></div><div class="sv-shade b"></div>
-    ${heart ? `${ls ? (ls.text ? `<div class="sv-text">${ls.text}</div>` : `<div class="sv-heart" style="${ls.heart || ''}">♥</div>`) : ''}<div class="sv-tag">@${esc(myHandle())}</div>` : txt ? `<div class="sv-text">${esc(txt)}</div>` : ''}
+  sv.innerHTML = `${ls ? `<div class="sv-img"${ls.img ? ` style="background-image:url(${SELFIES[ls.img]})"` : ''}>${ls.video ? `<video src="${ls.video()}" autoplay loop playsinline${ls.muted ? ' muted' : ''}></video>` : ''}</div>` : heart ? '<div class="sv-img hs">♥</div>' : txt ? '<div class="sv-img" style="background:#000"></div>' : `<div class="sv-img" style="${photo(i)}"></div>`}<div class="sv-shade"></div><div class="sv-shade b"></div>
+    ${heart ? `${ls ? (ls.text ? `<div class="sv-text">${ls.text}</div>` : `<div class="sv-heart" style="${ls.heart || ''}">♥</div>`) : ''}<div class="sv-tag">@${esc(myHandle())}</div>` : txt ? `<div class="sv-text plain">${esc(txt)}</div>` : ''}
     <div class="sv-bars${ls && ls.sec ? ' v3' : ''}"><i></i></div>
     <div class="sv-head">${avatarPh(i)}<b>${CHARS[i].handle}</b>${cf ? '<span class="sv-cf">★ 친한 친구</span>' : ''}<small>${heart || txt ? '방금' : STORY_TIME[STORY_ORDER.indexOf(i)]}</small><button class="sv-x" data-close>×</button></div>
     <div class="bigheart">♥</div>
