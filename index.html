@@ -2987,12 +2987,12 @@ const DREAM_SHY = {
 /* 그 밖의 말: re에 맞으면 각자 대사. aff = 처음 한 번 호감도 +1 */
 /* 호감도 10을 넘으면 "누구 좋아해?"에 내 이름을 대며 대놓고 말한다 */
 const WHO_LIKE_DIRECT = {
-  get jay() { return [`${josa(S.name, '이라고', '라고')} 있는데`, '어릴 때부터 쭉 걔만 좋아했어 ㅋㅋ']; },
+  get jay() { return ['하 진짜 눈치 없네', call(), '너라고 ㅋㅋ 어릴 때부터 쭉']; },
   get sh() { return [`${josa(S.name, '이라고', '라고')} 있는데`, '내가 되게 좋아해ㅎㅎ']; },
-  get sunoo() { return [`${josa(S.name, '이라는', '라는')} 애 있잖아`, '걔 엄청 좋아해 헤헤']; },
-  get jk() { return [`${josa(S.name, '이라고', '라고')} 엄마 친구 딸 있거든 ㅋㅋ`, '걔 진짜 많이 좋아해']; },
-  get nk() { return [`${josa(S.name, '이라고', '라고')} 있어`, '좋아해 많이']; },
-  get jw() { return [`${josa(S.name, '이라고', '라고')} 알바 같이 하던 애 있는데`, '그 애 진짜 많이 좋아해 ㅎㅎ']; },
+  get sunoo() { return ['그걸 지금 나한테 물어보는 거야아?', `나 ${josa(S.name, '이', '')} 좋아해`, '엄청 많이']; },
+  get jk() { return ['ㅋㅋ 진짜 말해?', '후회 안 하지?', `${S.name} 너`, '됐냐 ㅋㅋ']; },
+  get nk() { return [S.name, '됐어?', '두 번은 안 말해']; },
+  get jw() { return ['ㅎㅎ 이제 숨길 수가 없네', `${call()} 나 너 좋아해`]; },
 };
 const whoLikeLines = (id, ci, soft) => S.affection[ci] > 10 ? WHO_LIKE_DIRECT[id] : soft;
 const EXTRA = [
