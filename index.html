@@ -3350,7 +3350,9 @@ async function extraTalk(id, ci, c, text) {
     return ok;
   }
   if (e.key === 'dream') S.dreamAsk = id;   // 다음 말에서 꿈 내용을 본다
-  const ok = await themSay(id, e.lines[id]);
+  /* "좋아하는 사람 있어?": 호감도 10까지는 돌려 말하고, 그 뒤로는 "누구 좋아해?"처럼 대놓고 말한다 */
+  const say = e.key === 'havelike' && S.affection[ci] > 10 ? EXTRA.find(x => x.key === 'wholike').lines[id] : e.lines[id];
+  const ok = await themSay(id, say);
   const done = S.extraAff = S.extraAff || {};
   if (ok && e.aff && !done[e.key + id]) { done[e.key + id] = true; addAffection(ci); }
   return ok;
