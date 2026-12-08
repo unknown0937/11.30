@@ -2980,6 +2980,15 @@ const DREAM_SHY = {
 };
 /* 그 밖의 말: re에 맞으면 각자 대사. aff = 처음 한 번 호감도 +1 */
 const EXTRA = [
+  /* "너 여친 누구야?", "좋아하는 사람 누구야?": 내 이름을 부르거나 "너지"로 받아친다 */
+  { key: 'wholike', aff: true, re: /(여친|여자 ?친구).{0,6}(누구|누군)|(좋아하는 ?(사람|애|여자)|짝사랑).{0,6}(누구|누군|있어\?|있냐|있지)|누구 ?좋아(해|하냐|하는데)/, get lines() { return {
+    jay: ['너지 ㅋㅋ', '그걸 꼭 말로 해야 알아?'],
+    sh: [call(), 'ㅎㅎ 방금 대답했는데'],
+    sunoo: ['당연히 너지이', `${S.name} 말고 누가 있어 🥺`],
+    jk: ['음 비밀', `${call()}`, 'ㅋㅋ 아 말해 버렸다'],
+    nk: ['몰라서 물어?', '너'],
+    jw: ['지금 나랑 얘기하는 사람 ㅎㅎ', `${call()} 너 말이야`],
+  }; } },
   { key: 'areyoujealous', aff: true, re: /질투 ?(해\?|하는 ?거|하냐|하지|했어\?|했지|나\?|난 ?거|하구나)/, lines: {
     jay: ['아니거든????', { pause: 2000 }, '아 근데 사실 맞아', { pause: 1000 }, '그러지 마라....', '사람 맘 가지고 노는 거 아니다'],
     sh: ['질투? 내가? ㅎㅎ', { pause: 1500 }, '…응 좀', '너가 다른 사람 얘기하면 신경 쓰여'],
@@ -3307,10 +3316,10 @@ async function extraTalk(id, ci, c, text) {
     }
   }
   /* 정원 말투("뭐해여의")를 따라 하면 귀여워한다 */
-  if (id === 'jw' && /여의/.test(text)) {
+  if (id === 'jw' && /여의/.test(text) && !(S.extraAff || {}).yeouijw) {   // 처음 한 번만, 그 뒤로는 평소처럼 답장
     const ok = await themSay(id, ['나 따라 하는 거야?', '귀엽다 정말ㅎㅎㅎㅎㅎㅎ']);
     const done = S.extraAff = S.extraAff || {};
-    if (ok && !done.yeouijw) { done.yeouijw = true; addAffection(ci); }
+    if (ok) { done.yeouijw = true; addAffection(ci); }
     return ok;
   }
   const e = EXTRA.find(x => x.re.test(text.trim()));
