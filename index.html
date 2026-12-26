@@ -2253,7 +2253,7 @@ async function respond(id, text) {
   if (S.oppaWrong === id) {
     S.oppaWrong = null;
     const t = text.trim();
-    if (/^(응|웅|ㅇㅇ|어|엉|맞아|네)|잘못 ?보냈|실수|딴 ?사람|다른 ?사람/.test(t) && !/아니|ㄴㄴ|안 ?잘못/.test(t)) return themSay(id, OPPA_WRONG_YES[id]);
+    if (/^(응|웅|ㅇㅇ|어|엉|맞아|네|넹|ㅇ)|잘못|실수|미안|쏘리|ㅈㅅ|딴 ?사람|다른 ?사람|헷갈|오타|잘 ?못 ?눌/.test(t) && !/아니|ㄴㄴ|안 ?잘못|잘못 ?안/.test(t)) return themSay(id, OPPA_WRONG_YES[id]);
     if (/아니|ㄴㄴ|아닌데|너한테|맞게|제대로|일부러/.test(t)) { const ok = await themSay(id, [...OPPA_WRONG_NO[id], ...OPPA_OLDER[id].filter((x, i) => !(i === 0 && /^오빠\?/.test(x)))]   /* 이미 "오빠?" 하고 물어봤으니 첫마디는 뺀다 */); if (ok) addAffection(ci); return ok; }
   }
   if (/오빠/.test(text) && !once['oppa' + id] && !CHARS.some(o => o !== c && new RegExp(`${o.label}\\s*오빠`).test(text))) {
