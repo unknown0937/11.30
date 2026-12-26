@@ -2019,17 +2019,8 @@ async function themSay(id, lines) {
       : l.pl ? { ...them(name, '플레이리스트를 공유했습니다.'), pl: l.pl } : l.song ? { ...them(name, `'${l.song[0]}-${l.song[1]}' 음악을 공유했습니다.`), song: l.song } : them(name, l));
     if (id === 'jay' && /들려줄까/.test(l)) S.guitarOffer = true;   // 종성이 기타 소리 들려줄까 물어봄
   }
-  /* 연상인 플레이어한테 종성은 소꿉친구라 가끔 툴툴거린다 (한 게임에 세 번까지, 진지한 말 뒤엔 안 함) */
-  if (id === 'jay' && playerOlder('jay') && !S.jayGrumbling && (S.jayGrumbleN || 0) < 3 && Math.random() < 0.1
-    && !lines.some(x => typeof x === 'string' && /좋아|사랑|미안|고백|진심|보고 ?싶|울지|괜찮/.test(x)) && !lines.some(x => x && x.typing)) {
-    S.jayGrumbleN = (S.jayGrumbleN || 0) + 1; S.jayGrumbling = true;
-    const ok = await themSay(id, [JAY_GRUMBLE[(S.jayGrumbleN - 1) % JAY_GRUMBLE.length]]);
-    S.jayGrumbling = false;
-    return ok;
-  }
   return true;
 }
-const JAY_GRUMBLE = ['근데 누나라고 부르는 거 아직도 어색하거든', '누나 대접은 기대하지 마 ㅋㅋ', '나이만 많으면 다 누나냐'];
 /* 채팅방마다 대답을 차례대로 처리한다 (빠르게 여러 번 보내도 순서가 섞이지 않게) */
 function enqueue(id, fn) {
   const g = S;
@@ -2655,10 +2646,11 @@ function jwPolite(l, cute = false) {
   l = l.replace(/(^|\s)너(가|는|도|를|랑|한테|의)?(?=\s|$|[?!])/g, (m, a, j) => `${a}누나${j || ''}`).replace(/(^|\s)네가(?=\s)/g, '$1누나가')
     .replace(/(^|\s)내가(?=\s)/g, '$1제가').replace(/(^|\s)나(도|는|한테|랑)?(?=\s|$)/g, (m, a, j) => `${a}저${j || ''}`);
   const m = l.match(/^(.*?)(\s*(?:ㅎ+|ㅋ+|ㅠ+|ㅜ+|[😊💛🥺🌿]|[?!~.])*)$/u);
-  let body = m[1].replace(/^(응|웅|어|엉)(?=\s)/, '네'), tail = m[2];
+  let body = m[1].replace(/^((?:ㅎ+|ㅋ+) )?(응|웅|어|엉)(?=\s|$)/, '$1네'), tail = m[2];
   if (/요$/.test(body)) return (cute ? jwCute(body) : body) + tail;
-  const rules = [[/^(응|웅|어|엉|ㅇㅇ)$/, '네'], [/지 마$/, '지 마요'], [/왜$/, '왜요'], [/아니$/, '아니에요'], [/진짜$/, '진짜요'], [/미안(해)?$/, '죄송해요'], [/고마워$/, '고마워요'], [/ 자$/, ' 자요'], [/보자$/, '봐요'], [/하자$/, '해요'], [/가자$/, '가요'], [/먹자$/, '먹어요'], [/려고$/, '려고요'], [/거야$/, '거예요'], [/이야$/, '이에요'], [/잖아$/, '잖아요'], [/지$/, '죠'], [/까$/, '까요'], [/래$/, '래요'],
-    [/게$/, '게요'], [/하다$/, '해요'], [/네$/, '네요'], [/데$/, '데요'], [/좋다$/, '좋아요'], [/싶어$/, '싶어요'], [/(어|아|해|줘|돼|봐|와|워|져|여|렴)$/, '$1요'], [/야$/, '예요']];
+  if (/(^|\s)네$/.test(body)) return body + tail;
+  const rules = [[/^(응|웅|어|엉|ㅇㅇ)$/, '네'], [/지 마$/, '지 마요'], [/왜$/, '왜요'], [/아니$/, '아니에요'], [/진짜$/, '진짜요'], [/미안(해)?$/, '죄송해요'], [/고마워$/, '고마워요'], [/ 자$/, ' 자요'], [/보자$/, '봐요'], [/하자$/, '해요'], [/가자$/, '가요'], [/먹자$/, '먹어요'], [/려고$/, '려고요'], [/거야$/, '거예요'], [/아니야$/, '아니에요'], [/이야$/, '이에요'], [/잖아$/, '잖아요'], [/지$/, '죠'], [/까$/, '까요'], [/래$/, '래요'],
+    [/(?<![그이저뭐])게$/, '게요'], [/하다$/, '해요'], [/네$/, '네요'], [/데$/, '데요'], [/좋다$/, '좋아요'], [/별로다$/, '별로예요'], [/이쁘다$/, '이뻐요'], [/설렌다$/, '설레요'], [/부끄럽다$/, '부끄러워요'], [/웃기다$/, '웃겨요'], [/고맙다$/, '고마워요'], [/싶다$/, '싶어요'], [/진다$/, '져요'], [/싶어$/, '싶어요'], [/(어|아|해|줘|돼|봐|와|워|져|여|렴)$/, '$1요'], [/야$/, '예요']];
   for (const [re, to] of rules) if (re.test(body)) { body = body.replace(re, to); break; }
   return (cute ? jwCute(body) : body) + tail;
 }
@@ -2681,7 +2673,7 @@ function addressLine(id, l, first) {
   if (!S.name || (id === 'sh' && playerOlder('sh') && SH_OLDER_LINES.has(l))) return l;
     const older = playerOlder(id);
   let nm = call();
-  if (older) l = l.split(nm).join('누나').split(S.name).join('누나');
+  if (older) l = l.split(nm).join('누나').split(S.name).join('누나').replace(/누나 너(?=[가-힣])/g, '누나').replace(/(^|\s)네 (?=생각|얼굴|목소리|사진|말|옆|편)/g, '$1누나 ');
   else if (id === 'nk') { l = l.split(nm).join(S.name); nm = S.name; }   // 니키는 "미지야" 말고 그냥 "미지"
   if (!playerYounger(id)) {   // 동갑·연상이면 스스로를 "오빠"·"선배"라고 하지 않는다
     l = l.replace(/선배한테/g, '나한테').replace(/오빠가 /g, '내가 ').replace(/오빠 (?=상처|억울)/g, '나 ')
