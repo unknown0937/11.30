@@ -2196,7 +2196,7 @@ async function respond(id, text) {
     if (ok) addAffection(ci);
     return ok;
   }
-  if (/누나 ?(라고|해|불러|소리)/.test(text)) return themSay(id, playerOlder(id) ? NUNA_OLDER[id] : NUNA[id]);   // "누나라고 해 봐"
+  if (/누나 ?(라고|해|불러|소리)/.test(text)) return themSay(id, playerOlder(id) ? NUNA_OLDER[id] : S.myYear === BIRTH[id] ? NUNA_SAME[id] : NUNA[id]);   // 연상 / 동갑 / 연하   // "누나라고 해 봐"
   if (/오빠/.test(text) && !once['oppa' + id] && !CHARS.some(o => o !== c && new RegExp(`${o.label}\\s*오빠`).test(text))) {
     once['oppa' + id] = true;
     const ok = await themSay(id, OPPA[id]);
@@ -3850,8 +3850,13 @@ const NUNA = {
   sh: ['누나? ㅎㅎ', '그건 좀 아닌 것 같은데', '오빠라고 불러 줘야지'],
   sunoo: ['헐 누나아?', '나 오빠인데에', '그래도 너가 원하면 해 줄게 누나 ㅎㅎ'],
   jk: ['누나? ㅋㅋ', 'No way', '나 오빠야 오빠'],
-  nk: ['내가 왜', '너가 나한테 오빠라고 해'],
+  nk: ['내가 오빠인데 누나 소리 듣고 싶냐ㅋㅋ'],
   jw: ['누나? ㅎㅎ', '내가 너보다 나이 많은 거 알지?', '오빠라고 하면 생각해 볼게'],
+};
+/* 플레이어가 동갑일 때 "누나라고 해 봐" */
+const NUNA_SAME = {
+  jay: ['우리 동갑이잖아 ㅋㅋ', '누나는 무슨'], sh: ['동갑인데? ㅎㅎ', '그냥 이름 불러 줄게'], sunoo: ['헐 우리 친구잖아아', '누나 말고 이름 불러 줄게 ㅎㅎ'],
+  jk: ['ㅋㅋ 우리 동갑인데', 'No 누나'], nk: ['동갑한테 누나는 무슨', '됐거든'], jw: ['우리 동갑이잖아 ㅎㅎ', '누나는 좀 이상한데'],
 };
 /* 플레이어가 연상일 때 "누나라고 해 봐" (니키는 한참 망설이다가) */
 const NUNA_OLDER = {
