@@ -2670,7 +2670,8 @@ function hsAddress(t) {
 }
 function addressLine(id, l, first) {
   if (!S.name || (id === 'sh' && playerOlder('sh') && SH_OLDER_LINES.has(l))) return l;
-  const older = playerOlder(id);
+  /* 연상일 때 캐릭터별: 종성은 소꿉친구라 누나 대접 안 하고 그냥 이름, 재윤은 어릴 때부터 누나 누나 해서 자주, 니키는 츤데레라 가끔만, 선우는 애교 섞어 "누나아" */
+  const older = playerOlder(id) && id !== 'jay';
   let nm = call();
   if (older) l = l.split(nm).join('누나').split(S.name).join('누나');
   else if (id === 'nk') { l = l.split(nm).join(S.name); nm = S.name; }   // 니키는 "미지야" 말고 그냥 "미지"
@@ -2681,8 +2682,9 @@ function addressLine(id, l, first) {
   if (older && id === 'jw') l = jwPolite(l);   // 정원은 연상인 플레이어한테 존댓말
   if (older && id === 'sh' && !SH_OLDER_LINES.has(l) && !/\?\s*[ㅎㅋ]*$/.test(l) && Math.random() < 0.6) l = jwPolite(l, false);   // 성훈은 존댓말 반말 섞어서 (물어볼 땐 반말)
   /* 대답 첫 말풍선 앞에 가끔(30%) 호칭을 붙인다 */
-  if (first && l.length >= 4 && !/^([ㅋㅎ?!…헐헉웅응어아]|오빠|누나|선배)/.test(l) && !l.includes(older ? '누나' : S.name) && Math.random() < 0.3)
-    l = `${older ? '누나' : nm} ${l}`;
+  const p = older ? ({ jk: 0.45, nk: 0.12 }[id] ?? 0.3) : 0.3;
+  if (first && l.length >= 4 && !/^([ㅋㅎ?!…헐헉웅응어아]|오빠|누나|선배)/.test(l) && !l.includes(older ? '누나' : S.name) && Math.random() < p)
+    l = `${older ? (id === 'sunoo' && Math.random() < 0.5 ? '누나아' : '누나') : nm} ${l}`;
   return l;
 }
 const GF_Y = {
