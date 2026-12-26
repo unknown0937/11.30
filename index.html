@@ -2670,7 +2670,7 @@ function confessDone(id, rival) {
 async function rivalCut(id) {
   if (S.confess[id] !== 'wait' || unknownClosed()) return;
   S.revealed = true; S.phase = 'cut'; renderHome(); refreshChat('unknown');
-  const cc = CHARS[S.culprit].chat, lines = RIVAL_CUT[cc](CHARS[charOfChat(id)].label);
+  const cc = CHARS[S.culprit].chat, lines = RIVAL_CUT[cc](spokenName(CHARS[charOfChat(id)]));
   if (!await themSay('unknown', [...lines.slice(0, -1), ...FIRST_LOVE[cc], BETTER_THAN[cc], lines[lines.length - 1]])) return;
   S.phase = 'choose'; refreshChat('unknown');
   openChoice();
@@ -2823,7 +2823,7 @@ const GF_YA = {   // 동생이 형한테 받아칠 때 (annoy/counter)
 function gfLine(key, spk, to) {
   const sc = CHARS[spk].chat, tc = CHARS[to].chat;
   if (BIRTH[sc] > BIRTH[tc]) { const y = (GF_Y[key] || GF_YA[key] || {})[sc]; if (y) return y; }
-  if (BIRTH[sc] < BIRTH[tc] && GF_O[key] && GF_O[key][sc]) { const o = GF_O[key][sc]; return typeof o === 'function' ? o(josa(CHARS[to].label, '아', '야')) : o; }
+  if (BIRTH[sc] < BIRTH[tc] && GF_O[key] && GF_O[key][sc]) { const o = GF_O[key][sc]; return typeof o === 'function' ? o(josa(tc === 'nk' ? '리키' : CHARS[to].label, '아', '야')) : o; }
   return GF[key][sc];
 }
 async function groupFight() {
@@ -3000,10 +3000,10 @@ async function pickFlow(i) {
   if (i === S.culprit) {
     S.over = true;
     const first = S.wrong.length === 0;
-    if (!await themSay('unknown', first ? CONFESS[c.chat].first : LATE_RIGHT[c.chat](CHARS[S.wrong[0]].label).slice(0, 1))) return;
+    if (!await themSay('unknown', first ? CONFESS[c.chat].first : LATE_RIGHT[c.chat](spokenName(CHARS[S.wrong[0]])).slice(0, 1))) return;
     S.revealed = true;                       // 채팅방 이름이 그 사람 이름으로 바뀐다
     renderHome(); refreshChat('unknown');
-    if (!first && !await themSay('unknown', LATE_RIGHT[c.chat](CHARS[S.wrong[0]].label).slice(1))) return;
+    if (!first && !await themSay('unknown', LATE_RIGHT[c.chat](spokenName(CHARS[S.wrong[0]])).slice(1))) return;
     if (!await themSay('unknown', [...FIRST_LOVE[c.chat], CONFESS[c.chat].ask])) return;
     S.phase = 'answer'; refreshChat('unknown');
     return;
@@ -3773,7 +3773,7 @@ async function extraTalk(id, ci, c, text) {
         if (ok && !rejectedChat(xid)) S.timers.push(setTimeout(() => {
           if (S !== g) return;
           enqueue(xid, async () => {
-            if (!await themSay(xid, FIRST_KISS[xid].told(c.label))) return;
+            if (!await themSay(xid, FIRST_KISS[xid].told(spokenName(c)))) return;
             const done = S.extraAff = S.extraAff || {};
             if (!done['fktold' + xid]) { done['fktold' + xid] = true; addAffection(xi, 2); }
           });
@@ -4112,11 +4112,14 @@ function obsessed(id) {
   return on;
 }
 /* 다른 멤버를 부를 때: 나보다 형이면 "종성이 형", 아니면 "종성" (조사는 withRang이 붙인다) */
+/* 멤버들이 다른 멤버를 말할 때 쓰는 이름 (니키는 본명 "리키") */
+const spokenName = c => c.chat === 'nk' ? '리키' : c.label;
 function memberRef(id, other) {
   const oc = CHARS.find(c => c.chat === other);
   if (!oc) return '';
   if (BIRTH[other] < BIRTH[id]) return `${josa(oc.label, '이', '')} 형`;   // 형이면 "종성이 형"
-  if (id === 'jay') return other === 'nk' ? '리키' : oc.name;   // 종성은 성까지 붙여서 "박성훈", 니키는 "리키"
+  if (other === 'nk') return '리키';   // 멤버들은 니키를 본명 "리키"로 부른다
+  if (id === 'jay') return oc.name;   // 종성은 성까지 붙여서 "박성훈"
   return oc.label;
 }
 const withRang = w => w ? josa(w, '이랑', '랑') : '딴 사람이랑';
@@ -4702,7 +4705,7 @@ function instaPosts() {
     { id: 'sncafe', who: 2, time: '4일 전', pics: ['snpost1', 'snpost2'], place: '카페', likes: 688, text: '오늘 카페 투어 ☕ 모자 잘 어울리지 ㅎㅎㅎ', cmt: [['seoin.log', '선우야 모자 너무 귀엽다 ㅠㅠ'], ['jake', 'ㅋㅋ 귀엽네'], ['psh', '선우 기분 좋아 보인다 ㅎㅎ']] },
     { id: 'jwterrace', who: 5, time: '5일 전', pics: ['jwpost1', 'jwpost2'], place: '테라스', likes: 615, text: '오랜만에 교복 입어봤다 ㅎㅎ 날씨 좋았던 날 ☀️', cmt: [['yeonji_', '오빠 교복 너무 잘 어울려요 ㅎㅎ 2월 9일에 또 생일파티해요!'], ['sunoo_', '교복 뭐야 ㅎㅎㅎ 고딩 같다'], ['ni_ki', '포크는 왜 ㅋㅋ']] },
     { id: 'jayfest', who: 0, time: '1주 전', pics: ['jaypost'], ratio: '3/4', place: '학교 축제', likes: 1024, text: '축제 무대 🎸 보러 와준 사람들 고마워. 특히 한 명', cmt: [['yunji_0303', '종성아 무대 진짜 멋있었어 😍'], ['sunoo_', '형 무대 미쳤다 ㅎㅎㅎ'], ['ni_ki', 'ㅇㅈ ㅋㅋ']] },
-    { id: 'nkfilm', who: 4, time: '1주 전', pics: ['nkpost'], place: '연습실', likes: 903, text: '.', cmt: [['psh', '니키야 올해도 생일파티 나랑 붙여서 하자 ㅎㅎ 하루 차이니까'], ['yuri.day', '니키 분위기 미쳤다 🔥'], ['sunoo_', '오 멋있다 ㅎㅎㅎ'], ['js.jay', '분위기 뭐냐 ㅋㅋ']] },
+    { id: 'nkfilm', who: 4, time: '1주 전', pics: ['nkpost'], place: '연습실', likes: 903, text: '.', cmt: [['psh', '리키야 올해도 생일파티 나랑 붙여서 하자 ㅎㅎ 하루 차이니까'], ['yuri.day', '니키 분위기 미쳤다 🔥'], ['sunoo_', '오 멋있다 ㅎㅎㅎ'], ['js.jay', '분위기 뭐냐 ㅋㅋ']] },
     { id: 'jktokyo', who: 3, time: '2주 전', pics: ['jkpost'], place: '도쿄', likes: 741, text: '한국 가기 전에 도쿄 들렀다 가는 중 🗼 야경 미쳤다 ㅋㅋ', cmt: [['jiwoo_kim', '재윤 오빠 도쿄 또 가면 나도 데려가 ㅋㅋ'], ['jungw0n', '와 야경 예쁘다 ㅎㅎ'], ['ni_ki', '.']] },
   ];
 }
