@@ -2173,6 +2173,8 @@ async function respond(id, text) {
     if (ok && S.jakeN === 1) addAffection(ci);
     return ok;
   }
+  /* 니키한테 "니키 미나즈"라고 하면 */
+  if (id === 'nk' && /미나즈|minaj/i.test(text)) return themSay(id, ['뭐야 나 놀리는거야 지금ㅡㅡ']);
   /* 니키를 본명(니시무라 리키)으로 부르면 츤데레답게 설레한다. 두 번까지 반응하고, 처음 한 번 호감도 +1 */
   if (id === 'nk' && /니시무라|리키/.test(text) && (S.rikiN = (S.rikiN || 0)) < 2) {
     const ok = await themSay(id, RIKI_CALL[S.rikiN++]);
