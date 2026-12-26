@@ -1615,6 +1615,12 @@ async function respond(id, text) {
   }
   /* 성까지 붙여 부르면 (예: 박종성!, 김선우 뭐해) 은근 서운해한다 */
   if (FULLNAME_HURT[id] && text.replace(/\s/g, '').startsWith(c.name)) return themSay(id, FULLNAME_HURT[id]);
+  /* 재윤을 Jake/제이크라고 부르면 설레한다. 두 번까지 반응하고, 처음 한 번 호감도 +1 */
+  if (id === 'jk' && /jake|제이크/i.test(text) && (S.jakeN = (S.jakeN || 0)) < 2) {
+    const ok = await themSay(id, JAKE_CALL[S.jakeN++]);
+    if (ok && S.jakeN === 1) addAffection(ci);
+    return ok;
+  }
   /* 성훈은 "선배"라고 부르면 좋아함 / 처음 "오빠"라고 부르면 다들 설레함 (종성은 어색해하면서). 처음 한 번 호감도 +1 */
   const once = S.callOnce = S.callOnce || {};
   if (id === 'sh' && /선배/.test(text) && !once.sunbae) {
@@ -3062,6 +3068,11 @@ const CALL_BACK = {
   nk: [['왜'], ['뭐']],
   jw: [['응 왜 ㅎㅎ'], ['응, 불렀어? 😊']],
 };
+/* 재윤을 영어 이름으로 불렀을 때 */
+const JAKE_CALL = [
+  ['헐 방금 Jake라고 불렀어?', '한국 와서 그렇게 불러주는 사람 너밖에 없어 ㅋㅋ', 'Say it again 한 번만 더 불러 줘'],
+  ['ㅋㅋㅋ 또 불렀다', '너가 Jake라고 부르면 이상하게 심장이 좀 뛰어', 'I like it 계속 그렇게 불러 줘'],
+];
 /* 성 붙여서 불렀을 때 (니키는 성이 없음) */
 const FULLNAME_HURT = {
   jay: ['아 왜 성 붙여 ㅋㅋㅠ', '갑자기 좀 서운하다'],
