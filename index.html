@@ -1665,7 +1665,15 @@ function hsDating() {
   }, 60000));
   hsQuiet();
   if (inApp('sms', 'thread', 'hs')) renderApp();
+  /* 재결합 소식을 들은, 호감도가 제일 높았던 멤버가 마지막으로 연락한다 */
+  const best = S.affection.reduce((bi, v, i) => v > S.affection[bi] ? i : bi, 0);
+  if (S.affection[best] > 0 && !S.hsBestSent) {
+    S.hsBestSent = true;
+    const id = CHARS[best].chat;
+    S.timers.push(setTimeout(() => { if (S === g && !S.hsEnded) { S.hsByeFrom = id; if (inApp('kakao', 'chat', id)) renderApp(); enqueue(id, () => themSay(id, HS_BEST_BYE)); } }, 20000));   // 이때부터 이 멤버에게는 답장할 수 없다
+  }
 }
+const HS_BEST_BYE = ['나 들었어', '희승이 형이랑 재결합한다고', '나도 사실 너 좋아했어', '그냥 알고 있으라고', '잘 지내'];
 function hsCome(lines) {
   if (S.hsEnded) return;
   S.hsEnded = true; if (inApp('sms', 'thread', 'hs')) renderApp();
@@ -1917,6 +1925,7 @@ PAGES.kakao = {
 /* 채팅방 하단: 직접 입력하는 칸. 익명 채팅에는 「너 누구야?」와 고백 대답 버튼도 있다 */
 function chatFoot(id) {
   if (rejectedChat(id)) return `<div class="kfoot"><div class="kinput">미안해서 연락을 못하겠다...</div></div>`;
+  if (S.hsByeFrom === id) return `<div class="kfoot"><div class="kinput">답장할 수 없습니다</div></div>`;   // 희승과 재결합한 뒤 '잘 지내'를 보낸 멤버
   if (id === 'group' && S.group && S.group.state === 'choose') return `<div class="kfoot"><button type="button" class="chipb main" data-act="gpick">누구의 마음을 받아줄까?</button></div>`;
   if (S.phase === 'choose' && (id === 'unknown' || id === S.rival)) return `<div class="kfoot"><button type="button" class="chipb main" data-act="choose">누구의 마음을 받아줄까?</button></div>`;
   if (id === 'unknown' && unknownClosed() && S.phase !== 'answer') return `<div class="kfoot"><div class="kinput">대화가 끝났습니다</div></div>`;
