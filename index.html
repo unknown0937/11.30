@@ -4425,6 +4425,12 @@ const WEB_RESULTS = [
     ['음악 · 가사 해석', "Why Don't We - 8 Letters", '직접 꺼내기 어려운 여덟 글자, I love you를 언젠가는 말하겠다는 고백 노래예요.'],
     ['커뮤니티', '남자가 8 letters 노래 보내면 무슨 뜻이에요?', 'I(1) love(4) you(3) 합쳐서 8글자요. 그냥 노래 추천 아니고 고백입니다 ㅋㅋㅋ'],
   ]],
+  /* 종성이 보낸 노래 (가사는 저작권 때문에 그대로 싣지 않고 뜻만 풀어 쓴다) */
+  [/wherever\s*you\s*are|웨어에버\s*유\s*아|원오크락|원 ?오크 ?락|one\s*ok\s*rock/i, [
+    ['음악 · 가사 해석', 'ONE OK ROCK - Wherever You Are', '이유 같은 건 필요 없고 그냥 네가 좋다고, 지금 이 자리에서 영원을 약속하는 노래예요.'],
+    ['지식백과', 'Wherever You Are 뜻', '"네가 어디에 있든"이라는 뜻이에요. 어디에 있든 곁에 있겠다는 마음을 담은 제목이에요.'],
+    ['커뮤니티', '남사친이 Wherever You Are 보내 줬는데 무슨 의미예요?', '결혼식 축가로도 많이 부르는 노래예요. 이거 보냈으면 그냥 고백 아닌가요 ㅋㅋㅋ'],
+  ]],
 ];
 const webResults = q => {
   const hit = WEB_RESULTS.find(([re]) => re.test(q));
