@@ -3808,7 +3808,7 @@ function lonelyTick() {
   const c = CHARS.find((c, i) => S.affection[i] >= 10 && !rejectedChat(c.chat) && !sent[c.chat] && (seen[c.chat] = seen[c.chat] || now) && now - seen[c.chat] >= 20000);
   if (!c) return;
   sent[c.chat] = true; S.lonelyAt = now;
-  const L = LONELY[c.chat];
+  const L = c.chat === 'jw' && playerOlder('jw') ? [['누나', '보고 싶어요', { img: 'jwmiss' }]] : LONELY[c.chat];   // 연상이면 정원은 존댓말로 먼저 말하고 셀카
   enqueue(c.chat, () => themSay(c.chat, L[Math.floor(Math.random() * L.length)]));
 }
 /* 호감도 15 이상인데 20초 동안 안 읽을 때 (n = "미지야"처럼 부르는 말, nm = 이름만. 종성·니키는 "미지."처럼 이름만 부른다) */
