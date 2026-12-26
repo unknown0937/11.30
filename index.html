@@ -4640,7 +4640,7 @@ PAGES.web = {
     return head('번역기') + `<div class="scroll"><form class="transf" style="padding:14px 16px">
       <div style="display:flex;justify-content:space-between;color:var(--sub);font-size:13px;margin-bottom:8px"><span>일본어</span><span>→</span><span>한국어</span></div>
       <textarea placeholder="번역할 내용을 입력하거나 붙여 넣으세요" style="width:100%;min-height:110px;box-sizing:border-box;background:#1c1d26;color:#fff;border:1px solid #2c2d38;border-radius:12px;padding:12px;font:inherit;font-size:15px;resize:none">${esc(q)}</textarea>
-      <button type="submit" class="chipb main" style="width:100%;margin-top:10px">번역하기</button></form>
+      <button type="submit" class="chipb" style="width:100%;margin-top:10px;background:linear-gradient(135deg,#4f8cff,#3a6df0);color:#fff;border:none;font-weight:700">번역하기</button></form>
       ${q ? `<div style="margin:4px 16px;padding:14px;border-radius:12px;background:#1c1d26"><small style="color:var(--sub)">한국어</small><div style="font-size:17px;color:#fff;margin-top:6px">${jpTranslate(q)}</div></div>` : ''}</div>`;
   },
   /* 검색창에 직접 친 검색어 */
