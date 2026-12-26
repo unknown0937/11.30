@@ -4107,7 +4107,7 @@ const IGNORED = {
 const obsState = id => (S.obs = S.obs || {})[id] = (S.obs || {})[id] || {};
 function obsessed(id) {
   const i = CHARS.findIndex(c => c.chat === id);
-  const on = !!(S && !S.over && S.affection[i] >= 15 && !rejectedChat(id));
+  const on = !!(S && !S.over && S.affection[i] >= 15 && !rejectedChat(id) && !S.confess[id] && S.love[id] !== 'done' && !(S.group && [S.group.a, S.group.b].includes(i)));   // 고백한 뒤(멤버가 고백 / 내가 진지하게 고백 / 단톡방 고백)에는 집착 안 함
   if (on) { const o = obsState(id); if (!o.since) o.since = Date.now(); }
   return on;
 }
