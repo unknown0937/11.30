@@ -2587,9 +2587,9 @@ function addAffection(who, n = 1) {
     const g = S;
     S.timers.push(setTimeout(() => { if (S === g) incomingCall(who); }, 6000));
   }
-  /* 호감도 17이 두 명이 되면: 둘 중 한 명이 단톡방에 초대해서 둘이 다투듯 고백 → 한 명 고르기 */
-  if (S.affection[who] >= 17 && !S.group && !S.over && !rejectedChat(id) && S.confess[id] !== 'telling' && S.confess[id] !== 'answer') {
-    const other = CHARS.findIndex((c, i) => i !== who && S.affection[i] >= 17 && !rejectedChat(c.chat) && !S.confess[c.chat]);
+  /* 호감도 18이 두 명이 되면: 둘 중 한 명이 단톡방에 초대해서 둘이 다투듯 고백 → 한 명 고르기 */
+  if (S.affection[who] >= 18 && !S.group && !S.over && !rejectedChat(id) && S.confess[id] !== 'telling' && S.confess[id] !== 'answer') {
+    const other = CHARS.findIndex((c, i) => i !== who && S.affection[i] >= 18 && !rejectedChat(c.chat) && !S.confess[c.chat]);
     if (other >= 0) {
       S.group = { a: Math.random() < .5 ? who : other, b: 0, state: 'pending' };
       S.group.b = S.group.a === who ? other : who;
