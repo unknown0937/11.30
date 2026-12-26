@@ -1355,7 +1355,7 @@ async function heeseung(lines) {
     hsTypeShow(true);
     await wait(Math.min(3000, 1000 + text.length * 60 + rnd(0, 600))); if (S !== g) return false;
     S.hsTyping = false;
-    text = hsAddress(text);
+    text = hsAddress(text); if (typeof text === 'string') text = text.replace(/\s*,\s*/g, ' ').trim();
     (S.hsMsgs = S.hsMsgs || []).push({ text, time: stamp() });
     S.hsUnread = 1; S.badges.sms = (S.badges.sms || 0) + 1; renderHome(); if (inApp('sms')) renderApp();
     if (S.unblocked) banner('<div class="ni ic-sms mini"></div>', '희승', esc(text), () => openApp('sms', 'thread', 'hs'));
@@ -1503,7 +1503,7 @@ async function hsSay(lines) {
     S.hsTyping = true; if (inApp('sms', 'thread', 'hs')) renderApp();   // 입력 중...
     if (typed) typed = false; else await wait(Math.min(3000, 1000 + text.length * 60 + rnd(0, 600))); if (S !== g) return false;   // 1~3초 입력하다가 보낸다
     S.hsTyping = false;
-    text = hsAddress(text);
+    text = hsAddress(text); if (typeof text === 'string') text = text.replace(/\s*,\s*/g, ' ').trim();
     (S.hsMsgs = S.hsMsgs || []).push({ text, time: stamp() });
     if (inApp('sms', 'thread', 'hs')) renderApp();
     else {
@@ -2015,6 +2015,7 @@ async function themSay(id, lines) {
       if (/ㅋ/.test(l)) kkUsed = true;
     }
     if (typeof l === 'string' && BIRTH[id]) { l = addressLine(id, l, !named); named = true; }
+    if (typeof l === 'string') l = l.replace(/\s*,\s*/g, ' ').trim();   // 카톡에선 쉼표 안 씀
     pushMsg(id, l.img ? { ...them(name, '사진을 보냈습니다.'), img: l.img } : l.vid ? { ...them(name, '동영상을 보냈습니다.'), vid: l.vid }
       : l.pl ? { ...them(name, '플레이리스트를 공유했습니다.'), pl: l.pl } : l.song ? { ...them(name, `'${l.song[0]}-${l.song[1]}' 음악을 공유했습니다.`), song: l.song } : them(name, l));
     if (id === 'jay' && /들려줄까/.test(l)) S.guitarOffer = true;   // 종성이 기타 소리 들려줄까 물어봄
