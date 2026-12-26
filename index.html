@@ -2431,7 +2431,7 @@ function scheduleNudge(id) {
     if (S !== g) return;
     S.nudgeT[id] = null;
     if (!S.unread[id] || S.hold[id] || (id === 'unknown' && unknownClosed())) return;   // hold: 이어서 할 말이 남아 있음
-    if (OBSESS[id] && obsessed(id)) return;   // 집착 모드면 "천천히 봐도 돼" 같은 말은 안 함
+    if (OBSESS[id] && OBSESS[id].cling.length && obsessed(id)) return;   // 집착 모드면 "천천히 봐도 돼" 같은 말은 안 함
     const f = flirt();
     if (f) S.flirtNudged[id] = true; else if (S.nudged[id]) return; else S.nudged[id] = true;
     const lines = id === 'unknown' ? [`자나?${CHARS[S.culprit].laugh}`] : f ? FLIRT_NUDGE[id] : CHAT_STYLE[id].nudge;
@@ -3820,7 +3820,7 @@ function lonelyTick() {
   }
   /* 호감도 15 이상인 사람의 메시지를 20초 동안 안 읽으면, 집착하듯 독촉 (한 게임에 한 번) */
   const ua = S.unreadAt = S.unreadAt || {}, cling = S.clingSent = S.clingSent || {};
-  const cc = !S.clingDone && CHARS.find((c, i) => S.affection[i] >= 15 && !OBSESS[c.chat] && !rejectedChat(c.chat) && S.unread[c.chat] && ua[c.chat] && now - ua[c.chat] >= 20000 && !S.hold[c.chat]);
+  const cc = !S.clingDone && CHARS.find((c, i) => S.affection[i] >= 15 && !(OBSESS[c.chat] && OBSESS[c.chat].cling.length) && !rejectedChat(c.chat) && S.unread[c.chat] && ua[c.chat] && now - ua[c.chat] >= 20000 && !S.hold[c.chat]);
   if (cc) { S.clingDone = true; S.cling = { chat: cc.chat, at: now + 6000 }; enqueue(cc.chat, () => themSay(cc.chat, CLINGY[cc.chat](call(), S.name))); return; }
   /* 호감도 12~14인 사람의 메시지를 25초 동안 안 읽으면, 가볍게 집착하듯 한 번 더 보낸다 (멤버마다 한 번) */
   const lc = S.lightCling = S.lightCling || {};
@@ -3897,6 +3897,40 @@ const OBSESS = {
       w => [`너 혹시 지금 ${withRang(w)} 연락중이야?`],
     ],
     ignored: ['읽은 거 다 봤어', '왜 답장 안 해 줘'],   // 집착 모드에선 "천천히 해도 돼" 대신
+  },
+  /* 성훈·재윤·니키: 안 읽을 때는 CLINGY 한 번만, 질투와 "누구랑 연락해"만 집착 모드로 */
+  sh: {
+    gap: 0, cling: [],
+    jealous: [
+      [() => playerOlder('sh') ? '그 사람 얘기 들으니까 좀 신경 쓰여요 ㅎㅎ' : '그 사람 얘기 들으니까 좀 신경 쓰인다 ㅎㅎ', '나랑 있을 땐 내 생각만 해 줬으면 좋겠는데'],
+      ['또 그 얘기네', '나 질투 안 하는 척하는 거 꽤 힘들어'],
+    ],
+    watch: [
+      () => ['다른 사람이랑 얘기하는 중이야?', '나도 좀 봐 줘 ㅎㅎ'],
+      w => [`혹시 ${withRang(w)} 얘기하고 있어?`, '그냥 조금 궁금해서'],
+    ],
+  },
+  jk: {
+    gap: 0, cling: [],
+    jealous: [
+      ['그 사람 누군데', '나보다 좋아?'],
+      ['또?', '나 진짜 질투 나는데 ㅋㅋ', '이제 내 얘기만 해'],
+    ],
+    watch: [
+      () => ['나 말고 누구랑 카톡해', '나한테만 집중해 줘'],
+      w => [`혹시 ${withRang(w)} 연락해?`, '나 질투 나'],
+    ],
+  },
+  nk: {
+    gap: 0, cling: [],
+    jealous: [
+      ['그 사람 얘기 그만해', '듣기 싫어'],
+      ['또 그 사람이야?', '나 지금 기분 별로야'],
+    ],
+    watch: [
+      () => ['답장 늦네', '누구랑 연락하는데'],
+      w => [`${withRang(w)} 연락해?`, '그렇구나'],
+    ],
   },
   jay: {
     gap: 30000,
