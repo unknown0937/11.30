@@ -2027,7 +2027,7 @@ async function themSay(id, lines) {
     if (typeof l === 'string') l = l.replace(/\s*,\s*/g, ' ').trim();   // 카톡에선 쉼표 안 씀
     /* 정원: 말풍선 앞 "ㅎㅎ"는 한 대답에 한 번, 그것도 반쯤만 (너무 많이 붙어서) */
     if (id === 'jw' && typeof l === 'string' && /^ㅎ+\s+\S/.test(l)) { if (hhUsed || Math.random() < 0.5) l = l.replace(/^ㅎ+\s+/, ''); else hhUsed = true; }
-    if (id === 'jw' && typeof l === 'string' && !JW_EXACT.has(l) && /\S\s*ㅎ{2,}/.test(l) && Math.random() < 1 / 3) l = l.replace(/\s*ㅎ{2,}(?=\s|$|[😊?!])/g, '').trim();   // 정원 ㅎㅎ 1/3은 뺀다
+    if (id === 'jw' && typeof l === 'string' && !JW_EXACT.has(l) && !RAW_LINES.has(l) && /\S\s*ㅎ{2,}/.test(l) && Math.random() < 1 / 3) l = l.replace(/\s*ㅎ{2,}(?=\s|$|[😊?!])/g, '').trim();   // 정원 ㅎㅎ 1/3은 뺀다
     pushMsg(id, l.img ? { ...them(name, '사진을 보냈습니다.'), img: l.img } : l.vid ? { ...them(name, '동영상을 보냈습니다.'), vid: l.vid }
       : l.pl ? { ...them(name, '플레이리스트를 공유했습니다.'), pl: l.pl } : l.song ? { ...them(name, `'${l.song[0]}-${l.song[1]}' 음악을 공유했습니다.`), song: l.song } : them(name, l));
     if (id === 'jay' && /들려줄까/.test(l)) S.guitarOffer = true;   // 종성이 기타 소리 들려줄까 물어봄
