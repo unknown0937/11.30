@@ -2314,7 +2314,8 @@ async function respond(id, text) {
     return ok;
   }
   if (HATE_YOU_RE.test(text)) return themSay(id, S.affection[ci] >= 15 ? HATE_YOU_DEEP[id] : HATE_YOU[id]);   // 호감도 15 이상이면 진심으로 무너진다
-  if (GO_AWAY_RE.test(text)) return themSay(id, GO_AWAY[id]);
+  if (GO_AWAY_RE.test(text)) return themSay(id, S.affection[ci] >= 15 ? GO_AWAY_DEEP[id] : GO_AWAY[id]);   // 호감도 15 이상이면 무너지고 붙잡는다
+  if (BORED_RE.test(text)) return themSay(id, S.affection[ci] >= 15 ? BORED_DEEP[id] : BORED[id]);   // "너 질린다"
   if (UPSET_RE.test(text) && !/(나|날)\s*(미워|밉)/.test(text)) return themSay(id, UPSET[id]);   // "너 미워", "서운해" → 미안해하며 이유를 묻는다   // "너 싫어", "싫어해" (오타 보정이 "나 싫어"로 바꾸기 전에)
   if (BOTHER_RE.test(text)) return flirtSay(id, ci, 'bother', BOTHER[id]);   // "나 귀찮아?"
   if (NOT_LIKE_RE.test(text)) return flirtSay(id, ci, 'notlike', NOT_LIKE[id]);   // "나 싫어?", "나한테 관심 없어?"   // "나 싫어?", "나한테 관심 없어?"
@@ -2702,7 +2703,7 @@ function addressLine(id, l, first) {
   if (older) l = l.replace(/(^|\s)너(?!무|희|머|그럽|덜|구리)/g, '$1누나').replace(/(^|\s)네가(?=\s)/g, '$1누나가');   // 연상인 플레이어한테는 다들 "너" 대신 "누나"
   if (older && id === 'sh' && !SH_OLDER_LINES.has(l)) l = jwPolite(l, false);   // 성훈도 연상인 플레이어한테 존댓말
   /* 대답 첫 말풍선 앞에 가끔(30%) 호칭을 붙인다 */
-  const p = older ? 0 : 0.3;   // 연상이면 누나를 따로 붙이지 않는다 (원래 이름 부르던 곳만 누나로 바뀜)
+  const p = older || NO_NAME_FIRST.has(l) ? 0 : 0.3;   // 연상이면 누나를 따로 붙이지 않는다 (원래 이름 부르던 곳만 누나로 바뀜)
   if (first && l.length >= 4 && !/^([ㅋㅎ?!…헐헉웅응어아네]|오빠|누나|선배)/.test(l) && !l.includes(older ? '누나' : S.name) && Math.random() < p)
     l = `${older ? '누나' : nm} ${l}`;
   return l;
@@ -3781,6 +3782,36 @@ const GO_AWAY = {
   nk: ['싫은데', '왜 그러는데'],
   jw: ['ㅎㅎ 오늘 무슨 일 있었구나', '나한테 털어놔도 돼'],
 };
+/* 호감도 15 이상일 때 "꺼져": 무너지고 붙잡는다 */
+const GO_AWAY_DEEP = {
+  jay: [{ typing: 3000 }, '꺼지라고?', '진심이야?', '나 진짜 간다', { typing: 2500 }, '아니 못 가겠다', '나 그냥 여기 있을게'],
+  sh: [{ typing: 3000 }, '내가 꺼졌으면 좋겠어?', () => playerOlder('sh') ? '그 말은 좀 많이 아프네요' : '그 말은 좀 많이 아프다', '그래도 나 안 갈래', '너 진심 아닌 거 알아'],
+  sunoo: ['꺼지라구...?', '싫어ㅠㅠㅠ 안 꺼질 거야', '나 너 옆에 있을래', '제발 그런 말 하지 마ㅠㅠ'],
+  jk: [{ typing: 2500 }, '꺼지라고?', 'No', '나 안 가', '너가 진심이어도 안 가'],
+  nk: [{ typing: 3500 }, '진짜 가?', '나 가면 다시 안 올 수도 있어', '그래도 괜찮아?', { typing: 2000 }, '아니 안 갈래', '못 가'],
+  jw: [() => playerOlder('jw') ? '꺼지라고요...?' : '꺼지라고...?', '나 그 말은 못 들은 걸로 할게', '그러니까 다시 한 번만 생각해 줘', '나 너 없으면 안 돼'],
+};
+/* "너 질린다", "질렸어" */
+const BORED_RE = /(너|니|널|넌|너한테|니한테|너랑|니랑)\s*(진짜\s*|좀\s*|이제\s*|완전\s*)?(질려|질렸|질린|지겨|지겹)|^(이제\s*|진짜\s*)?(질렸|질려|질린다|지겨워|지겹다)/;
+const BORED = {
+  jay: ['질렸다고?', '아 그래', '나도 딱히 할 말은 없다'],
+  sh: ['아 그래?', '내가 좀 재미없었나 보다 ㅎㅎ'],
+  sunoo: ['헐 나 질렸어?ㅠㅠ', '나 더 재밌게 할게'],
+  jk: ['What?', '벌써?', '나 아직 보여 줄 거 많은데'],
+  nk: ['그래', '알겠어'],
+  jw: ['아', '내가 너무 연락 많이 했나 보다', '조금 줄일게'],
+};
+/* 호감도 15 이상일 때 "너 질린다": 진심으로 상처받는다 */
+const BORED_DEEP = {
+  jay: [{ typing: 3000 }, '질렸다고?', '나는 아직 너한테 하나도 안 질렸는데', '내가 뭘 바꾸면 돼', '말만 해'],
+  sh: [{ typing: 2500 }, '질렸구나', '나 너한테 잘해 주고 싶어서 그랬던 건데', '내가 너무 많이 다가갔나 봐', '그래도 나 떠나지는 마'],
+  sunoo: ['나 질렸어...?', '아니야 아니야ㅠㅠ', '나 안 귀찮게 할게', '진짜 조용히 있을게', '그러니까 질리지 마ㅠㅠㅠ'],
+  jk: [{ typing: 2500 }, '질렸다고...?', '나는 매일 더 좋아지는데', '나만 그랬던 거야?'],
+  nk: [{ typing: 3500 }, '질렸어?', '나는 아직 시작도 안 했는데', '그런 말 하지 마', '진짜 아파'],
+  jw: ['질렸어...?', '내가 너무 매달렸나 봐', '근데 나 너 아니면 안 되는데', '나 조금만 더 봐 주면 안 돼?'],
+};
+/* 진지하게 무너지는 대사 첫마디 앞에는 이름을 붙이지 않는다 */
+const NO_NAME_FIRST = new Set([HATE_YOU_DEEP, GO_AWAY_DEEP, BORED_DEEP].flatMap(o => Object.values(o).map(a => a.find(x => typeof x === 'string'))).filter(Boolean));
 /* 질투하냐는 말에 질투 난다고 했을 때 */
 const JEALOUS_YES_RE = /질투|^(응|웅|어|ㅇㅇ|맞아|그래|당연|ㅇ)(?![가-힣])/;
 const JEALOUS_YES = {
