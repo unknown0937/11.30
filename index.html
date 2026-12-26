@@ -2847,7 +2847,13 @@ const CALL_MISS = {
   jay: ['왜 안 받아 ㅋㅋ'], sh: ['바쁜가 보네 ㅎㅎ 나중에 통화하자'], sunoo: ['왜 안 바다'],
   jk: ['왜 안 받아? 기다렸는데'], nk: ['바빠? ㅋㅋ 나중에 다시 걸게'], jw: ['바빴구나 ㅎㅎ 괜찮아'],
 };
+/* 멤버 전화는 그 멤버가 보내던 카톡을 다 보내고 1.5~2.5초쯤 뒤에 걸려 온다 */
 function incomingCall(who, script, after) {
+  if (typeof who !== 'number') return ringNow(who, script, after);
+  const g = S, id = CHARS[who].chat;
+  enqueue(id, async () => { await wait(rnd(1500, 2500)); if (S === g) ringNow(who, script, after); });
+}
+function ringNow(who, script, after) {
   const g = S;
   if (S.over && !after) return;
   if (S.rejected != null && (who === 'hidden' || who === S.rejected)) return;
