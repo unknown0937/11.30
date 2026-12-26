@@ -1801,6 +1801,14 @@ $('#keypad').addEventListener('click', e => {
   code += k; dots(); $('#pmsg').textContent = '';
   if (code.length === 6) setTimeout(checkCode, 160);
 });
+/* 키보드로도 입력: 숫자 / Backspace = 삭제 / Esc = 취소 */
+document.addEventListener('keydown', e => {
+  if (!$('#pass').classList.contains('active') || e.target.closest('input, textarea')) return;
+  const k = /^[0-9]$/.test(e.key) ? e.key : e.key === 'Backspace' ? 'del' : e.key === 'Escape' ? 'cancel' : null;
+  if (!k) return;
+  e.preventDefault();
+  const b = $(`#keypad [data-k="${k}"]`); if (b) b.click();
+});
 /* 잠금 비밀번호는 생년월일 6자리(YYMMDD). 처음 친 숫자가 플레이어의 생일·나이가 된다 (나이에 따라 멤버들 호칭이 바뀐다) */
 function checkCode() {
   if (code.length === 6) {
