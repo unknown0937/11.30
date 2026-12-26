@@ -2276,6 +2276,11 @@ async function respond(id, text) {
   if (/^야[\s!?~.ㅋㅎ]*$/.test(text.trim())) return themSay(id, S.affection[ci] >= 15 ? YA_DEEP[id] : S.affection[ci] >= 10 ? YA_MID[id] : ['왜?']);   // 10 미만이면 그냥 "왜?"
   /* "애기야"라고 부르면: 연상일 때는 따로 */
   if (/^(우리 ?)?애기(야|아)?[\s~!?.ㅋㅎ♡💛🥺]*$/.test(text.trim())) return themSay(id, (playerOlder(id) ? AEGI_OLDER : AEGI)[id]);
+  /* 종성을 "제이"라고 부르면: 처음엔 반가워하고, 그 뒤로는 이름 불렀을 때처럼 대답 */
+  if (id === 'jay' && /^제이(야|아)?[\s~!?.ㅋㅎ]*$/.test(text.trim())) {
+    if ((S.jayNick = (S.jayNick || 0) + 1) === 1) return themSay(id, ['제이? ㅋㅋ', '그렇게 부르는 사람 별로 없는데', '너가 부르니까 좀 좋다']);
+    return themSay(id, pickFresh('call:' + id, CALL_BACK[id]));
+  }
   /* 종성을 "쫑생이"라고 부르면: 싫은 척하면서 대답은 한다 */
   if (id === 'jay' && /쫑생/.test(text)) {
     if (/^쫑생(이|아)?(야|아)?[\s~!?.ㅋㅎ]*$/.test(text.trim())) return themSay(id, ['아 그렇게 부르지 말라니까 ㅋㅋ', '왜']);
