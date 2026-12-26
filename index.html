@@ -2087,9 +2087,11 @@ async function respond(id, text) {
     S.datePlan[id] = DATE_NO.test(text) ? 'done' : 'ask';
     return themSay(id, S.datePlan[id] === 'done' ? DATE_PLAN[id].no : DATE_PLAN[id].propose);
   }
-  if (S.datePlan && S.datePlan[id] === 'ask') {
+  if (S.datePlan && S.datePlan[id] === 'ask') {   // 긍정하는 말은 모두 좋다로 받는다 (확실히 못 간다는 말만 거절)
     S.datePlan[id] = 'done';
-    return themSay(id, DATE_NO.test(text) ? DATE_PLAN[id].no : DATE_PLAN[id].yes);
+    const pos = /좋아|좋지|좋은|좋다|그래|당연|응|웅|ㅇㅇ|콜|ㄱㄱ|고고|가자|갈래|갈게|가야지|오키|ㅇㅋ|오케이|완전|무조건|물론|헐|대박|신난|기대|설레|싫을 ?리|안 ?갈 ?리|ok|yes|sure/i.test(text);
+    const hardNo = /못 ?가|못 ?해|못 ?갈|바빠|바쁘|약속 ?있|ㄴㄴ|안 ?갈래|안 ?가|싫어|다음에/.test(text) && !/싫을 ?리|안 ?갈 ?리/.test(text);
+    return themSay(id, hardNo || (!pos && DATE_NO.test(text)) ? DATE_PLAN[id].no : DATE_PLAN[id].yes);
   }
   if (S.songAsk && S.songAsk[id]) {   // 노래 공유에 대한 대답
     const no = /별로|싫|안 ?좋|노잼|취향 ?아/.test(text);   // 별로라는 말이 아니면 뭐라고 하든 좋다는 걸로 받는다
