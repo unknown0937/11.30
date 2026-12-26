@@ -2095,12 +2095,12 @@ function send(id, text) {
   /* 플러팅을 다섯 번째로 하면, 대답 뒤에 "이럴 거면 그냥 나랑 사귀든가" (진짜 사귀는 건 아님) */
   const fc = S.flirtCount = S.flirtCount || {};
   const fifth = ci >= 0 && S.flirtLast[id] && (fc[id] = (fc[id] || 0) + 1) === 5;
-  if (id !== 'jw' && ci >= 0) { S.lastOtherSend = Date.now(); S.lastOtherChat = id; }
-  /* 정원 호감도 15 이상: 다른 멤버나 딴 남자 얘기를 하면 바로 집착 (세 번까지 점점 세게) */
-  const jwObs = id === 'jw' && jwObsessed() && !third && (CHARS.some(o => o.chat !== 'jw' && text.includes(o.label)) || /딴 ?남자|다른 ?남자|남사친|남자 ?(애|사람)|소개팅|미팅/.test(text));
+  if (ci >= 0) (S.sendAt = S.sendAt || {})[id] = Date.now();
+  /* 집착 모드(호감도 15 이상인 정원·종성·선우): 다른 멤버나 딴 남자 얘기를 하면 바로 질투 (점점 세게) */
+  const obs = OBSESS[id] && obsessed(id) && !third && (CHARS.some(o => o.chat !== id && text.includes(o.label)) || /딴 ?남자|다른 ?남자|남사친|남자 ?(애|사람)|소개팅|미팅/.test(text));
   enqueue(id, async () => {
     await respondLoose(id, text);
-    if (jwObs && !rejectedChat(id) && !S.over) { const n = S.jwJealN = (S.jwJealN || 0) + 1; await themSay(id, JW_JEALOUS[Math.min(n, JW_JEALOUS.length) - 1]); }
+    if (obs && !rejectedChat(id) && !S.over) { const o = obsState(id), J = OBSESS[id].jealous; o.jeal = (o.jeal || 0) + 1; await themSay(id, J[Math.min(o.jeal, J.length) - 1]); }
     if (third && !rejectedChat(id)) await themSay(id, OTHER_TALK[id]);
     if (fifth && !rejectedChat(id) && !S.over) await themSay(id, FLIRT_FIVE[id]);
   });
@@ -2431,7 +2431,7 @@ function scheduleNudge(id) {
     if (S !== g) return;
     S.nudgeT[id] = null;
     if (!S.unread[id] || S.hold[id] || (id === 'unknown' && unknownClosed())) return;   // hold: 이어서 할 말이 남아 있음
-    if (id === 'jw' && jwObsessed()) return;   // 집착 모드 정원은 "천천히 봐도 돼" 안 함
+    if (OBSESS[id] && obsessed(id)) return;   // 집착 모드면 "천천히 봐도 돼" 같은 말은 안 함
     const f = flirt();
     if (f) S.flirtNudged[id] = true; else if (S.nudged[id]) return; else S.nudged[id] = true;
     const lines = id === 'unknown' ? [`자나?${CHARS[S.culprit].laugh}`] : f ? FLIRT_NUDGE[id] : CHAT_STYLE[id].nudge;
@@ -3795,22 +3795,23 @@ const LONELY = {
 function lonelyTick() {
   if (S.over || S.inCall || S.typing) return;
   const now = Date.now(), seen = S.lastSeen = S.lastSeen || {}, sent = S.lonelySent = S.lonelySent || {};
-  /* 정원 호감도 15 이상: 안 읽으면 20초마다 점점 더 집착 (세 번까지), 딴 사람이랑 카톡하고 있으면 누구랑 연락하냐고 (두 번까지) */
-  if (jwObsessed() && !S.hold.jw && S.typing !== 'jw') {
-    const ua0 = S.unreadAt || {}, jn = S.jwClingN || 0;
-    if (S.unread.jw && ua0.jw && jn < JW_CLING.length && now - Math.max(ua0.jw, S.jwClingAt || 0) >= 20000) {
-      S.jwClingN = jn + 1; S.jwClingAt = now; S.clingDone = true;
-      enqueue('jw', () => themSay('jw', JW_CLING[jn](call()))); return;
+  /* 집착 모드: 안 읽으면 점점 더 보채고, 딴 사람이랑 카톡하고 있으면 누구랑 연락하냐고 묻는다 */
+  for (const id of Object.keys(OBSESS)) {
+    if (!obsessed(id) || S.hold[id] || S.typing === id) continue;
+    const O = OBSESS[id], o = obsState(id), ua0 = S.unreadAt || {}, cn = o.cling || 0;
+    if (S.unread[id] && ua0[id] && cn < O.cling.length && now - Math.max(ua0[id], o.clingAt || 0) >= O.gap) {
+      o.cling = cn + 1; o.clingAt = now; S.clingDone = true;
+      enqueue(id, () => themSay(id, O.cling[cn](call(), S.name))); return;
     }
-    const wn = S.jwWatchN || 0;
-    if (wn < JW_WATCH.length && S.lastOtherSend && now - S.lastOtherSend < 15000 && now - (S.jwWatchAt || S.jwObsSince || now) >= 60000 && !S.unread.jw) {
-      S.jwWatchN = wn + 1; S.jwWatchAt = now;
-      enqueue('jw', () => themSay('jw', typeof JW_WATCH[wn] === 'function' ? JW_WATCH[wn]() : JW_WATCH[wn])); return;
+    const sa = S.sendAt || {}, other = Object.keys(sa).filter(k => k !== id).sort((a, b) => sa[b] - sa[a])[0], wn = o.watch || 0;
+    if (other && wn < O.watch.length && now - sa[other] < 15000 && now - (o.watchAt || o.since) >= 60000 && !S.unread[id]) {
+      o.watch = wn + 1; o.watchAt = now; const oc = CHARS.find(c => c.chat === other);
+      enqueue(id, () => themSay(id, O.watch[wn](oc ? oc.label : ''))); return;
     }
   }
   /* 호감도 15 이상인 사람의 메시지를 20초 동안 안 읽으면, 집착하듯 독촉 (한 게임에 한 번) */
   const ua = S.unreadAt = S.unreadAt || {}, cling = S.clingSent = S.clingSent || {};
-  const cc = !S.clingDone && CHARS.find((c, i) => S.affection[i] >= 15 && !rejectedChat(c.chat) && S.unread[c.chat] && ua[c.chat] && now - ua[c.chat] >= 20000 && !S.hold[c.chat]);
+  const cc = !S.clingDone && CHARS.find((c, i) => S.affection[i] >= 15 && !OBSESS[c.chat] && !rejectedChat(c.chat) && S.unread[c.chat] && ua[c.chat] && now - ua[c.chat] >= 20000 && !S.hold[c.chat]);
   if (cc) { S.clingDone = true; S.cling = { chat: cc.chat, at: now + 6000 }; enqueue(cc.chat, () => themSay(cc.chat, CLINGY[cc.chat](call(), S.name))); return; }
   /* 호감도 12~14인 사람의 메시지를 25초 동안 안 읽으면, 가볍게 집착하듯 한 번 더 보낸다 (멤버마다 한 번) */
   const lc = S.lightCling = S.lightCling || {};
@@ -3823,7 +3824,7 @@ function lonelyTick() {
     if (!last || last.t !== 'them' || S.unread[c.chat] || !m.some(x => x.t === 'me')) { delete rd[c.chat]; continue; }
     if (rk[c.chat] !== m.length) { rk[c.chat] = m.length; rd[c.chat] = now; continue; }   // 방금 읽은 메시지
     if (!ig[c.chat] && now - rd[c.chat] >= 30000 && !S.hold[c.chat] && S.typing !== c.chat && !rejectedChat(c.chat)) {
-      ig[c.chat] = true; enqueue(c.chat, () => themSay(c.chat, IGNORED[c.chat])); return;
+      ig[c.chat] = true; enqueue(c.chat, () => themSay(c.chat, OBSESS[c.chat] && OBSESS[c.chat].ignored && obsessed(c.chat) ? OBSESS[c.chat].ignored : IGNORED[c.chat])); return;
     }
   }
   /* 독촉 뒤에도 30초 동안 안 읽으면 이름만 한 번 더 부른다 ("미지야") */
@@ -3859,27 +3860,68 @@ const IGNORED = {
   nk: ['읽었잖아', '왜 답 안 해'],
   jw: ['ㅎㅎ 읽은 거 봤어', '천천히 해도 되는데 기다리고 있을게'],
 };
-/* 정원 호감도 15 이상이면 집착 모드 */
-function jwObsessed() {
-  const i = CHARS.findIndex(c => c.chat === 'jw');
-  const on = S && !S.over && S.affection[i] >= 15 && !rejectedChat('jw');
-  if (on && !S.jwObsSince) S.jwObsSince = Date.now();
+/* 호감도 15 이상이면 집착 모드 (정원: 대놓고, 종성: 은근슬쩍 아닌 척, 선우: 애교 섞어서)
+   cling(n, nm): 안 읽을 때 gap마다 한 번씩, jealous: 다른 남자 얘기할 때 (끝까지 가면 마지막 것 반복), watch(멤버 이름): 딴 사람이랑 카톡할 때 */
+const obsState = id => (S.obs = S.obs || {})[id] = (S.obs || {})[id] || {};
+function obsessed(id) {
+  const i = CHARS.findIndex(c => c.chat === id);
+  const on = !!(S && !S.over && S.affection[i] >= 15 && !rejectedChat(id));
+  if (on) { const o = obsState(id); if (!o.since) o.since = Date.now(); }
   return on;
 }
-const JW_CLING = [
-  n => [n, '뭐해?', '왜 답이 없어'],
-  () => ['아직도 안 읽었네', '혹시 다른 사람이랑 있어?', '그냥 궁금해서 그래'],
-  n => [n, '나 지금 좀 불안한데', '답장 하나만 해 줘', '그거면 돼'],
-];
-const JW_JEALOUS = [
-  ['근데 그 사람 얘기는 왜 해?', '나랑 얘기할 땐 나만 생각해'],
-  ['너 나 질투 나는 거 알지?', '알면 그만 얘기하면 안될까?'],
-  ['그만 얘기해 줘', '너는 내 거잖아'],
-];
-const JW_WATCH = [
-  ['지금 누구랑 연락해?', '내 답장은 늦게 하면서'],
-  () => { const o = CHARS.find(c => c.chat === S.lastOtherChat); return [o ? `너 혹시 지금 ${josa(o.label, '이랑', '랑')} 연락중이야?` : '너 혹시 지금 딴 사람이랑 연락중이야?']; },   // 지금 카톡하고 있는 멤버 이름
-];
+const withRang = w => w ? josa(w, '이랑', '랑') : '딴 사람이랑';
+const OBSESS = {
+  jw: {
+    gap: 20000,
+    cling: [
+      n => [n, '뭐해?', '왜 답이 없어'],
+      () => ['아직도 안 읽었네', '혹시 다른 사람이랑 있어?', '그냥 궁금해서 그래'],
+      n => [n, '나 지금 좀 불안한데', '답장 하나만 해 줘', '그거면 돼'],
+    ],
+    jealous: [
+      ['근데 그 사람 얘기는 왜 해?', '나랑 얘기할 땐 나만 생각해'],
+      ['너 나 질투 나는 거 알지?', '알면 그만 얘기하면 안될까?'],
+      ['그만 얘기해 줘', '너는 내 거잖아'],
+    ],
+    watch: [
+      () => ['지금 누구랑 연락해?', '내 답장은 늦게 하면서'],
+      w => [`너 혹시 지금 ${withRang(w)} 연락중이야?`],
+    ],
+    ignored: ['읽은 거 다 봤어', '왜 답장 안 해 줘'],   // 집착 모드에선 "천천히 해도 돼" 대신
+  },
+  jay: {
+    gap: 30000,
+    cling: [
+      (n, nm) => [`${nm}.`, '바쁘냐', '아니 그냥 물어본 거야'],
+      () => ['아직도 안 읽네', '뭐 딱히 기다린 건 아니고'],
+    ],
+    jealous: [
+      ['걔 얘기를 왜 나한테 해', '아니 뭐 상관은 없는데'],
+      ['또 걔 얘기냐', '나랑 얘기할 때는 나한테 집중 좀 해라'],
+    ],
+    watch: [
+      () => ['다른 사람이랑은 답장 잘만 하네', '아니 그렇다고'],
+      w => [`${withRang(w)} 연락하냐`, '그냥 궁금해서 물어본 거야'],
+    ],
+  },
+  sunoo: {
+    gap: 20000,
+    cling: [
+      n => [n, '어디 갔어어', '나 계속 기다리는 중이야 🥺'],
+      () => ['아직도 안 읽었어?', '혹시 딴 사람이랑 있는 거야?', '나 서운해지려구 해'],
+      n => [n, '나만 너 기다리는 것 같아ㅠㅠ', '빨리 와 줘어'],
+    ],
+    jealous: [
+      ['헐 그 사람 얘기는 왜 해애', '나랑 얘기할 땐 나만 봐 줘 🥺'],
+      ['또 그 얘기야?', '나 지금 완전 질투 나ㅠㅠ'],
+      ['이제 그 얘기 금지', '너는 내 거니까 ㅎㅎ'],
+    ],
+    watch: [
+      () => ['지금 누구랑 카톡해?', '나한테는 답장 늦게 해 주면서ㅠㅠ'],
+      w => [`혹시 ${withRang(w)} 연락하는 거야?`, '나 삐질 거야'],
+    ],
+  },
+};
 const CLINGY = {
   jay: (n, nm) => [`${nm}.`, '왜 안 읽냐', '혹시 나 말고 딴 애랑 연락 중이냐...?'],
   sh: n => [n, '바쁜 거 알아 ㅎㅎ', '근데 좀 서운하다', '혹시 나 지겨워…?'],
