@@ -1188,8 +1188,8 @@ async function topicSay(id, topic) {
   const key = id + ':' + topic;
   const T = TOPICS[topic], lines = (T.ordered && T.ordered[id] ? pickLine(T.lines[id], (S.topicN[key] = (S.topicN[key] || 0) + 1) - 1) : pickFresh('t:' + key, T.lines[id])).map(l => typeof l === 'function' ? l() : l);
   const ok = await themSay(id, lines);
-  if (ok && TOPICS[topic].aff) addAffection(charOfChat(id));
-  if (ok && TOPICS[topic].delta && TOPICS[topic].delta[id]) addAffection(charOfChat(id), TOPICS[topic].delta[id]);
+  if (ok && TOPICS[topic].aff) affOnce('t:' + topic + ':' + id, charOfChat(id));
+  if (ok && TOPICS[topic].delta && TOPICS[topic].delta[id]) affOnce('td:' + topic + ':' + id, charOfChat(id), TOPICS[topic].delta[id]);
   return ok;
 }
 
@@ -2393,7 +2393,7 @@ async function respond(id, text) {
     /* 기타 영상 바로 다음에 칭찬하면 쑥스러워한다 (호감도 +1) */
     if (played && GUITAR_PRAISE.test(text)) {
       const ok = await themSay(id, GUITAR_SHY[Math.floor(Math.random() * GUITAR_SHY.length)]);
-      if (ok) addAffection(ci);
+      if (ok) affOnce('guitarpraise', ci);
       return ok;
     }
   }
@@ -2403,7 +2403,7 @@ async function respond(id, text) {
     if (ok && sp[2] === 'jealous' && !S.jealous[id]) { S.jealous[id] = true; addAffection(ci); }
     if (ok && sp[2] === 'jealous') S.jealAsk = id;   // "질투해?"라고 물어봄 → 다음 말을 본다
     if (ok && sp[2] === 'nick' && !(S.nick = S.nick || {})[id]) { S.nick[id] = true; addAffection(ci); }   // 별명으로 불러주면 좋아함 (처음 한 번 +1)
-    if (ok && typeof sp[2] === 'number') addAffection(ci, sp[2]);
+    if (ok && typeof sp[2] === 'number') affOnce('sp:' + id + ':' + sp[0].source, ci, sp[2]);
     return ok;
   }
   if (TOPICS.favorite.re.test(text)) return topicSay(id, 'favorite');
@@ -2413,7 +2413,7 @@ async function respond(id, text) {
     if (LOVE_RE.test(text) && !S.love.jay) S.love.jay = 'teased';
     const n = S.jayFlirt = (S.jayFlirt || 0) + 1;
     const ok = await themSay(id, n === 1 ? ['뭐라는 거야...'] : n === 2 ? ['아 진짜 왜 이래..'] : JAY_FLUTTER[(n - 3) % JAY_FLUTTER.length]);
-    if (ok) addAffection(ci);
+    if (ok) affOnce('fl:' + id + ':' + affKey(text), ci);
     return ok;
   }
   /* 좋아해 → (장난으로 받음) → 진짠데? → (설레게 받아침) */
@@ -2439,13 +2439,13 @@ async function respond(id, text) {
   if (CUTE_RE.test(text)) {
     const n = S.cuteN[id] = (S.cuteN[id] || 0) + 1;
     const ok = await themSay(id, CUTE[id][(n - 1) % CUTE[id].length]);   // 3번째부터는 1·2번째 반응을 번갈아
-    if (ok) addAffection(ci);
+    if (ok) affOnce('fl:' + id + ':' + affKey(text), ci);
     return ok;
   }
   const intent = intentOf(text);
   if (intent === 'flirt') {
     const ok = await themSay(id, pickLine(st.flirt, (S.flirted[id] = (S.flirted[id] || 0) + 1) - 1));
-    if (ok) addAffection(ci);
+    if (ok) affOnce('fl:' + id + ':' + affKey(text), ci);
     return ok;
   }
   if (intent === 'you') {
@@ -2568,6 +2568,13 @@ $('#app').addEventListener('submit', e => {
   if (f.dataset.yt) ytComment(f.dataset.yt, text);
   else addComment(f.dataset.post, text);
 });
+/* 호감도 오르는 말은 같은 말(같은 종류)을 처음 했을 때만 오른다 */
+const affKey = t => String(t).replace(/[\s~!?.,ㅋㅎㅠㅜ♡💛🥺😊]/g, '');
+function affOnce(key, who, n = 1) {
+  const d = S.affOnce = S.affOnce || {};
+  if (d[key]) return false;
+  d[key] = true; addAffection(who, n); return true;
+}
 function addAffection(who, n = 1) {
   const before = S.affection[who];
   S.affection[who] = Math.max(0, Math.min(MAX_AFFECTION, before + n));
@@ -2908,7 +2915,7 @@ function addComment(id, text) {
     if (box) box.insertAdjacentHTML('beforeend', commentHTML(c, true));
   };
   put([myHandle(), text]);
-  addAffection(who);
+  affOnce('cmt:' + id, who);   // 게시물마다 첫 댓글만
   const g = S, k = (S.replied[who] = (S.replied[who] || 0) + 1);
   /* 게시물 주인이 댓글 내용에 맞춰 답글 (칭찬·질문·웃음·놀림), 아니면 기본 답글 */
   const kind = COMMENT_KINDS.find(([, re]) => re.test(text));
