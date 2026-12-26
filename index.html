@@ -92,7 +92,7 @@ body.playing .intro{display:none}
 /* ===================== 비밀번호 ===================== */
 .pass{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding-top:118px;z-index:1}
 .pass-title{font-size:19px}
-.dots{display:flex;gap:22px;margin-top:22px}
+.dots{display:flex;gap:18px;margin-top:22px}
 .dots i{width:13px;height:13px;border-radius:50%;border:1.5px solid #fff;transition:background .1s}
 .dots i.on{background:#fff}
 .shake{animation:shake .45s}
@@ -607,9 +607,9 @@ body.playing .intro{display:none}
     <section id="pass" class="view wall dim">
       <div class="pass">
         <div class="pass-title">암호 입력</div>
-        <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+        <div class="dots" id="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <div class="pass-msg" id="pmsg"></div>
-        <div class="pass-hint" id="phint">힌트: 내 생일</div>
+        <div class="pass-hint" id="phint">힌트: 내 생년월일 (6자리)</div>
         <div class="keypad" id="keypad"></div>
       </div>
     </section>
@@ -1795,14 +1795,16 @@ $('#keypad').addEventListener('click', e => {
   const k = b.dataset.k;
   if (k === 'cancel') { show('lock'); return; }
   if (k === 'del') { code = code.slice(0, -1); dots(); return; }
-  if (code.length >= 4) return;
+  if (code.length >= 6) return;
   code += k; dots(); $('#pmsg').textContent = '';
-  if (code.length === 4) setTimeout(checkCode, 160);
+  if (code.length === 6) setTimeout(checkCode, 160);
 });
-/* 잠금 비밀번호는 아무 숫자 4개나 열린다. 힌트가 "내 생일"이라 친 숫자가 곧 플레이어의 생일(월일)이 된다 */
+/* 잠금 비밀번호는 생년월일 6자리(YYMMDD). 처음 친 숫자가 플레이어의 생일·나이가 된다 (나이에 따라 멤버들 호칭이 바뀐다) */
 function checkCode() {
-  if (code.length === 4) {
-    if (!S.myBirthday) S.myBirthday = code;
+  if (code.length === 6) {
+    const yy = +code.slice(0, 2), mm = +code.slice(2, 4), dd = +code.slice(4);
+    if (!S.myBirthday && (mm < 1 || mm > 12 || dd < 1 || dd > 31)) { code = ''; dots(); $('#pmsg').textContent = '생년월일 6자리를 입력하세요'; return; }
+    if (!S.myBirthday) { S.myBirthday = code.slice(2); S.myYear = yy <= 26 ? 2000 + yy : 1900 + yy; }
     document.body.classList.add('playing');
     renderHome(); show('home');
     if (S.unread.sunoo) scheduleNudge('sunoo');
@@ -1973,7 +1975,7 @@ function jkTypo(l) {
   return l.replace(t[0], t[1]);
 }
 async function themSay(id, lines) {
-  let kkUsed = false;
+  let kkUsed = false, named = false;
   const g = S;
   if (rejectedChat(id) && id !== 'unknown') return false;   // 거절한 사람은 더 연락하지 않는다
   const name = id === 'unknown' ? UNKNOWN : CHAT_TITLE[id];
@@ -2002,6 +2004,7 @@ async function themSay(id, lines) {
       if (kkUsed && / ㅋ+$/.test(l)) l = l.replace(/ ㅋ+$/, '');
       if (/ㅋ/.test(l)) kkUsed = true;
     }
+    if (typeof l === 'string' && BIRTH[id]) { l = addressLine(id, l, !named); named = true; }
     pushMsg(id, l.img ? { ...them(name, '사진을 보냈습니다.'), img: l.img } : l.vid ? { ...them(name, '동영상을 보냈습니다.'), vid: l.vid }
       : l.pl ? { ...them(name, '플레이리스트를 공유했습니다.'), pl: l.pl } : l.song ? { ...them(name, `'${l.song[0]}-${l.song[1]}' 음악을 공유했습니다.`), song: l.song } : them(name, l));
     if (id === 'jay' && /들려줄까/.test(l)) S.guitarOffer = true;   // 종성이 기타 소리 들려줄까 물어봄
@@ -2193,7 +2196,7 @@ async function respond(id, text) {
     if (ok) addAffection(ci);
     return ok;
   }
-  if (/누나 ?(라고|해|불러|소리)/.test(text)) return themSay(id, NUNA[id]);   // "누나라고 해 봐"
+  if (/누나 ?(라고|해|불러|소리)/.test(text)) return themSay(id, playerOlder(id) ? NUNA_OLDER[id] : NUNA[id]);   // "누나라고 해 봐"
   if (/오빠/.test(text) && !once['oppa' + id] && !CHARS.some(o => o !== c && new RegExp(`${o.label}\\s*오빠`).test(text))) {
     once['oppa' + id] = true;
     const ok = await themSay(id, OPPA[id]);
@@ -2597,6 +2600,17 @@ const GF = {
 };
 /* 나이: 동갑(02)끼리는 반말, 동생은 "형 잠깐만요;;"처럼 형한테 말하고, 형은 동생 이름을 부른다 */
 const BIRTH = { jay: 2002, sh: 2002, jk: 2002, sunoo: 2003, jw: 2004, nk: 2005 };
+/* 플레이어 나이(잠금 비밀번호 생년)에 따른 호칭: 플레이어가 연상이면 이름 대신 "누나"만, 동갑·연하면 이름을 자주 부른다 */
+const playerOlder = id => !!(S.myYear && BIRTH[id] && S.myYear < BIRTH[id]);
+function addressLine(id, l, first) {
+  if (!S.name) return l;
+  const older = playerOlder(id), nm = call();
+  if (older) l = l.split(nm).join('누나').split(S.name).join('누나');
+  /* 대답 첫 말풍선 앞에 가끔(30%) 호칭을 붙인다 */
+  if (first && l.length >= 4 && !/^[ㅋㅎ?!…헐헉웅응어아]/.test(l) && !l.includes(older ? '누나' : S.name) && Math.random() < 0.3)
+    l = `${older ? '누나' : nm} ${l}`;
+  return l;
+}
 const GF_Y = {
   cut: { sunoo: '아 형 잠깐만요;; 제가 먼저 말할래요', jw: '형 잠깐만요;; 저도 할 말 있어요', nk: '아 형 잠만요;; 내가 먼저 말할 거예요' },
   first: { sunoo: '형 저 먼저 좋아했거든요?', jw: '형 제가 먼저 좋아했는데요…', nk: '형 내가 먼저 좋아했거든요?' },
@@ -3836,8 +3850,13 @@ const NUNA = {
   sh: ['누나? ㅎㅎ', '그건 좀 아닌 것 같은데', '오빠라고 불러 줘야지'],
   sunoo: ['헐 누나아?', '나 오빠인데에', '그래도 너가 원하면 해 줄게 누나 ㅎㅎ'],
   jk: ['누나? ㅋㅋ', 'No way', '나 오빠야 오빠'],
-  nk: [{ typing: 2500 }, { typing: 1500 }, '누나'],
+  nk: ['내가 왜', '너가 나한테 오빠라고 해'],
   jw: ['누나? ㅎㅎ', '내가 너보다 나이 많은 거 알지?', '오빠라고 하면 생각해 볼게'],
+};
+/* 플레이어가 연상일 때 "누나라고 해 봐" (니키는 한참 망설이다가) */
+const NUNA_OLDER = {
+  jay: ['누나', '됐지? ㅋㅋ'], sh: ['누나 ㅎㅎ', '이렇게 부르니까 좀 부끄럽다'], sunoo: ['누나아 ㅎㅎ', '나 원래 누나라고 잘 불러'],
+  jk: ['누나', '오 이거 좀 좋은데?'], nk: [{ typing: 2500 }, { typing: 1500 }, '누나'], jw: ['누나 ㅎㅎ', '이제 됐지?'],
 };
 /* 처음 "오빠"라고 불렀을 때 */
 const OPPA = {
