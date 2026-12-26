@@ -1673,7 +1673,7 @@ function hsDating() {
     S.timers.push(setTimeout(() => { if (S === g && !S.hsEnded) { S.hsByeFrom = id; if (inApp('kakao', 'chat', id)) renderApp(); enqueue(id, () => themSay(id, HS_BEST_BYE)); } }, 20000));   // 이때부터 이 멤버에게는 답장할 수 없다
   }
 }
-const HS_BEST_BYE = ['나 들었어', '희승이 형이랑 재결합한다고', '나도 사실 너 좋아했어', '그냥 알고 있으라고', '잘 지내'];
+const HS_BEST_BYE = ['나 들었어', '희승이 형이랑 재결합한다고', '나도 사실 너 좋아했어', '그냥 알고 있으라고', '헤어지면 또 나한테 와도 돼'];
 function hsCome(lines) {
   if (S.hsEnded) return;
   S.hsEnded = true; if (inApp('sms', 'thread', 'hs')) renderApp();
