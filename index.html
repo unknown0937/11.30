@@ -2170,7 +2170,9 @@ async function respond(id, text) {
   if (S.songAsk && S.songAsk[id]) {   // 노래 공유에 대한 대답
     const no = /별로|싫|안 ?좋|노잼|취향 ?아/.test(text);   // 별로라는 말이 아니면 뭐라고 하든 좋다는 걸로 받는다
     S.songAsk[id] = false;
-    return themSay(id, no ? SONG_SHARE[id].no : SONG_SHARE[id].yes);
+    const ok = await themSay(id, no ? SONG_SHARE[id].no : SONG_SHARE[id].yes);
+    if (ok && !no && !(S.songLiked = S.songLiked || {})[id]) { S.songLiked[id] = true; addAffection(ci); }   // 추천해 준 노래가 좋다고 하면 호감도 +1 (한 번)
+    return ok;
   }
   if (S.postAsk && S.postAsk[id] === 'ask') {
     const no = /올리지|올리면 ?안|별로|하지 ?마|안 ?올|싫|ㄴㄴ|말아|나만|아니/.test(text);
@@ -2187,7 +2189,7 @@ async function respond(id, text) {
   if (SONG_REC_RE.test(text)) {
     const done = (S.songRec = S.songRec || {})[id] || (S.songAsk && S.songAsk[id]);
     S.songRec[id] = true;
-    if (done) return themSay(id, SONG_AGAIN[id]);
+    if (done) { const ok = await themSay(id, SONG_AGAIN[id]); if (ok) (S.songAsk = S.songAsk || {})[id] = true; return ok; }   // 들어 봤냐고 물었으니 다음 말에 반응
     const ok = await themSay(id, SONG_REC_ASK[id]());
     if (ok) (S.songAsk = S.songAsk || {})[id] = true;   // 다음 말에 좋다/별로 반응
     return ok;
@@ -2703,12 +2705,36 @@ const SH_OLDER = [
 ];
 const SH_OLDER_LINES = new Set([...SH_OLDER.flatMap(([, ls]) => ls.filter(x => typeof x === 'string')), '선배?', '누나가 저보다 선배잖아요']);
 /* 정원 존댓말: 말풍선 끝 반말 어미를 해요체로, 너→누나, 나→저 */
+/* "~다" 반말 → "~어요/아요" (예쁘다→예뻐요, 아쉽다→아쉬워요, 반한다→반해요, 어울린다→어울려요, 참는다→참아요, 잤다→잤어요, 의외다→의외예요) */
+function politeDa(body) {
+  const H = 0xAC00, dec = c => { const n = c.charCodeAt(0) - H; return n < 0 || n > 11171 ? null : [Math.floor(n / 588), Math.floor(n % 588 / 28), n % 28]; },
+    com = (a, b, c) => String.fromCharCode(H + a * 588 + b * 28 + c);
+  const w = body.slice(0, -1); if (!w) return null;
+  const pre = w.slice(0, -1), last = w.slice(-1), d = dec(last); if (!d) return null;
+  if (/(의외|별로|최고|최악)$/.test(w)) return w + '예요';
+  if (d[2] === 20) return w + '어요';   // ㅆ 받침: 잤다, 불렀다
+  let stem = w, L = d;
+  if (/는$/.test(w) && w.length > 1) { stem = pre; L = dec(stem.slice(-1)); if (!L) return null; }   // 참는다 → 참
+  else if (d[2] === 4) { stem = pre + com(d[0], d[1], 0); L = [d[0], d[1], 0]; }   // ㄴ 받침: 반한다 → 반하, 어울린다 → 어울리
+  const head = stem.slice(0, -1), [i, v, f] = L, prevV = head ? (dec(head.slice(-1)) || [0, 0])[1] : v;
+  const bright = x => x === 0 || x === 8;   // ㅏ, ㅗ
+  if (i === 18 && v === 0 && f === 0) return head + '해요';   // 하
+  if (f === 17) return head + com(i, v, 0) + (v === 8 ? '와요' : '워요');   // ㅂ: 쉽 → 쉬워, 럽 → 러워
+  if (f) return stem + (bright(v) ? '아요' : '어요');
+  if (v === 18) return head + com(i, bright(prevV) ? 0 : 4, 0) + '요';   // ㅡ: 예쁘 → 예뻐, 아프 → 아파
+  if (v === 20) return head + com(i, 6, 0) + '요';   // ㅣ: 리 → 려
+  if (v === 0 || v === 4) return stem + '요';   // ㅏ ㅓ
+  if (v === 8) return head + com(i, 9, 0) + '요';   // ㅗ → ㅘ
+  if (v === 13) return head + com(i, 14, 0) + '요';   // ㅜ → ㅝ
+  if (v === 5) return stem + '요';   // ㅔ (세요)
+  return null;
+}
 function jwPolite(l, cute = false) {
   /* 한 말풍선 안에 "?"/"!"/"." 로 끊긴 문장이 여러 개면 문장마다 바꾼다 */
   const parts = l.split(/(?<=[?!.…,]|[ㅎㅋ](?=\s+[^ㅎㅋ\s]))\s+/);
   if (parts.length > 1) return parts.map(x => jwPolite(x, cute)).join(' ');
   l = l.replace(/^응,/, '네,').replace(/^(그래|맞아|좋아) (?=[가-힣])/, '$1요 ').replace(/(^|\s)(춥잖아|있잖아) (?=[가-힣])/g, '$1$2요 ').replace(/(^|\s)내(?= [가-힣])/g, '$1제').replace(/(^|\s)너(가|는|도|를|랑|한테|의)?(?=\s|$|[?!])/g, (m, a, j) => `${a}누나${j || ''}`).replace(/(^|\s)네가(?=\s)/g, '$1누나가')
-    .replace(/(^|\s)내가(?=\s|\?|$)/g, '$1제가')
+    .replace(/(^|\s)내가(?=\s|\?|$)/g, '$1제가').replace(/(^|\s)나보다(?=\s)/g, '$1저보다')
     .replace(/(^|\s|…)난(?=\s)/g, '$1전').replace(/(^|\s|…)(?<!(?:질투|화|짜증|열|생각|기억|눈물|땀|소리|냄새|티|겁|힘|신|재미|맛|빛|탈|병|난리|일|문제|사고|기분|못|잘)\s)나(한테도|한테는|한테|로는|도|는|랑|를|만)?(?=\s|$|[ㅎㅋ…?!.,])/g, (m, a, j) => `${a}저${j || ''}`);
   const m = l.match(/^(.*?)(\s*(?:ㅎ+|ㅋ+|ㅠ+|ㅜ+|[😊💛🥺🌿]|[?!~.,])*)$/u);
   let body = m[1].replace(/^((?:ㅎ+|ㅋ+) |…)?(응|웅|어|엉)(?=\s|$)/, '$1네'), tail = m[2];
@@ -2718,9 +2744,13 @@ function jwPolite(l, cute = false) {
   { const nm = body.match(/^(.+\S)\s+누나$/); if (nm && !/누나$/.test(nm[1])) return jwPolite(nm[1], cute) + ' 누나' + tail; }   // "나도 사랑해 누나" → "저도 사랑해요 누나"
   if (/\.\./.test(tail) && /(진짜|정말|누나|그)$/.test(body)) return body + tail;   // 말끝을 흐리면 그대로 (누나 진짜...)
   const rules = [[/사이야$/, '사이예요'], [/^(응|웅|어|엉|ㅇㅇ)$/, '네'], [/지 마$/, '지 마요'], [/왜$/, '왜요'], [/^아니$/, '아뇨'], [/아니$/, '아니에요'], [/진짜$/, '진짜요'], [/미안(해)?$/, '죄송해요'], [/고마워$/, '고마워요'], [/ 자$/, ' 자요'], [/보자$/, '봐요'], [/하자$/, '해요'], [/가자$/, '가요'], [/먹자$/, '먹어요'], [/려고$/, '려고요'], [/려구$/, '려구요'], [/글쎄$/, '글쎄요'], [/잠깐만$/, '잠깐만요'], [/(던|는|한) 거$/, '$1 거예요'], [/ 중$/, ' 중이에요'], [/(했|었|았|겠)지$/, '$1죠'], [/거야$/, '거예요'], [/아니야$/, '아니에요'], [/이야$/, '이에요'], [/잖아$/, '잖아요'], [/지$/, '죠'], [/까$/, '까요'], [/래$/, '래요'],
-    [/(?<![그이저뭐])게$/, '게요'], [/나 보다$/, '나 봐요'], [/(았|었|였|했)다$/, '$1어요'], [/(없|있)다$/, '$1어요'], [/갑자기$/, '갑자기요'], [/하다$/, '해요'], [/이다$/, '이에요'], [/ 마$/, ' 마요'], [/거든$/, '거든요'], [/빨갛다$/, '빨개요'], [/질투 난다$/, '질투 나는데요'], [/ 난다$/, ' 나요'], [/좋고$/, '좋고요'], [/겠다$/, '겠어요'], [/더라$/, '더라고요'], [/된다$/, '돼요'], [/있자$/, '있어요'], [/(인가|건가|는가|났나|었나|했나|그런가)$/, '$1요'], [/네$/, '네요'], [/데$/, '데요'], [/좋다$/, '좋아요'], [/별로다$/, '별로예요'], [/이쁘다$/, '이뻐요'], [/설렌다$/, '설레요'], [/부끄럽다$/, '부끄러워요'], [/웃기다$/, '웃겨요'], [/고맙다$/, '고마워요'], [/싶다$/, '싶어요'], [/진다$/, '져요'], [/싶어$/, '싶어요'], [/(어|아|해|줘|둬|돼|봐|와|워|져|여|써|꿔|려|레|파|뻐|겨|렴)$/, '$1요'], [/야$/, '예요']];
+    [/(?<![그이저뭐])게$/, '게요'], [/(나|가) 보다$/, '$1 봐요'], [/(았|었|였|했)다$/, '$1어요'], [/(없|있)다$/, '$1어요'], [/갑자기$/, '갑자기요'], [/하다$/, '해요'], [/이다$/, '이에요'], [/ 마$/, ' 마요'], [/거든$/, '거든요'], [/빨갛다$/, '빨개요'], [/질투 난다$/, '질투 나는데요'], [/ 난다$/, ' 나요'], [/좋고$/, '좋고요'], [/겠다$/, '겠어요'], [/더라$/, '더라고요'], [/된다$/, '돼요'], [/있자$/, '있어요'], [/(인가|건가|는가|났나|었나|했나|그런가)$/, '$1요'], [/네$/, '네요'], [/데$/, '데요'], [/좋다$/, '좋아요'], [/별로다$/, '별로예요'], [/이쁘다$/, '이뻐요'], [/설렌다$/, '설레요'], [/부끄럽다$/, '부끄러워요'], [/웃기다$/, '웃겨요'], [/고맙다$/, '고마워요'], [/싶다$/, '싶어요'], [/진다$/, '져요'], [/싶어$/, '싶어요'], [/(어|아|해|줘|둬|돼|봐|와|워|져|여|써|꿔|려|레|파|뻐|겨|렴)$/, '$1요'], [/야$/, '예요']];
   let hit = false;
   for (const [re, to] of rules) if (re.test(body)) { body = body.replace(re, to); hit = true; break; }
+  /* "~다"로 끝나는 반말(예쁘다, 아쉽다, 반한다, 잤다 …)은 "다요"가 아니라 활용해서 바꾼다 */
+  if (!hit && /[가-힣]다$/.test(body)) { const r = politeDa(body); if (r) { body = r; hit = true; } }
+  if (!hit) for (const [re, to] of [[/(있|없)냐$/, '$1어요'], [/자라$/, '자요'], [/(면|만큼|걸|(?<!누나)은|(?<!누나)는)$/, '$1요']]) if (re.test(body)) { body = body.replace(re, to); hit = true; break; }
+  if (!hit && /(임|함|림|됨|징|그럼|장난|누나(는|가|도|랑|한테)?)$/.test(body)) hit = true;   // 음슴체·애교 말끝은 그대로
   /* 규칙에 안 걸린 말끝(그래서, 지금, 사람, 꿈으로 …)도 존댓말로: 받침 있는 명사는 "이요", 나머지는 "요" */
   if (!hit && /[가-힣]$/.test(body) && !/(^|\s)(그|음|어|아|헉|헐|오|저기|여보|자기|애기|누나|오빠)$/.test(body) && !/…$/.test(body)) {
     if (/구나$/.test(body)) body = body.replace(/(했|었|았|웠)구나$/, '$1겠어요').replace(/하구나$/, '해요');
