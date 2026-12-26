@@ -1593,7 +1593,7 @@ const HS_MEET = ['지금?', { h: 1 }, '사실 나 지금 너네 집 앞이야', 
 const HS_COME = ['있지', '잠깐 시간 돼?', '너무 보고 싶어서 너네 집 앞으로 왔어', '잠깐만 나와 줄래?'];
 const HS_DATE_TALK = [   // 사귀고 난 뒤의 대답 (앞에 있는 것부터 먼저 찾는다)
   [HS_MISSQ_RE, ['그걸 말이라고 해?', '지금도 보고 싶어서 죽겠는데']],
-  [HS_CALL_RE, t => /오빠/.test(t) ? { younger: ['응', '오랜만에 들으니까 설렌다'], same: ['오빠?', '우리 동갑이잖아', '근데 그렇게 불러 주니까 좋다'], older: ['오빠?', '누나가 그렇게 부르니까 이상하게 떨린다'] }[hsRel()] : ['응']],
+  [HS_CALL_RE, t => /오빠/.test(t) ? { younger: ['응', '오랜만에 들으니까 설렌다'], same: ['오빠?', '우리 동갑이잖아', '근데 설렌다ㅎㅎㅎ'], older: ['오빠?', '누나가 그렇게 부르니까 이상하게 떨린다'] }[hsRel()] : ['응']],
   [HS_SLEEP_RE, ['어?', { h: 2 }, '아 잠깐만', '나 지금 얼굴 진짜 빨개졌어', '그런 말을 그렇게 갑자기 하면 어떡해', { h: 1 }, '싫다는 건 아니고', '그냥 너무 떨려서 그래', '너만 괜찮으면 나도 좋아']],
   [/(내|나의|나) ?생일/, () => ['당연하지', S.myBirthday ? `${myBday()}이잖아` : '어떻게 잊어', '올해는 내가 제일 먼저 축하할게']],
   [/왜.{0,8}헤어|헤어진 ?이유|그때 ?왜|왜 ?그랬|왜 ?떠났/, ['그때는 내가 너무 어렸어', '이번엔 안 놓칠게']],
@@ -2618,14 +2618,13 @@ function jwPolite(l) {
   for (const [re, to] of rules) if (re.test(body)) { body = body.replace(re, to); break; }
   return body + tail;
 }
-/* 희승(01년생)도 나이에 따라: 연상이면 이름 대신 "누나", 동갑이면 이름만("미지"), 연하면 "미지야" 그대로 */
+/* 희승(01년생)도 나이에 따라: 연상이면 이름 대신 "누나", 동갑·연하면 "미지야" 그대로 */
 const HS_YEAR = 2001;
 const hsRel = () => !S.myYear ? 'younger' : S.myYear < HS_YEAR ? 'older' : S.myYear === HS_YEAR ? 'same' : 'younger';
 function hsAddress(t) {
   if (!S.name || typeof t !== 'string') return t;
   const r = hsRel();
   if (r === 'older') return t.split(call()).join('누나').split(S.name).join('누나');
-  if (r === 'same') return t.split(call()).join(S.name);
   return t;
 }
 function addressLine(id, l, first) {
