@@ -1959,6 +1959,7 @@ function jkTypo(l) {
   return l.replace(t[0], t[1]);
 }
 async function themSay(id, lines) {
+  let kkUsed = false;
   const g = S;
   if (rejectedChat(id) && id !== 'unknown') return false;   // 거절한 사람은 더 연락하지 않는다
   const name = id === 'unknown' ? UNKNOWN : CHAT_TITLE[id];
@@ -1982,11 +1983,17 @@ async function themSay(id, lines) {
     S.typing = id; refreshChat(id);
     await wait(l.img || l.vid ? rnd(1500, 2500) : rnd(700, 1100) + Math.min(l.length * 45, 2200)); if (S !== g) return false;
     S.typing = null;
-    if (id === 'jk' && typeof l === 'string') l = jkTypo(l);
+    if (id === 'jk' && typeof l === 'string') {   // 재윤: 한 번 대답할 때 ㅋㅋ는 한 번만 (뒤 말풍선 끝에 붙은 " ㅋㅋ"는 뗀다)
+      l = jkTypo(l);
+      if ((kkUsed || S.jkLastKK) && / ㅋ+$/.test(l)) l = l.replace(/ ㅋ+$/, '');
+      if (S.jkLastKK && /^ㅋㅋ [^ㅋ]/.test(l)) l = l.replace(/^ㅋㅋ /, '');   // 바로 전 대답에 ㅋㅋ를 썼으면 이번엔 장식으로 붙은 ㅋㅋ를 뺀다
+      if (/ㅋ/.test(l)) kkUsed = true;
+    }
     pushMsg(id, l.img ? { ...them(name, '사진을 보냈습니다.'), img: l.img } : l.vid ? { ...them(name, '동영상을 보냈습니다.'), vid: l.vid }
       : l.pl ? { ...them(name, '플레이리스트를 공유했습니다.'), pl: l.pl } : l.song ? { ...them(name, `'${l.song[0]}-${l.song[1]}' 음악을 공유했습니다.`), song: l.song } : them(name, l));
     if (id === 'jay' && /들려줄까/.test(l)) S.guitarOffer = true;   // 종성이 기타 소리 들려줄까 물어봄
   }
+  if (id === 'jk') S.jkLastKK = kkUsed;
   return true;
 }
 /* 채팅방마다 대답을 차례대로 처리한다 (빠르게 여러 번 보내도 순서가 섞이지 않게) */
