@@ -2102,7 +2102,7 @@ async function respond(id, text) {
     const done = (S.songRec = S.songRec || {})[id] || (S.songAsk && S.songAsk[id]);
     S.songRec[id] = true;
     if (done) return themSay(id, SONG_AGAIN[id]);
-    const ok = await themSay(id, SONG_SHARE[id].ask);
+    const ok = await themSay(id, SONG_REC_ASK[id]());
     if (ok) (S.songAsk = S.songAsk || {})[id] = true;   // 다음 말에 좋다/별로 반응
     return ok;
   }
@@ -3767,6 +3767,16 @@ const CALL_BACK = {
 };
 /* 노래 추천해 달라고 했을 때 (곡은 SONG_SHARE) */
 const SONG_REC_RE = /노래 ?추천|추천.{0,6}노래|플리 ?추천|(요즘|무슨|뭔) ?노래 ?(뭐 ?)?들|노래 ?뭐 ?들/;
+/* 노래 추천해 달라고 했을 때 보내는 말 (곡은 SONG_SHARE와 같다) */
+const songOf = id => SONG_SHARE[id].ask.find(l => l && l.song);
+const SONG_REC_ASK = {
+  jay: () => ['추천? ㅋㅋ', '이거 들어 봐', songOf('jay'), '요즘 기타로 맨날 치는 노래야', '가사는 너가 직접 찾아봐'],
+  sh: () => ['음 하나 있긴 한데 ㅎㅎ', songOf('sh'), '요즘 자기 전에 계속 듣는 노래야', '제목 뜻도 한번 찾아봐'],
+  sunoo: () => ['헐 나한테 추천받는 거야? ㅎㅎ', songOf('sunoo'), '이거 완전 너 같은 노래야', '꼭 들어 봐아'],
+  jk: () => ['ㅋㅋ 딱 생각나는 노래 있어', songOf('jk'), '호주 있을 때 밤마다 듣던 건데', '요즘은 들으면 너 생각나'],
+  nk: () => ['추천?', songOf('nk'), '이거 들어', '제목 잘 보고'],
+  jw: () => ['너한테 추천해 주고 싶었던 노래 있었는데 ㅎㅎ', songOf('jw'), '요즘 계속 듣는 노래야', '가사가 꼭 내 얘기 같아서'],
+};
 const SONG_AGAIN = {
   jay: ['아까 보낸 노래 들어 봤냐', '어땠어'], sh: ['아까 보낸 노래 들어 봤어? ㅎㅎ', '제목 뜻도 찾아봤어?'], sunoo: ['아까 보낸 노래 들어 봤어? ㅎㅎ', '나랑 같이 듣는 거다아'],
   jk: ['아까 보낸 노래 들어 봤어? ㅋㅋ', '가사 한번 잘 들어 봐'], nk: ['아까 보낸 거 들어 봤어?', '제목 보라니까'], jw: ['아까 보낸 노래 들어 봤어? ㅎㅎ', '가사 꼭 찾아봐'],
