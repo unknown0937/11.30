@@ -2249,8 +2249,16 @@ async function respond(id, text) {
   }
   if (/누나 ?(라고|해|불러|소리)/.test(text) && ageRel(id) === 'younger' && id !== 'sunoo') (S.oppaAsk = S.oppaAsk || {})[id] = true;
   if (/누나 ?(라고|해|불러|소리)/.test(text)) return themSay(id, { older: NUNA_OLDER, same: NUNA_SAME, younger: NUNA }[ageRel(id)][id].map(x => typeof x === 'string' ? x.replace('{call}', call()) : x));   // 연상 / 동갑 / 연하   // "누나라고 해 봐"
+  /* 연상인 플레이어가 "오빠"라고 한 뒤 "잘못 보낸 거야?"에 대한 대답 */
+  if (S.oppaWrong === id) {
+    S.oppaWrong = null;
+    const t = text.trim();
+    if (/^(응|웅|ㅇㅇ|어|엉|맞아|네)|잘못 ?보냈|실수|딴 ?사람|다른 ?사람/.test(t) && !/아니|ㄴㄴ|안 ?잘못/.test(t)) return themSay(id, OPPA_WRONG_YES[id]);
+    if (/아니|ㄴㄴ|아닌데|너한테|맞게|제대로|일부러/.test(t)) { const ok = await themSay(id, [...OPPA_WRONG_NO[id], ...OPPA_OLDER[id].filter((x, i) => !(i === 0 && /^오빠\?/.test(x)))]   /* 이미 "오빠?" 하고 물어봤으니 첫마디는 뺀다 */); if (ok) addAffection(ci); return ok; }
+  }
   if (/오빠/.test(text) && !once['oppa' + id] && !CHARS.some(o => o !== c && new RegExp(`${o.label}\\s*오빠`).test(text))) {
     once['oppa' + id] = true;
+    if (ageRel(id) === 'older') { S.oppaWrong = id; return themSay(id, OPPA_WRONG_ASK[id]); }   // 연하남: 먼저 잘못 보낸 거냐고 묻는다
     const ok = await themSay(id, { younger: OPPA, same: OPPA_SAME, older: OPPA_OLDER }[ageRel(id)][id]);
     if (ok) addAffection(ci);
     return ok;
@@ -2699,7 +2707,7 @@ function jwPolite(l, cute = false) {
   let hit = false;
   for (const [re, to] of rules) if (re.test(body)) { body = body.replace(re, to); hit = true; break; }
   /* 규칙에 안 걸린 말끝(그래서, 지금, 사람, 꿈으로 …)도 존댓말로: 받침 있는 명사는 "이요", 나머지는 "요" */
-  if (!hit && /[가-힣]$/.test(body) && !/(^|\s)(그|음|어|아|헉|헐|오|저기)$/.test(body) && !/…$/.test(body)) {
+  if (!hit && /[가-힣]$/.test(body) && !/(^|\s)(그|음|어|아|헉|헐|오|저기|여보|자기|애기|누나|오빠)$/.test(body) && !/…$/.test(body)) {
     if (/구나$/.test(body)) body = body.replace(/(했|었|았|웠)구나$/, '$1겠어요').replace(/하구나$/, '해요');
     else if (/(^|\s)좀$/.test(body)) body = body.replace(/좀$/, '조금요');
     else if (/사이$/.test(body)) body += /\?/.test(tail) ? '요' : '예요';
@@ -2717,7 +2725,7 @@ function jwCute(body) {
 /* 희승(01년생)도 나이에 따라: 연상이면 이름 대신 "누나", 동갑·연하면 "미지야" 그대로 */
 const HS_YEAR = 2001;
 const RAW_LINES = new Set();   // 호칭·존댓말 변환 없이 그대로 보내는 말
-const JW_EXACT = new Set(['변태라니요ㅎㅎ', '누나가 무슨 상상을 했길래', '네 누나 애기ㅎㅎ']);   // 연상일 때 그대로 쓰는 정원 대사 (존댓말 변환 안 함)
+const JW_EXACT = new Set(['변태라니요ㅎㅎ', '누나가 무슨 상상을 했길래', '네 누나 애기ㅎㅎ', '네 누나ㅎㅎ']);   // 연상일 때 그대로 쓰는 정원 대사 (존댓말 변환 안 함)
 const HS_OLDER_LINE = { '너만 괜찮으면 나도 좋아': '누나만 괜찮으면 나도 좋아ㅎㅎㅎ' };   // 연상일 때 따로 바꾸는 희승 대사
 const hsRel = () => !S.myYear ? 'younger' : S.myYear < HS_YEAR ? 'older' : S.myYear === HS_YEAR ? 'same' : 'younger';
 function hsAddress(t) {
@@ -3874,6 +3882,31 @@ const AEGI_OLDER = {
   jk: ['애기? ㅋㅋ', '누나가 그렇게 부르니까 기분 묘하다', '근데 좋아'],
   nk: [{ typing: 2000 }, '애기 아니거든', '근데 누나가 부르면 봐줄게'],
   jw: ['네 누나 애기ㅎㅎ', '또 불러 줘요'],
+};
+/* 연상인 플레이어가 "오빠"라고 하면: 잘못 보낸 거냐고 묻고 → 응: 기분 상함 / 아니: "아 그렇구나" 하고 원래 반응(OPPA_OLDER) */
+const OPPA_WRONG_ASK = {
+  jay: ['오빠?', '누나 이거 잘못 보낸 거 아니야?'],
+  sh: ['오빠요?', '혹시 잘못 보낸 거예요?'],
+  sunoo: ['헐 오빠?', '누나 혹시 잘못 보냈어?'],
+  jk: ['오빠? ㅋㅋ', '잘못 보낸 거 아니지?'],
+  nk: ['오빠?', '잘못 보냈어?'],
+  jw: ['오빠요?', '누나 혹시 잘못 보낸 거예요?'],
+};
+const OPPA_WRONG_YES = {
+  jay: ['아 그러냐', '누구한테 보내려던 건데', '됐다 말하지 마'],
+  sh: ['아 그렇구나', '다른 오빠한테 보내려던 거였어요?', '좀 서운하네요'],
+  sunoo: ['헐 진짜?', '누구한테 보내려고 했는데ㅠㅠ', '나 지금 완전 서운해'],
+  jk: ['아 ㅋㅋ', '누군데 그 오빠', '나 기분 좀 별로다'],
+  nk: ['아', '그래', '누군지는 안 물어볼게'],
+  jw: ['아 그렇구나', '누구한테 보내려던 건지 궁금한데', '안 물어볼게요'],
+};
+const OPPA_WRONG_NO = {
+  jay: ['아 그렇구나'],
+  sh: ['아 그렇구나'],
+  sunoo: ['아 그렇구나 ㅎㅎ'],
+  jk: ['아 그래?'],
+  nk: ['아 그렇구나'],
+  jw: ['아 그렇구나'],
 };
 const YA_MID = {
   jay: ['야라고?', '이름 놔두고 야가 뭐냐 ㅋㅋ'],
