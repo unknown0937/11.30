@@ -2313,7 +2313,7 @@ async function respond(id, text) {
     if (ok && !(S.jagi = S.jagi || {})[id]) { S.jagi[id] = true; addAffection(ci); }   // 여보·자기야는 (둘 합쳐) 처음 한 번 호감도 +1
     return ok;
   }
-  if (HATE_YOU_RE.test(text)) return themSay(id, HATE_YOU[id]);
+  if (HATE_YOU_RE.test(text)) return themSay(id, S.affection[ci] >= 15 ? HATE_YOU_DEEP[id] : HATE_YOU[id]);   // 호감도 15 이상이면 진심으로 무너진다
   if (GO_AWAY_RE.test(text)) return themSay(id, GO_AWAY[id]);
   if (UPSET_RE.test(text) && !/(나|날)\s*(미워|밉)/.test(text)) return themSay(id, UPSET[id]);   // "너 미워", "서운해" → 미안해하며 이유를 묻는다   // "너 싫어", "싫어해" (오타 보정이 "나 싫어"로 바꾸기 전에)
   if (BOTHER_RE.test(text)) return flirtSay(id, ci, 'bother', BOTHER[id]);   // "나 귀찮아?"
@@ -3761,6 +3761,15 @@ const HATE_YOU = {   // "너 싫어": 상처받는다
   jk: ['진짜?', '장난이라도 그 말은 좀 아프다', '장난이라고 해 줘'],
   nk: ['그래', '알겠어', '근데 나는 아니야'],
   jw: ['아', '그 말 듣고 좀 멍해졌어', '내가 뭐 잘못한 거 있으면 말해 줘'],
+};
+/* 호감도 15 이상일 때 "너 싫어": 진심으로 상처받고 매달린다 */
+const HATE_YOU_DEEP = {
+  jay: [{ typing: 3000 }, '나 싫다고...?', '아니 왜', '내가 뭐 잘못했는데', '말해 주면 고칠게', '그러니까 그런 말 하지 마라 진짜'],
+  sh: [{ typing: 2500 }, () => playerOlder('sh') ? '저 싫다고요?' : '나 싫다고?', '그러면 안 되는데', '나 너 없으면 진짜 안 되는데', '장난이지? 장난이라고 해 줘'],
+  sunoo: ['나 싫어...?', '아니야 그러지 마ㅠㅠㅠ', '내가 더 잘할게', '나 버리지 마 진짜로'],
+  jk: [{ typing: 2500 }, '나 싫다고...?', '그건 안 되는데', '나 이제 너밖에 없단 말이야'],
+  nk: [{ typing: 3000 }, '나 싫다고?', '왜', '나는 너 하나만 보는데', '그러면 나 어떡해'],
+  jw: ['나 싫어...?', '그러면 안 되는데...', '나 너 없으면 안 돼', () => playerOlder('jw') ? '제발 싫어하지 마요' : '싫어하지 마 제발'],
 };
 /* "꺼져" */
 const GO_AWAY_RE = /꺼져|꺼지라고|꺼지셈|저리 ?가|사라져/;
