@@ -2250,7 +2250,7 @@ async function respond(id, text) {
   if (id === 'jw' && playerOlder('jw') && /^정원(아|이)?[\s~!?.ㅋㅎ]*$/.test(text.trim())) return themSay(id, ['네', '불렀어요?']);
   if (id === 'jw' && playerOlder('jw') && /^자기(야|아)?[\s~!?.ㅋㅎ]*$/.test(text.trim())) return themSay(id, ['네 누나ㅎㅎ']);
   /* "야"라고만 부르면: 호감도 10 이상은 조금 서운, 15 이상은 많이 서운 */
-  if (/^야[\s!?~.ㅋㅎ]*$/.test(text.trim()) && S.affection[ci] >= 10) return themSay(id, (S.affection[ci] >= 15 ? YA_DEEP : YA_MID)[id]);
+  if (/^야[\s!?~.ㅋㅎ]*$/.test(text.trim())) return themSay(id, S.affection[ci] >= 15 ? YA_DEEP[id] : S.affection[ci] >= 10 ? YA_MID[id] : ['왜?']);   // 10 미만이면 그냥 "왜?"
   /* 종성을 "쫑생이"라고 부르면: 싫은 척하면서 대답은 한다 */
   if (id === 'jay' && /쫑생/.test(text)) {
     if (/^쫑생(이|아)?(야|아)?[\s~!?.ㅋㅎ]*$/.test(text.trim())) return themSay(id, ['아 그렇게 부르지 말라니까 ㅋㅋ', '왜']);
