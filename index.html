@@ -2249,6 +2249,8 @@ async function respond(id, text) {
   /* 연상인 플레이어가 "정원아"라고 부르면 */
   if (id === 'jw' && playerOlder('jw') && /^정원(아|이)?[\s~!?.ㅋㅎ]*$/.test(text.trim())) return themSay(id, ['네', '불렀어요?']);
   if (id === 'jw' && playerOlder('jw') && /^자기(야|아)?[\s~!?.ㅋㅎ]*$/.test(text.trim())) return themSay(id, ['네 누나ㅎㅎ']);
+  /* "야"라고만 부르면: 호감도 10 이상은 조금 서운, 15 이상은 많이 서운 */
+  if (/^야[\s!?~.ㅋㅎ]*$/.test(text.trim()) && S.affection[ci] >= 10) return themSay(id, (S.affection[ci] >= 15 ? YA_DEEP : YA_MID)[id]);
   /* 종성을 "쫑생이"라고 부르면: 싫은 척하면서 대답은 한다 */
   if (id === 'jay' && /쫑생/.test(text)) {
     if (/^쫑생(이|아)?(야|아)?[\s~!?.ㅋㅎ]*$/.test(text.trim())) return themSay(id, ['아 그렇게 부르지 말라니까 ㅋㅋ', '왜']);
@@ -3843,8 +3845,24 @@ const BORED_DEEP = {
   nk: [{ typing: 3500 }, '질렸어?', '나는 아직 시작도 안 했는데 어떡하지'],
   jw: ['질렸어...?', '내가 너무 매달렸나 봐', '근데 나 너 아니면 안 되는데', '나 조금만 더 봐 주면 안 돼?'],
 };
+const YA_MID = {
+  jay: ['야라고?', '이름 놔두고 야가 뭐냐 ㅋㅋ'],
+  sh: ['ㅎㅎ 야라니', '이름 불러 주면 더 좋을 텐데'],
+  sunoo: ['야가 뭐야아', '이름 불러 줘 🥺'],
+  jk: ['야라고?', '나 이름 있는데 ㅋㅋ'],
+  nk: ['야라고?', '이름 몰라?'],
+  jw: ['ㅎㅎ 야라고 하니까 좀 서운한데', '이름 불러 줘'],
+};
+const YA_DEEP = {
+  jay: [{ typing: 2500 }, '방금 야라고 했냐', '와 진짜 서운하다', '나 너한테 그런 소리 들을 사이 아니잖아'],
+  sh: [{ typing: 3000 }, '방금 야라고 한 거야?', '나 지금 좀 많이 서운해', '나한테는 다정하게 불러 줬으면 좋겠는데'],
+  sunoo: ['야라고 했어...?', '나 지금 진짜 서운해ㅠㅠㅠ', '나한테 그렇게 부르지 마아', '나 울 거야'],
+  jk: [{ typing: 2500 }, '야라고?', '나 진짜 서운하다', '너한테만큼은 그런 소리 듣기 싫어'],
+  nk: [{ typing: 3500 }, '야라고 했어?', '나 지금 기분 진짜 별로야', '이름 불러'],
+  jw: ['야라고...?', '나 지금 좀 많이 서운해', '나는 너 한 번도 그렇게 안 불렀는데', '이름 불러 줘'],
+};
 /* 진지하게 무너지는 대사 첫마디 앞에는 이름을 붙이지 않는다 */
-const NO_NAME_FIRST = new Set([HATE_YOU_DEEP, GO_AWAY_DEEP, BORED_DEEP, WHATAREWE_SERIOUS].flatMap(o => Object.values(o).map(a => a.find(x => typeof x === 'string'))).filter(Boolean).concat(['꺼지라고...?', '꺼지라고요...?', '쫑생이는 무슨 ㅋㅋ']));
+const NO_NAME_FIRST = new Set([HATE_YOU_DEEP, GO_AWAY_DEEP, BORED_DEEP, WHATAREWE_SERIOUS, YA_MID, YA_DEEP].flatMap(o => Object.values(o).map(a => a.find(x => typeof x === 'string'))).filter(Boolean).concat(['꺼지라고...?', '꺼지라고요...?', '쫑생이는 무슨 ㅋㅋ']));
 /* 질투하냐는 말에 질투 난다고 했을 때 */
 const JEALOUS_YES_RE = /질투|^(응|웅|어|ㅇㅇ|맞아|그래|당연|ㅇ)(?![가-힣])/;
 const JEALOUS_YES = {
