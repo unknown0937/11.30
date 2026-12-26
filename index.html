@@ -3811,7 +3811,7 @@ const BORED_DEEP = {
   jw: ['질렸어...?', '내가 너무 매달렸나 봐', '근데 나 너 아니면 안 되는데', '나 조금만 더 봐 주면 안 돼?'],
 };
 /* 진지하게 무너지는 대사 첫마디 앞에는 이름을 붙이지 않는다 */
-const NO_NAME_FIRST = new Set([HATE_YOU_DEEP, GO_AWAY_DEEP, BORED_DEEP].flatMap(o => Object.values(o).map(a => a.find(x => typeof x === 'string'))).filter(Boolean));
+const NO_NAME_FIRST = new Set([HATE_YOU_DEEP, GO_AWAY_DEEP, BORED_DEEP].flatMap(o => Object.values(o).map(a => a.find(x => typeof x === 'string'))).filter(Boolean).concat(['꺼지라고...?', '꺼지라고요...?']));
 /* 질투하냐는 말에 질투 난다고 했을 때 */
 const JEALOUS_YES_RE = /질투|^(응|웅|어|ㅇㅇ|맞아|그래|당연|ㅇ)(?![가-힣])/;
 const JEALOUS_YES = {
