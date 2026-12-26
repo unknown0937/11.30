@@ -2014,7 +2014,7 @@ async function themSay(id, lines) {
       if (kkUsed && / ㅋ+$/.test(l)) l = l.replace(/ ㅋ+$/, '');
       if (/ㅋ/.test(l)) kkUsed = true;
     }
-    if (typeof l === 'string' && BIRTH[id]) { l = addressLine(id, l, !named); named = true; }
+    if (typeof l === 'string' && BIRTH[id]) { l = addressLine(id, l, !named); named = true; if (!l) continue; }
     if (typeof l === 'string') l = l.replace(/\s*,\s*/g, ' ').trim();   // 카톡에선 쉼표 안 씀
     /* 정원: 말풍선 앞 "ㅎㅎ"는 한 대답에 한 번, 그것도 반쯤만 (너무 많이 붙어서) */
     if (id === 'jw' && typeof l === 'string' && /^ㅎ+\s+\S/.test(l)) { if (hhUsed || Math.random() < 0.5) l = l.replace(/^ㅎ+\s+/, ''); else hhUsed = true; }
@@ -2693,6 +2693,7 @@ function addressLine(id, l, first) {
       .replace('동생으로 말고', older ? '그냥 누나로 말고' : '친구로 말고');
   }
   if (older && id === 'jw') l = jwPolite(l);   // 정원은 연상인 플레이어한테 존댓말
+  if (older) l = l.replace(/^야(?=$|[\s!?~ㅋㅎ.])[\s!~.]*/, '').replace(/(^|\s)야 (?=누나)/g, '$1');   // 연상한테는 "야" 안 함
   if (older) l = l.replace(/(^|\s)너(?!무|희|머|그럽|덜|구리)/g, '$1누나').replace(/(^|\s)네가(?=\s)/g, '$1누나가');   // 연상인 플레이어한테는 다들 "너" 대신 "누나"
   if (older && id === 'sh' && !SH_OLDER_LINES.has(l)) l = jwPolite(l, false);   // 성훈도 연상인 플레이어한테 존댓말
   /* 대답 첫 말풍선 앞에 가끔(30%) 호칭을 붙인다 */
