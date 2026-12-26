@@ -1351,10 +1351,11 @@ $('#nameForm').addEventListener('submit', e => {
 /* 정해진 시간에 오는 희승 문자: 한 줄마다 입력 중을 1~3초 보여 주고 보낸다 (차단 중이면 입력 중은 안 보인다) */
 async function heeseung(lines) {
   const g = S;
-  for (const text of lines) {
+  for (let text of lines) {
     hsTypeShow(true);
     await wait(Math.min(3000, 1000 + text.length * 60 + rnd(0, 600))); if (S !== g) return false;
     S.hsTyping = false;
+    text = hsAddress(text);
     (S.hsMsgs = S.hsMsgs || []).push({ text, time: stamp() });
     S.hsUnread = 1; S.badges.sms = (S.badges.sms || 0) + 1; renderHome(); if (inApp('sms')) renderApp();
     if (S.unblocked) banner('<div class="ni ic-sms mini"></div>', '희승', esc(text), () => openApp('sms', 'thread', 'hs'));
@@ -1491,7 +1492,7 @@ async function hsSay(lines) {
   await wait(rnd(800, 2000)); if (S !== g) return false;   // 읽고 나서 잠깐 있다가 쓰기 시작
   if (!(lines[0] && lines[0].t) && Math.random() < 0.35 && !(await hsHesitate(1))) return false;
   let typed = false;
-  for (const text of lines) {
+  for (let text of lines) {
     if (typeof text === 'number') { await wait(text); if (S !== g) return false; continue; }   // 머뭇거림 (입력 중 표시 없이)
     if (typeof text === 'object' && text.t) {   // { t: ms } = 그만큼 계속 입력 중이다가 다음 줄을 바로 보낸다
       S.hsTyping = true; if (inApp('sms', 'thread', 'hs')) renderApp();
@@ -1502,6 +1503,7 @@ async function hsSay(lines) {
     S.hsTyping = true; if (inApp('sms', 'thread', 'hs')) renderApp();   // 입력 중...
     if (typed) typed = false; else await wait(Math.min(3000, 1000 + text.length * 60 + rnd(0, 600))); if (S !== g) return false;   // 1~3초 입력하다가 보낸다
     S.hsTyping = false;
+    text = hsAddress(text);
     (S.hsMsgs = S.hsMsgs || []).push({ text, time: stamp() });
     if (inApp('sms', 'thread', 'hs')) renderApp();
     else {
@@ -1591,7 +1593,7 @@ const HS_MEET = ['지금?', { h: 1 }, '사실 나 지금 너네 집 앞이야', 
 const HS_COME = ['있지', '잠깐 시간 돼?', '너무 보고 싶어서 너네 집 앞으로 왔어', '잠깐만 나와 줄래?'];
 const HS_DATE_TALK = [   // 사귀고 난 뒤의 대답 (앞에 있는 것부터 먼저 찾는다)
   [HS_MISSQ_RE, ['그걸 말이라고 해?', '지금도 보고 싶어서 죽겠는데']],
-  [HS_CALL_RE, t => /오빠/.test(t) ? ['응', '오랜만에 들으니까 설렌다'] : ['응']],
+  [HS_CALL_RE, t => /오빠/.test(t) ? { younger: ['응', '오랜만에 들으니까 설렌다'], same: ['오빠?', '우리 동갑이잖아', '근데 그렇게 불러 주니까 좋다'], older: ['오빠?', '누나가 그렇게 부르니까 이상하게 떨린다'] }[hsRel()] : ['응']],
   [HS_SLEEP_RE, ['어?', { h: 2 }, '아 잠깐만', '나 지금 얼굴 진짜 빨개졌어', '그런 말을 그렇게 갑자기 하면 어떡해', { h: 1 }, '싫다는 건 아니고', '그냥 너무 떨려서 그래', '너만 괜찮으면 나도 좋아']],
   [/(내|나의|나) ?생일/, () => ['당연하지', S.myBirthday ? `${myBday()}이잖아` : '어떻게 잊어', '올해는 내가 제일 먼저 축하할게']],
   [/왜.{0,8}헤어|헤어진 ?이유|그때 ?왜|왜 ?그랬|왜 ?떠났/, ['그때는 내가 너무 어렸어', '이번엔 안 놓칠게']],
@@ -2192,14 +2194,14 @@ async function respond(id, text) {
   const once = S.callOnce = S.callOnce || {};
   if (id === 'sh' && /선배/.test(text) && !once.sunbae) {
     once.sunbae = true;
-    const ok = await themSay(id, ['ㅎㅎㅎ 선배라니', '그렇게 부르니까 기분 좋다', '한 번만 더 불러 줄래?']);
+    const ok = await themSay(id, { younger: ['ㅎㅎㅎ 선배라니', '그렇게 부르니까 기분 좋다', '한 번만 더 불러 줄래?'], same: ['선배? ㅎㅎ', '우리 동갑인데 그렇게 부르니까 웃기다', '근데 싫진 않네'], older: ['선배? ㅎㅎ', '누나가 나보다 선배잖아', '그래도 그렇게 불러 주니까 기분 좋다'] }[ageRel(id)]);
     if (ok) addAffection(ci);
     return ok;
   }
-  if (/누나 ?(라고|해|불러|소리)/.test(text)) return themSay(id, playerOlder(id) ? NUNA_OLDER[id] : S.myYear === BIRTH[id] ? NUNA_SAME[id] : NUNA[id]);   // 연상 / 동갑 / 연하   // "누나라고 해 봐"
+  if (/누나 ?(라고|해|불러|소리)/.test(text)) return themSay(id, { older: NUNA_OLDER, same: NUNA_SAME, younger: NUNA }[ageRel(id)][id]);   // 연상 / 동갑 / 연하   // "누나라고 해 봐"
   if (/오빠/.test(text) && !once['oppa' + id] && !CHARS.some(o => o !== c && new RegExp(`${o.label}\\s*오빠`).test(text))) {
     once['oppa' + id] = true;
-    const ok = await themSay(id, OPPA[id]);
+    const ok = await themSay(id, { younger: OPPA, same: OPPA_SAME, older: OPPA_OLDER }[ageRel(id)][id]);
     if (ok) addAffection(ci);
     return ok;
   }
@@ -2602,12 +2604,43 @@ const GF = {
 const BIRTH = { jay: 2002, sh: 2002, jk: 2002, sunoo: 2003, jw: 2004, nk: 2005 };
 /* 플레이어 나이(잠금 비밀번호 생년)에 따른 호칭: 플레이어가 연상이면 이름 대신 "누나"만, 동갑·연하면 이름을 자주 부른다 */
 const playerOlder = id => !!(S.myYear && BIRTH[id] && S.myYear < BIRTH[id]);
+const playerYounger = id => !S.myYear || !BIRTH[id] || S.myYear > BIRTH[id];   // 생년을 모르면 연하로 본다
+const ageRel = id => playerOlder(id) ? 'older' : playerYounger(id) ? 'younger' : 'same';
+/* 정원 존댓말: 말풍선 끝 반말 어미를 해요체로, 너→누나, 나→저 */
+function jwPolite(l) {
+  l = l.replace(/(^|\s)너(가|는|도|를|랑|한테|의)?(?=\s|$|[?!])/g, (m, a, j) => `${a}누나${j || ''}`).replace(/(^|\s)네가(?=\s)/g, '$1누나가')
+    .replace(/(^|\s)내가(?=\s)/g, '$1제가').replace(/(^|\s)나(도|는|한테|랑)?(?=\s|$)/g, (m, a, j) => `${a}저${j || ''}`);
+  const m = l.match(/^(.*?)(\s*(?:ㅎ+|ㅋ+|[😊💛🥺]|[?!~.])*)$/u);
+  let body = m[1], tail = m[2];
+  if (/요$/.test(body)) return l;
+  const rules = [[/ 자$/, ' 자요'], [/보자$/, '봐요'], [/하자$/, '해요'], [/가자$/, '가요'], [/먹자$/, '먹어요'], [/려고$/, '려고요'], [/거야$/, '거예요'], [/이야$/, '이에요'], [/잖아$/, '잖아요'], [/구나$/, '군요'], [/지$/, '죠'], [/까$/, '까요'], [/래$/, '래요'],
+    [/게$/, '게요'], [/하다$/, '해요'], [/네$/, '네요'], [/데$/, '데요'], [/좋다$/, '좋아요'], [/싶어$/, '싶어요'], [/(어|아|해|줘|돼|봐|와|워|져|여|렴)$/, '$1요'], [/야$/, '예요']];
+  for (const [re, to] of rules) if (re.test(body)) { body = body.replace(re, to); break; }
+  return body + tail;
+}
+/* 희승(01년생)도 나이에 따라: 연상이면 이름 대신 "누나", 동갑이면 이름만("미지"), 연하면 "미지야" 그대로 */
+const HS_YEAR = 2001;
+const hsRel = () => !S.myYear ? 'younger' : S.myYear < HS_YEAR ? 'older' : S.myYear === HS_YEAR ? 'same' : 'younger';
+function hsAddress(t) {
+  if (!S.name || typeof t !== 'string') return t;
+  const r = hsRel();
+  if (r === 'older') return t.split(call()).join('누나').split(S.name).join('누나');
+  if (r === 'same') return t.split(call()).join(S.name);
+  return t;
+}
 function addressLine(id, l, first) {
   if (!S.name) return l;
-  const older = playerOlder(id), nm = call();
+  const older = playerOlder(id);
+  let nm = call();
   if (older) l = l.split(nm).join('누나').split(S.name).join('누나');
+  else if (id === 'nk') { l = l.split(nm).join(S.name); nm = S.name; }   // 니키는 "미지야" 말고 그냥 "미지"
+  if (!playerYounger(id)) {   // 동갑·연상이면 스스로를 "오빠"·"선배"라고 하지 않는다
+    l = l.replace(/선배한테/g, '나한테').replace(/오빠가 /g, '내가 ').replace(/오빠 (?=상처|억울)/g, '나 ')
+      .replace('동생으로 말고', older ? '그냥 누나로 말고' : '친구로 말고');
+  }
+  if (older && id === 'jw') l = jwPolite(l);   // 정원은 연상인 플레이어한테 존댓말
   /* 대답 첫 말풍선 앞에 가끔(30%) 호칭을 붙인다 */
-  if (first && l.length >= 4 && !/^[ㅋㅎ?!…헐헉웅응어아]/.test(l) && !l.includes(older ? '누나' : S.name) && Math.random() < 0.3)
+  if (first && l.length >= 4 && !/^([ㅋㅎ?!…헐헉웅응어아]|오빠|누나|선배)/.test(l) && !l.includes(older ? '누나' : S.name) && Math.random() < 0.3)
     l = `${older ? '누나' : nm} ${l}`;
   return l;
 }
@@ -3861,7 +3894,7 @@ const NUNA_SAME = {
 /* 플레이어가 연상일 때 "누나라고 해 봐" (니키는 한참 망설이다가) */
 const NUNA_OLDER = {
   jay: ['누나', '됐지? ㅋㅋ'], sh: ['누나 ㅎㅎ', '이렇게 부르니까 좀 부끄럽다'], sunoo: ['누나아 ㅎㅎ', '나 원래 누나라고 잘 불러'],
-  jk: ['누나', '오 이거 좀 좋은데?'], nk: [{ typing: 2500 }, { typing: 1500 }, '누나'], jw: ['누나 ㅎㅎ', '이제 됐지?'],
+  jk: ['누나', '오 이거 좀 좋은데?'], nk: [{ typing: 2500 }, { typing: 1500 }, '누나'], jw: ['누나ㅎㅎ', '어때요', '설레요?'],
 };
 /* 처음 "오빠"라고 불렀을 때 */
 const OPPA = {
@@ -3871,6 +3904,16 @@ const OPPA = {
   jk: ['ㅋㅋ 오빠?', '오 이거 좋다. 계속 그렇게 불러'],
   nk: ['오빠…? ㅋㅋ', '아 뭐야 부끄럽게', '또 불러 줘'],
   jw: ['오빠? ㅎㅎ', '갑자기 그렇게 부르니까 설레잖아 😊'],
+};
+/* 동갑인데 "오빠"라고 불렀을 때 */
+const OPPA_SAME = {
+  jay: ['오빠? ㅋㅋ', '우리 동갑이잖아', '근데 좀 좋긴 하네'], sh: ['오빠? ㅎㅎ', '동갑인데 그렇게 부르니까 설렌다'], sunoo: ['헐 오빠래 ㅎㅎ', '우리 친구인데에', '근데 또 불러 줘'],
+  jk: ['ㅋㅋ 오빠?', '우리 동갑인데 왜 이렇게 좋지'], nk: ['오빠? ㅋㅋ', '동갑이거든', '아 근데 좀 부끄럽네'], jw: ['오빠? ㅎㅎ', '우리 동갑이잖아', '그래도 듣기 좋다 😊'],
+};
+/* 플레이어가 연상인데 "오빠"라고 불렀을 때 */
+const OPPA_OLDER = {
+  jay: ['오빠? ㅋㅋ', '누나가 나한테 오빠라니', '이상하게 좋네'], sh: ['오빠? ㅎㅎ', '누나가 그렇게 부르니까 좀 설렌다'], sunoo: ['헐 누나가 나한테 오빠래', '완전 좋아 ㅎㅎ', '또 불러 줘어'],
+  jk: ['ㅋㅋ 오빠?', '누나한테 오빠 소리 들으니까 기분 묘하다'], nk: ['뭐야', '누나가 오빠라고 하니까 이상하잖아', '근데 또 해 줘'], jw: ['오빠? ㅎㅎ', '누나한테 그런 말 들으니까 설레는데'],
 };
 /* 이름만 불렀을 때 */
 const CALL_BACK = {
