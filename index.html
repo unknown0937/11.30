@@ -2231,6 +2231,8 @@ async function respond(id, text) {
     if (ok) addAffection(ci);
     return ok;
   }
+  /* 연상인 플레이어가 "정원아"라고 부르면 */
+  if (id === 'jw' && playerOlder('jw') && /^정원(아|이)?[\s~!?.ㅋㅎ]*$/.test(text.trim())) return themSay(id, ['네', '불렀어요?']);
   /* 이름만 부르면 "왜" (예: 종성아, 니키야, 정원 오빠, 오빠~) */
   if (new RegExp(`^((${c.label})(아|야|이|이야)?\\s*)?(오빠|오빵)?[\\s~!?.ㅋㅎ]*$`).test(text.trim()) && /\S/.test(text.replace(/[~!?.ㅋㅎ\s]/g, ''))) {
     const L = CALL_BACK[id];
