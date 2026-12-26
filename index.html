@@ -2173,6 +2173,12 @@ async function respond(id, text) {
     if (ok && S.jakeN === 1) addAffection(ci);
     return ok;
   }
+  /* 니키를 본명(니시무라 리키)으로 부르면 츤데레답게 설레한다. 두 번까지 반응하고, 처음 한 번 호감도 +1 */
+  if (id === 'nk' && /니시무라|리키/.test(text) && (S.rikiN = (S.rikiN || 0)) < 2) {
+    const ok = await themSay(id, RIKI_CALL[S.rikiN++]);
+    if (ok && S.rikiN === 1) addAffection(ci);
+    return ok;
+  }
   /* 성까지 붙여 부르면 (예: 박종성!, 김선우 뭐해) 은근 서운해한다 */
   if (FULLNAME_HURT[id] && text.replace(/\s/g, '').startsWith(c.name)) return themSay(id, FULLNAME_HURT[id]);
   /* 성훈은 "선배"라고 부르면 좋아함 / 처음 "오빠"라고 부르면 다들 설레함 (종성은 어색해하면서). 처음 한 번 호감도 +1 */
@@ -3892,6 +3898,10 @@ const NIKI_JP = {
   like: [['ほんとはさ', 'お前のこと、けっこう好きなんだよね'], ['お前と話してると、なんか嬉しい', '아 몰라', '한국어로는 절대 안 말해']],
 };
 /* 재윤을 영어 이름으로 불렀을 때 */
+const RIKI_CALL = [
+  ['뭐야', '갑자기 본명으로 부르네', '그렇게 부르는 사람 별로 없는데 ㅋㅋ'],
+  ['또 불렀다', '너가 그렇게 부르니까 이상하게 좋네', '아 몰라 계속 불러'],
+];
 const JAKE_CALL = [
   ['헐 방금 Jake라고 불렀어?', '한국 와서 그렇게 불러주는 사람 너밖에 없어 ㅋㅋ', '한 번만 더 불러 줘'],
   ['ㅋㅋㅋ 또 불렀다', '너가 Jake라고 부르면 이상하게 심장이 좀 뛰어', 'I like it 계속 그렇게 불러 줘'],
