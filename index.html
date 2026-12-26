@@ -2792,7 +2792,7 @@ function addressLine(id, l, first) {
   }
   if (older && id === 'jw') l = jwPolite(l);   // 정원은 연상인 플레이어한테 존댓말
   if (older) l = l.replace(/^야(?=$|[\s!?~ㅋㅎ.])[\s!~.]*/, '').replace(/(^|\s)야 (?=누나)/g, '$1');   // 연상한테는 "야" 안 함
-  if (older) l = l.replace(/(^|\s)너(?!무|희|머|그럽|덜|구리)/g, '$1누나').replace(/(^|\s)네가(?=\s)/g, '$1누나가');   // 연상인 플레이어한테는 다들 "너" 대신 "누나"
+  if (older) l = l.replace(/(^|\s)너(?!무|희|머|그럽|덜|구리)/g, '$1누나').replace(/(^|\s)네가(?=\s)/g, '$1누나가').replace(/(^|\s|\.)넌(?=\s|$|[?!.,ㅋㅎㅠ])/g, '$1누나는').replace(/(^|\s|\.)널(?=\s|$|[?!.,ㅋㅎㅠ])/g, '$1누나를');   // 연상인 플레이어한테는 다들 "너" 대신 "누나"
   if (older && id === 'sh' && !SH_OLDER_LINES.has(l)) l = jwPolite(l, false);   // 성훈도 연상인 플레이어한테 존댓말
   /* 대답 첫 말풍선 앞에 가끔(30%) 호칭을 붙인다 */
   const p = older || NO_NAME_FIRST.has(l) ? 0 : 0.3;   // 연상이면 누나를 따로 붙이지 않는다 (원래 이름 부르던 곳만 누나로 바뀜)
