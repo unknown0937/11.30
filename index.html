@@ -2198,6 +2198,17 @@ async function respond(id, text) {
     if (ok) addAffection(ci);
     return ok;
   }
+  /* 멤버가 "오빠라고 해 봐" 했는데 진짜 "오빠"라고 하면 설레함 */
+  if (S.oppaAsk && S.oppaAsk[id]) {
+    S.oppaAsk[id] = false;
+    if (/오빠/.test(text)) {
+      const first = !once['oppa' + id]; once['oppa' + id] = true;
+      const ok = await themSay(id, OPPA_ASKED[id]);
+      if (ok && first) addAffection(ci);
+      return ok;
+    }
+  }
+  if (/누나 ?(라고|해|불러|소리)/.test(text) && ageRel(id) === 'younger' && id !== 'sunoo') (S.oppaAsk = S.oppaAsk || {})[id] = true;
   if (/누나 ?(라고|해|불러|소리)/.test(text)) return themSay(id, { older: NUNA_OLDER, same: NUNA_SAME, younger: NUNA }[ageRel(id)][id].map(x => typeof x === 'string' ? x.replace('{call}', call()) : x));   // 연상 / 동갑 / 연하   // "누나라고 해 봐"
   if (/오빠/.test(text) && !once['oppa' + id] && !CHARS.some(o => o !== c && new RegExp(`${o.label}\\s*오빠`).test(text))) {
     once['oppa' + id] = true;
@@ -3884,6 +3895,14 @@ const NUNA = {
   jk: ['누나? ㅋㅋ', 'No way', '나 오빠야 오빠'],
   nk: ['내가 오빠인데 누나 소리 듣고 싶냐ㅋㅋ'],
   jw: ['누나? ㅎㅎ', '내가 너보다 나이 많은 거 알지?', '오빠라고 하면 생각해 볼게'],
+};
+/* "오빠라고 해 봐" 하고 나서 진짜 "오빠"라고 했을 때 */
+const OPPA_ASKED = {
+  jay: ['오빠?', '아 진짜', '해 보라고 한 건데 막상 들으니까 좀 설렌다 ㅋㅋ'],
+  sh: ['ㅎㅎㅎ', '진짜 해 줄 줄은 몰랐는데', '심장 좀 빨리 뛴다'],
+  jk: ['오', '잠깐만', '이거 생각보다 훨씬 설레는데? ㅋㅋ'],
+  nk: [{ typing: 2000 }, '아 뭐야', '진짜 하네', '좀 설렜잖아'],
+  jw: ['오빠? ㅎㅎ', '생각해 본다고 했는데', '너무 설레서 아무 생각이 안 나'],
 };
 /* 플레이어가 동갑일 때 "누나라고 해 봐" */
 const NUNA_SAME = {
