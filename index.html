@@ -3183,6 +3183,15 @@ const CONFESS_ME = {
   jw: ['ㅎㅎ 그 말은 아껴 둘래', '제일 좋은 날에 해 주고 싶어'],
 };
 /* "너 나 좋아하지?" */
+/* "내가 고백하면 받아 줄 거야?" (호감도 15 이상): 다들 은근 간절하게, 빨리 해 달라는 듯이 */
+const IF_CONFESS_DEEP = {
+  jay: [{ typing: 2500 }, '받아 줄 거냐고?', '하 진짜', '그거 물어볼 시간에 그냥 해 주면 안 되냐', '나 계속 기다리고 있었는데'],
+  sh: [{ typing: 2000 }, 'ㅎㅎ 그걸 꼭 물어봐야 알아?', '받는 건 당연하고', '그냥 빨리 해 줬으면 좋겠다', '나 솔직히 그 말 기다리고 있었거든'],
+  sunoo: ['헐 고백할 거야???', '받아 주지 당연히ㅠㅠ', '그러니까 빨리 해 줘', '나 지금 심장 터질 것 같아 🥺'],
+  jk: ['진짜 할 거야?', { pause: 1500 }, '받아 줄게 무조건', '그러니까 지금 해 줘', '나 더 못 기다리겠어 ㅋㅋ'],
+  nk: [{ typing: 3000 }, '받아 줄게', '그러니까', '빨리 해', '나 계속 기다리고 있었어'],
+  jw: ['ㅎㅎ 받아 주는 게 문제가 아니라', '나 그 말 진짜 듣고 싶었어', '그러니까 미루지 말고 해 줘', '부탁이야'],
+};
 const WHY_LIKE_RE = /(나|날|나를)?\s*왜\s*좋아(해|하는|하냐|하니|함|하는데)|좋아하는\s*이유|(내가|나의)?\s*어디가\s*좋아/;
 const WHY_LIKE = {
   jay: ['왜 좋아하냐고?', { pause: 1500 }, '그걸 어떻게 한 가지로 말해', '어릴 때부터 그냥 너였어'],
@@ -3800,7 +3809,8 @@ async function extraTalk(id, ci, c, text) {
   }
   if (e.key === 'dream') S.dreamAsk = id;   // 다음 말에서 꿈 내용을 본다
   /* "좋아하는 사람 있어?", "누구 좋아해?": 호감도 10까지는 돌려 말하고, 그 뒤로는 내 이름을 대며 대놓고 말한다 */
-  const say = e.key === 'havelike' || e.key === 'wholike' ? whoLikeLines(id, ci, e.lines[id]) : e.lines[id];
+  const say = e.key === 'havelike' || e.key === 'wholike' ? whoLikeLines(id, ci, e.lines[id])
+    : e.key === 'ificonfess' && S.affection[ci] >= 15 ? IF_CONFESS_DEEP[id] : e.lines[id];   // 호감도 15 이상: 제발 먼저 고백해 달라는 듯이
   const ok = await themSay(id, say);
   const done = S.extraAff = S.extraAff || {};
   if (ok && e.aff && !done[e.key + id]) { done[e.key + id] = true; addAffection(ci); }
@@ -3995,7 +4005,7 @@ const YA_DEEP = {
   jw: ['야라고...?', '나 지금 좀 많이 서운해', '나는 너 한 번도 그렇게 안 불렀는데', '이름 불러 줘'],
 };
 /* 진지하게 무너지는 대사 첫마디 앞에는 이름을 붙이지 않는다 */
-const NO_NAME_FIRST = new Set([HATE_YOU_DEEP, GO_AWAY_DEEP, BORED_DEEP, WHATAREWE_SERIOUS, YA_MID, YA_DEEP, AEGI, AEGI_OLDER, WHY_LIKE, FULLNAME_COLD, FULLNAME_WARM, OPPA_WRONG_ASK, OPPA_WRONG_YES, OPPA_WRONG_NO].flatMap(o => Object.values(o).map(a => Array.isArray(a) ? a.find(x => typeof x === 'string') : null)).filter(Boolean).concat(['꺼지라고...?', '꺼지라고요...?', '쫑생이는 무슨 ㅋㅋ']));
+const NO_NAME_FIRST = new Set([HATE_YOU_DEEP, GO_AWAY_DEEP, BORED_DEEP, WHATAREWE_SERIOUS, YA_MID, YA_DEEP, AEGI, AEGI_OLDER, WHY_LIKE, IF_CONFESS_DEEP, FULLNAME_COLD, FULLNAME_WARM, OPPA_WRONG_ASK, OPPA_WRONG_YES, OPPA_WRONG_NO].flatMap(o => Object.values(o).map(a => Array.isArray(a) ? a.find(x => typeof x === 'string') : null)).filter(Boolean).concat(['꺼지라고...?', '꺼지라고요...?', '쫑생이는 무슨 ㅋㅋ']));
 /* 질투하냐는 말에 질투 난다고 했을 때 */
 const JEALOUS_YES_RE = /질투|^(응|웅|어|ㅇㅇ|맞아|그래|당연|ㅇ)(?![가-힣])/;
 const JEALOUS_YES = {
