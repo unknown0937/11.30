@@ -1186,7 +1186,7 @@ async function topicSay(id, topic) {
     return ok;
   }
   const key = id + ':' + topic;
-  const lines = pickLine(TOPICS[topic].lines[id], (S.topicN[key] = (S.topicN[key] || 0) + 1) - 1).map(l => typeof l === 'function' ? l() : l);
+  const lines = pickFresh('t:' + key, TOPICS[topic].lines[id]).map(l => typeof l === 'function' ? l() : l);
   const ok = await themSay(id, lines);
   if (ok && TOPICS[topic].aff) addAffection(charOfChat(id));
   if (ok && TOPICS[topic].delta && TOPICS[topic].delta[id]) addAffection(charOfChat(id), TOPICS[topic].delta[id]);
@@ -1197,6 +1197,15 @@ const intentOf = t => (INTENTS.find(([, re]) => re.test(t)) || [null])[0];
 /* 메시지에 들어 있는 등장인물 이름 → 번호 (없으면 -1) */
 const nameIn = t => { const low = t.toLowerCase(); return CHARS.findIndex(c => CHAT_STYLE[c.chat].alias.some(a => low.includes(a))); };
 const pickLine = (arr, k) => arr[k % arr.length];
+/* 대답이 여러 개면: 처음엔 아무거나, 그다음부턴 아직 안 한 대답부터 (다 쓰면 다시 섞는다) */
+function pickFresh(key, arr) {
+  if (!Array.isArray(arr) || arr.length < 2) return Array.isArray(arr) ? arr[0] : arr;
+  const used = (S.usedAlt = S.usedAlt || {})[key] = (S.usedAlt[key] || []).filter(i => i < arr.length);
+  if (used.length >= arr.length) used.length = 0;
+  const left = arr.map((_, i) => i).filter(i => !used.includes(i)), i = left[Math.floor(Math.random() * left.length)];
+  used.push(i);
+  return arr[i];
+}
 const charOfChat = id => CHARS.findIndex(c => c.chat === id);
 const UNKNOWN = '(알 수 없음)';
 const photo = i => `background-image:url(${STORY_IMG[i]})`;
@@ -2259,13 +2268,13 @@ async function respond(id, text) {
   /* 이름만 부르면 "왜" (예: 종성아, 니키야, 정원 오빠, 오빠~) */
   if (new RegExp(`^((${c.label})(아|야|이|이야)?\\s*)?(오빠|오빵)?[\\s~!?.ㅋㅎ]*$`).test(text.trim()) && /\S/.test(text.replace(/[~!?.ㅋㅎ\s]/g, ''))) {
     const L = CALL_BACK[id];
-    return themSay(id, L[Math.floor(Math.random() * L.length)]);
+    return themSay(id, pickFresh('call:' + id, L));
   }
   /* "질투해?"에 질투 난다고 하면 귀여워하거나 "난 어차피 너 좋아하는데" (처음 한 번 호감도 +1) */
   if (S.jealAsk === id) {
     S.jealAsk = null;
     if (JEALOUS_YES_RE.test(text) && !/아니|안 ?(나|해|함)|ㄴㄴ/.test(text)) {
-      const L = JEALOUS_YES[id], ok = await themSay(id, L[Math.floor(Math.random() * L.length)]);
+      const L = JEALOUS_YES[id], ok = await themSay(id, pickFresh('jy:' + id, L));
       if (ok && !(S.jealYes = S.jealYes || {})[id]) { S.jealYes[id] = true; addAffection(ci); }
       return ok;
     }
@@ -2303,7 +2312,7 @@ async function respond(id, text) {
   /* "여보" → 각자 반응 + "혹시 딴 사람한테 보내려던 건 아니지?" → 응: 다행 / 아니·잘못 보냄: 진지하게 질투 */
   if (S.yeobo === id) {
     S.yeobo = null;
-    const pick = L => Array.isArray(L[0]) ? L[Math.floor(Math.random() * L.length)] : L;
+    const pick = L => Array.isArray(L[0]) ? pickFresh('yb:' + id + L.length + String(L[0][0]), L) : L;
     /* "혹시 딴 사람한테 보내려던 거야?"(종성은 "설마 나한테 잘못 보낸 거야..?")에
        "응" → 진지하게 질투 / "아니", "앗 잘못 보냈다 미안" → 다행 */
     const t = text.trim();
