@@ -4115,7 +4115,9 @@ function obsessed(id) {
 function memberRef(id, other) {
   const oc = CHARS.find(c => c.chat === other);
   if (!oc) return '';
-  return BIRTH[other] < BIRTH[id] ? `${josa(oc.label, '이', '')} 형` : oc.name;   // 형이면 "종성이 형", 아니면 성까지 붙여서 "박성훈"
+  if (BIRTH[other] < BIRTH[id]) return `${josa(oc.label, '이', '')} 형`;   // 형이면 "종성이 형"
+  if (id === 'jay') return other === 'nk' ? '리키' : oc.name;   // 종성은 성까지 붙여서 "박성훈", 니키는 "리키"
+  return oc.label;
 }
 const withRang = w => w ? josa(w, '이랑', '랑') : '딴 사람이랑';
 const OBSESS = {
