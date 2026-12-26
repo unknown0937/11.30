@@ -2691,11 +2691,11 @@ function jwPolite(l, cute = false) {
   let body = m[1].replace(/^((?:ㅎ+|ㅋ+) |…)?(응|웅|어|엉)(?=\s|$)/, '$1네'), tail = m[2];
   if (/요$/.test(body)) return (cute ? jwCute(body) : body) + tail;
   if (/(^|\s)네$/.test(body)) return body + tail;
-  if (/^(아|음|헉|헐|오)$/.test(body)) return body + tail;   // 감탄사는 그대로
+  if (/^(아|음|헉|헐|오|아이고|어머)$/.test(body)) return body + tail;   // 감탄사는 그대로
   { const nm = body.match(/^(.+\S)\s+누나$/); if (nm && !/누나$/.test(nm[1])) return jwPolite(nm[1], cute) + ' 누나' + tail; }   // "나도 사랑해 누나" → "저도 사랑해요 누나"
   if (/\.\./.test(tail) && /(진짜|정말|누나|그)$/.test(body)) return body + tail;   // 말끝을 흐리면 그대로 (누나 진짜...)
   const rules = [[/사이야$/, '사이예요'], [/^(응|웅|어|엉|ㅇㅇ)$/, '네'], [/지 마$/, '지 마요'], [/왜$/, '왜요'], [/^아니$/, '아뇨'], [/아니$/, '아니에요'], [/진짜$/, '진짜요'], [/미안(해)?$/, '죄송해요'], [/고마워$/, '고마워요'], [/ 자$/, ' 자요'], [/보자$/, '봐요'], [/하자$/, '해요'], [/가자$/, '가요'], [/먹자$/, '먹어요'], [/려고$/, '려고요'], [/려구$/, '려구요'], [/글쎄$/, '글쎄요'], [/잠깐만$/, '잠깐만요'], [/(던|는|한) 거$/, '$1 거예요'], [/ 중$/, ' 중이에요'], [/(했|었|았|겠)지$/, '$1죠'], [/거야$/, '거예요'], [/아니야$/, '아니에요'], [/이야$/, '이에요'], [/잖아$/, '잖아요'], [/지$/, '죠'], [/까$/, '까요'], [/래$/, '래요'],
-    [/(?<![그이저뭐])게$/, '게요'], [/나 보다$/, '나 봐요'], [/갑자기$/, '갑자기요'], [/하다$/, '해요'], [/이다$/, '이에요'], [/ 마$/, ' 마요'], [/거든$/, '거든요'], [/빨갛다$/, '빨개요'], [/질투 난다$/, '질투 나는데요'], [/ 난다$/, ' 나요'], [/좋고$/, '좋고요'], [/겠다$/, '겠어요'], [/더라$/, '더라고요'], [/된다$/, '돼요'], [/있자$/, '있어요'], [/(인가|건가|는가|났나|었나|했나|그런가)$/, '$1요'], [/네$/, '네요'], [/데$/, '데요'], [/좋다$/, '좋아요'], [/별로다$/, '별로예요'], [/이쁘다$/, '이뻐요'], [/설렌다$/, '설레요'], [/부끄럽다$/, '부끄러워요'], [/웃기다$/, '웃겨요'], [/고맙다$/, '고마워요'], [/싶다$/, '싶어요'], [/진다$/, '져요'], [/싶어$/, '싶어요'], [/(어|아|해|줘|둬|돼|봐|와|워|져|여|써|꿔|려|레|파|뻐|겨|렴)$/, '$1요'], [/야$/, '예요']];
+    [/(?<![그이저뭐])게$/, '게요'], [/나 보다$/, '나 봐요'], [/(았|었|였|했)다$/, '$1어요'], [/(없|있)다$/, '$1어요'], [/갑자기$/, '갑자기요'], [/하다$/, '해요'], [/이다$/, '이에요'], [/ 마$/, ' 마요'], [/거든$/, '거든요'], [/빨갛다$/, '빨개요'], [/질투 난다$/, '질투 나는데요'], [/ 난다$/, ' 나요'], [/좋고$/, '좋고요'], [/겠다$/, '겠어요'], [/더라$/, '더라고요'], [/된다$/, '돼요'], [/있자$/, '있어요'], [/(인가|건가|는가|났나|었나|했나|그런가)$/, '$1요'], [/네$/, '네요'], [/데$/, '데요'], [/좋다$/, '좋아요'], [/별로다$/, '별로예요'], [/이쁘다$/, '이뻐요'], [/설렌다$/, '설레요'], [/부끄럽다$/, '부끄러워요'], [/웃기다$/, '웃겨요'], [/고맙다$/, '고마워요'], [/싶다$/, '싶어요'], [/진다$/, '져요'], [/싶어$/, '싶어요'], [/(어|아|해|줘|둬|돼|봐|와|워|져|여|써|꿔|려|레|파|뻐|겨|렴)$/, '$1요'], [/야$/, '예요']];
   let hit = false;
   for (const [re, to] of rules) if (re.test(body)) { body = body.replace(re, to); hit = true; break; }
   /* 규칙에 안 걸린 말끝(그래서, 지금, 사람, 꿈으로 …)도 존댓말로: 받침 있는 명사는 "이요", 나머지는 "요" */
@@ -2716,6 +2716,7 @@ function jwCute(body) {
 }
 /* 희승(01년생)도 나이에 따라: 연상이면 이름 대신 "누나", 동갑·연하면 "미지야" 그대로 */
 const HS_YEAR = 2001;
+const RAW_LINES = new Set();   // 호칭·존댓말 변환 없이 그대로 보내는 말
 const JW_EXACT = new Set(['변태라니요ㅎㅎ', '누나가 무슨 상상을 했길래', '네 누나 애기ㅎㅎ']);   // 연상일 때 그대로 쓰는 정원 대사 (존댓말 변환 안 함)
 const HS_OLDER_LINE = { '너만 괜찮으면 나도 좋아': '누나만 괜찮으면 나도 좋아ㅎㅎㅎ' };   // 연상일 때 따로 바꾸는 희승 대사
 const hsRel = () => !S.myYear ? 'younger' : S.myYear < HS_YEAR ? 'older' : S.myYear === HS_YEAR ? 'same' : 'younger';
@@ -2726,7 +2727,7 @@ function hsAddress(t) {
   return t;
 }
 function addressLine(id, l, first) {
-  if (!S.name || (id === 'sh' && playerOlder('sh') && SH_OLDER_LINES.has(l)) || (id === 'jw' && playerOlder('jw') && JW_EXACT.has(l))) return l;
+  if (!S.name || RAW_LINES.has(l) || (id === 'sh' && playerOlder('sh') && SH_OLDER_LINES.has(l)) || (id === 'jw' && playerOlder('jw') && JW_EXACT.has(l))) return l;
     const older = playerOlder(id);
   let nm = call();
   if (older) l = l.split(nm).join('누나').split(S.name).join('누나').replace(/누나 너(?=[가-힣])/g, '누나').replace(/(^|\s)네 (?=생각|얼굴|목소리|사진|말|옆|편|시간|거|연락)/g, '$1누나 ');
@@ -2858,7 +2859,8 @@ function addComment(id, text) {
   /* 니키 게시물에 "난가?", "나임?" 같은 댓글 → "ㅇㅇㅋㅋ" */
   const line = who === 4 && /난가|나임|나야\?|나지\?|나 ?주려고|나 ?준/.test(text) ? 'ㅇㅇㅋㅋ'
     : kind ? COMMENT_TALK[kind[0]][who] : pickLine(COMMENT_REPLY[who], k - 1);
-  S.timers.push(setTimeout(() => { if (S === g) put([CHARS[who].handle, `@${myHandle()} ${line}`]); }, rnd(1800, 3200)));
+  const said = addressLine(CHARS[who].chat, String(line), false).replace(/\s*,\s*/g, ' ').trim();   // 연상이면 답글도 누나·존댓말로
+  S.timers.push(setTimeout(() => { if (S === g) put([CHARS[who].handle, `@${myHandle()} ${said}`]); }, rnd(1800, 3200)));
   /* 가끔 다른 멤버가 끼어든다 (게시물마다 한 번) */
   if (!S.chimed[id] && Math.random() < 0.5) {
     S.chimed[id] = true;
@@ -4122,15 +4124,19 @@ const OOPS = {
   sunoo: { msg: '얘들아 나 걔 너무 좋아 어떡해ㅠㅠ 고백할까', after: ['헉 잘못 보냈다ㅠㅠ', '보지 마 보지 마!!'] },
   jk: { msg: '얘들아 나 걔한테 고백할까 진지함', after: ['아 잠깐 그거 아니야 ㅋㅋ', '잘못 보냈어…'] },
   nk: { msg: '형들 나 걔한테 고백할까', after: ['아', '잘못 보냈어 보지 마'] },
-  jw: { msg: '형 나 걔한테 고백해도 될까…', after: ['아 잘못 보냈다 ㅎㅎ', '혹시 봤어…? 못 본 걸로 해 줘'] },
+  jw: { msg: () => playerOlder('jw') ? `형 저 ${S.name}누나한테 고백할까요...` : '형 나 걔한테 고백해도 될까…', after: () => playerOlder('jw') ? ['아 잘못 보냈어요', '혹시 봤어요..?', '못 본 걸로 해 줘요'] : ['아 잘못 보냈다 ㅎㅎ', '혹시 봤어…? 못 본 걸로 해 줘'] },
 };
 async function oopsSend(id) {
-  const g = S, O = OOPS[id];
-  if (!await themSay(id, [O.msg])) return;
+  const g = S, O = OOPS[id], msg = typeof O.msg === 'function' ? O.msg() : O.msg;
+  RAW_LINES.add(msg);   // 친구한테 보내려던 말이라 누나·존댓말로 바꾸지 않는다
+  if (!await themSay(id, [msg])) return;
+  { const last = [...(S.extra[id] || [])].reverse().find(x => x.t === 'them'); if (last) last.oops = true; }   // 오타·이름이 붙어 글자가 달라져도 지울 수 있게
   await wait(3500); if (S !== g) return;
-  const m = [...(S.extra[id] || [])].reverse().find(x => x.text === O.msg);
+  const m = [...(S.extra[id] || [])].reverse().find(x => x.t === 'them' && !x.deleted && (x.text === msg || x.oops));
   if (m) { m.deleted = true; m.text = '삭제된 메시지입니다.'; refreshChat(id); }
-  await themSay(id, O.after);
+  const after = typeof O.after === 'function' ? O.after() : O.after;
+  after.forEach(x => playerOlder(id) && id === 'jw' && RAW_LINES.add(x));
+  await themSay(id, after);
 }
 /* 호감도 20 고백을 밸런스 게임으로 할 때: start + 문제들(qs), 내 대답마다 react, 마지막(final) */
 const BALANCE = {
