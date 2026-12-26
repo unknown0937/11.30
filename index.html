@@ -1986,7 +1986,7 @@ async function themSay(id, lines) {
       S.typing = null; refreshChat(id); await wait(1500); if (S !== g) return false;
       continue;
     }
-    await wait(k === 0 ? rnd(1000, 2500) : rnd(400, 1000)); if (S !== g) return false;
+    await wait(k === 0 ? rnd(1000, 2500) : rnd(900, 1500)); if (S !== g) return false;   // 말풍선 사이 최소 1.8초쯤 (쉬는 시간 + 입력 중)
     markRead(id);   // 보내기 전에 내 메시지를 읽는다 (대답할 말이 없으면 안 읽어서 1이 남는다)
     if (Math.random() < (k === 0 ? 0.45 : 0.2)) {
       S.typing = id; refreshChat(id);
@@ -1995,7 +1995,7 @@ async function themSay(id, lines) {
       await wait(rnd(600, 1500)); if (S !== g) return false;
     }
     S.typing = id; refreshChat(id);
-    await wait(l.img || l.vid ? rnd(1500, 2500) : rnd(700, 1100) + Math.min(l.length * 45, 2200)); if (S !== g) return false;
+    await wait(l.img || l.vid ? rnd(1500, 2500) : rnd(900, 1300) + Math.min(l.length * 45, 2200)); if (S !== g) return false;
     S.typing = null;
     if (id === 'jk' && typeof l === 'string') {   // 재윤: 한 번 대답할 때 ㅋㅋ는 한 번만 (뒤 말풍선 끝에 붙은 " ㅋㅋ"는 뗀다)
       l = jkTypo(l);
