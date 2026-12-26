@@ -2027,7 +2027,7 @@ async function themSay(id, lines) {
     if (typeof l === 'string') l = l.replace(/\s*,\s*/g, ' ').trim();   // 카톡에선 쉼표 안 씀
     /* 정원: 말풍선 앞 "ㅎㅎ"는 한 대답에 한 번, 그것도 반쯤만 (너무 많이 붙어서) */
     if (id === 'jw' && typeof l === 'string' && /^ㅎ+\s+\S/.test(l)) { if (hhUsed || Math.random() < 0.5) l = l.replace(/^ㅎ+\s+/, ''); else hhUsed = true; }
-    if (id === 'jw' && typeof l === 'string' && /\S\s*ㅎ{2,}/.test(l) && Math.random() < 1 / 3) l = l.replace(/\s*ㅎ{2,}(?=\s|$|[😊?!])/g, '').trim();   // 정원 ㅎㅎ 1/3은 뺀다
+    if (id === 'jw' && typeof l === 'string' && !JW_EXACT.has(l) && /\S\s*ㅎ{2,}/.test(l) && Math.random() < 1 / 3) l = l.replace(/\s*ㅎ{2,}(?=\s|$|[😊?!])/g, '').trim();   // 정원 ㅎㅎ 1/3은 뺀다
     pushMsg(id, l.img ? { ...them(name, '사진을 보냈습니다.'), img: l.img } : l.vid ? { ...them(name, '동영상을 보냈습니다.'), vid: l.vid }
       : l.pl ? { ...them(name, '플레이리스트를 공유했습니다.'), pl: l.pl } : l.song ? { ...them(name, `'${l.song[0]}-${l.song[1]}' 음악을 공유했습니다.`), song: l.song } : them(name, l));
     if (id === 'jay' && /들려줄까/.test(l)) S.guitarOffer = true;   // 종성이 기타 소리 들려줄까 물어봄
@@ -2260,6 +2260,8 @@ async function respond(id, text) {
   if (id === 'jw' && playerOlder('jw') && /^자기(야|아)?[\s~!?.ㅋㅎ]*$/.test(text.trim())) return themSay(id, ['네 누나ㅎㅎ']);
   /* "야"라고만 부르면: 호감도 10 이상은 조금 서운, 15 이상은 많이 서운 */
   if (/^야[\s!?~.ㅋㅎ]*$/.test(text.trim())) return themSay(id, S.affection[ci] >= 15 ? YA_DEEP[id] : S.affection[ci] >= 10 ? YA_MID[id] : ['왜?']);   // 10 미만이면 그냥 "왜?"
+  /* "애기야"라고 부르면: 연상일 때는 따로 */
+  if (/^(우리 ?)?애기(야|아)?[\s~!?.ㅋㅎ♡💛🥺]*$/.test(text.trim())) return themSay(id, (playerOlder(id) ? AEGI_OLDER : AEGI)[id]);
   /* 종성을 "쫑생이"라고 부르면: 싫은 척하면서 대답은 한다 */
   if (id === 'jay' && /쫑생/.test(text)) {
     if (/^쫑생(이|아)?(야|아)?[\s~!?.ㅋㅎ]*$/.test(text.trim())) return themSay(id, ['아 그렇게 부르지 말라니까 ㅋㅋ', '왜']);
@@ -2714,7 +2716,7 @@ function jwCute(body) {
 }
 /* 희승(01년생)도 나이에 따라: 연상이면 이름 대신 "누나", 동갑·연하면 "미지야" 그대로 */
 const HS_YEAR = 2001;
-const JW_EXACT = new Set(['변태라니요ㅎㅎ', '누나가 무슨 상상을 했길래']);   // 연상일 때 그대로 쓰는 정원 대사 (존댓말 변환 안 함)
+const JW_EXACT = new Set(['변태라니요ㅎㅎ', '누나가 무슨 상상을 했길래', '네 누나 애기ㅎㅎ']);   // 연상일 때 그대로 쓰는 정원 대사 (존댓말 변환 안 함)
 const HS_OLDER_LINE = { '너만 괜찮으면 나도 좋아': '누나만 괜찮으면 나도 좋아ㅎㅎㅎ' };   // 연상일 때 따로 바꾸는 희승 대사
 const hsRel = () => !S.myYear ? 'younger' : S.myYear < HS_YEAR ? 'older' : S.myYear === HS_YEAR ? 'same' : 'younger';
 function hsAddress(t) {
@@ -3855,6 +3857,22 @@ const BORED_DEEP = {
   nk: [{ typing: 3500 }, '질렸어?', '나는 아직 시작도 안 했는데 어떡하지'],
   jw: ['질렸어...?', '내가 너무 매달렸나 봐', '근데 나 너 아니면 안 되는데', '나 조금만 더 봐 주면 안 돼?'],
 };
+const AEGI = {
+  jay: ['애기?', '갑자기 왜 그래 ㅋㅋ', '아 근데 싫진 않네'],
+  sh: ['ㅎㅎ 나 애기야?', '너한테만 애기 할게'],
+  sunoo: ['헤헤 나 애기야?', '응 나 애기 할래 🥺', '대신 많이 예뻐해 줘'],
+  jk: ['애기? ㅋㅋ', '나 키 180인데', '근데 너가 부르니까 좋다'],
+  nk: [{ typing: 2000 }, '애기라니', '나 애기 아니거든', '근데 한 번 더 불러 봐'],
+  jw: ['ㅎㅎ 나?', '애기라고 불러 주니까 좀 설렌다'],
+};
+const AEGI_OLDER = {
+  jay: ['애기는 무슨 ㅋㅋ', '나 누나보다 키 훨씬 크거든', '근데 싫진 않다'],
+  sh: ['ㅎㅎ 제가 애기예요?', '누나한테는 애기 해도 좋아요'],
+  sunoo: ['응 나 누나 애기야 🥺', '많이 예뻐해 줘'],
+  jk: ['애기? ㅋㅋ', '누나가 그렇게 부르니까 기분 묘하다', '근데 좋아'],
+  nk: [{ typing: 2000 }, '애기 아니거든', '근데 누나가 부르면 봐줄게'],
+  jw: ['네 누나 애기ㅎㅎ', '또 불러 줘요'],
+};
 const YA_MID = {
   jay: ['야라고?', '이름 놔두고 야가 뭐냐 ㅋㅋ'],
   sh: ['ㅎㅎ 야라니', '이름 불러 주면 더 좋을 텐데'],
@@ -3872,7 +3890,7 @@ const YA_DEEP = {
   jw: ['야라고...?', '나 지금 좀 많이 서운해', '나는 너 한 번도 그렇게 안 불렀는데', '이름 불러 줘'],
 };
 /* 진지하게 무너지는 대사 첫마디 앞에는 이름을 붙이지 않는다 */
-const NO_NAME_FIRST = new Set([HATE_YOU_DEEP, GO_AWAY_DEEP, BORED_DEEP, WHATAREWE_SERIOUS, YA_MID, YA_DEEP].flatMap(o => Object.values(o).map(a => a.find(x => typeof x === 'string'))).filter(Boolean).concat(['꺼지라고...?', '꺼지라고요...?', '쫑생이는 무슨 ㅋㅋ']));
+const NO_NAME_FIRST = new Set([HATE_YOU_DEEP, GO_AWAY_DEEP, BORED_DEEP, WHATAREWE_SERIOUS, YA_MID, YA_DEEP, AEGI, AEGI_OLDER].flatMap(o => Object.values(o).map(a => a.find(x => typeof x === 'string'))).filter(Boolean).concat(['꺼지라고...?', '꺼지라고요...?', '쫑생이는 무슨 ㅋㅋ']));
 /* 질투하냐는 말에 질투 난다고 했을 때 */
 const JEALOUS_YES_RE = /질투|^(응|웅|어|ㅇㅇ|맞아|그래|당연|ㅇ)(?![가-힣])/;
 const JEALOUS_YES = {
