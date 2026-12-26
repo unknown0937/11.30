@@ -4590,14 +4590,19 @@ const JP_KO = [
 ];
 const jpNorm = t => t.replace(/[\s、。,.!?！？]/g, '');
 function jpTranslate(q) {
-  if (!/[\u3040-\u30ff]/.test(q)) return null;   // 히라가나·가타카나가 있을 때만
+  if (!/[\u3040-\u30ff]/.test(q)) return '일본어 문장을 넣어 주세요';   // 히라가나·가타카나가 있을 때만
   const n = jpNorm(q), hits = JP_KO.filter(([jp]) => n.includes(jpNorm(jp)));
-  const ko = hits.length ? hits.map(([, k]) => k).join(' ') : '번역 결과를 찾을 수 없어요';
-  return [['번역기', '일본어 → 한국어', `<span style="color:var(--sub)">${esc(q)}</span><br><span style="font-size:16px;color:#fff">${ko}</span>`]];
+  const ko = hits.length ? hits.map(([, k]) => k).join(' ') : '번역 결과를 찾을 수 없어요';   // 일본어가 아니면 위에서 null
+  return ko;
 }
+/* 번역기: 붙여 넣고 번역 */
+document.addEventListener('submit', e => {
+  if (!e.target.classList.contains('transf')) return;
+  e.preventDefault();
+  S.transQ = e.target.querySelector('textarea').value.trim();
+  renderApp();
+});
 const webResults = q => {
-  const tr = jpTranslate(q);
-  if (tr) return tr;
   const hit = WEB_RESULTS.find(([re]) => re.test(q));
   if (hit) return hit[1];
   const old = SEARCHES.find(([x]) => x.replace(/\s/g, '') === q.replace(/\s/g, ''));
@@ -4620,12 +4625,21 @@ const SEARCHES = [
 PAGES.web = {
   start: 'home',
   home() {
-    const sc = [['📰', '뉴스'], ['🌤', '날씨'], ['🗺', '지도'], ['🛒', '쇼핑']].map(([e, l]) => `<div data-toast="${l} — 준비 중입니다"><div>${e}</div>${l}</div>`).join('');
+    const sc = [['🔤', '번역기'], ['📰', '뉴스'], ['🌤', '날씨'], ['🛒', '쇼핑']].map(([e, l]) => l === '번역기' ? `<div data-go="trans"><div>${e}</div>${l}</div>` : `<div data-toast="${l} — 준비 중입니다"><div>${e}</div>${l}</div>`).join('');
     return head('', '<span>⋯</span>') + `<div class="scroll"><div class="weblogo">search</div><form class="sbox websf">🔍 <input id="webq" placeholder="검색어를 입력하세요" autocomplete="off"></form>
       <div class="shortcuts">${sc}</div><div class="sec">최근 검색어</div>
       ${S.arrived   /* 최근 검색어는 (알 수 없음)에게 연락이 온 뒤에야 생긴다 */
         ? SEARCHES.map(([q], i) => `<div class="row" data-go="search:${i}"><span style="color:var(--sub)">🕘</span><div class="mid"><div class="t1" style="font-weight:400">${q}</div></div><span class="chev">↖</span></div>`).join('')
         : '<div class="sec" style="text-align:center;padding:30px 16px">최근 검색어가 없습니다</div>'}</div>`;
+  },
+  /* 번역기: 니키가 보낸 일본어를 붙여 넣으면 한국어로 */
+  trans() {
+    const q = S.transQ || '';
+    return head('번역기') + `<div class="scroll"><form class="transf" style="padding:14px 16px">
+      <div style="display:flex;justify-content:space-between;color:var(--sub);font-size:13px;margin-bottom:8px"><span>일본어</span><span>→</span><span>한국어</span></div>
+      <textarea placeholder="번역할 내용을 입력하거나 붙여 넣으세요" style="width:100%;min-height:110px;box-sizing:border-box;background:#1c1d26;color:#fff;border:1px solid #2c2d38;border-radius:12px;padding:12px;font:inherit;font-size:15px;resize:none">${esc(q)}</textarea>
+      <button type="submit" class="chipb main" style="width:100%;margin-top:10px">번역하기</button></form>
+      ${q ? `<div style="margin:4px 16px;padding:14px;border-radius:12px;background:#1c1d26"><small style="color:var(--sub)">한국어</small><div style="font-size:17px;color:#fff;margin-top:6px">${jpTranslate(q)}</div></div>` : ''}</div>`;
   },
   /* 검색창에 직접 친 검색어 */
   q(q) {
