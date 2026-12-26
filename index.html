@@ -714,7 +714,7 @@ const CHARS = [
     chat: 'jay', handle: 'js.jay', name: '박종성', label: '종성', role: '소꿉친구', since: '소꿉친구', bio: '🎸 기타 치는 사람 | 박종성',
     season: 'spring', laugh: 'ㅋㅋ', out: true,
     replies: {
-      now: ['야구 보러 왔어 ㅋㅋ', { img: 'jay' }, '연장전 가서 아직도 경기 중이야', '다음엔 너도 같이 오자'],
+      now: ['야구 보러 왔어 ㅋㅋ', { img: 'jay' }, '연장전 가서 아직도 경기 중이야', () => playerOlder('jay') ? '다음엔 같이가자' : '다음엔 너도 같이 오자'],
       day: ['새 곡 거의 다 만들었어 ㅋㅋ', '다 되면 너한테 제일 먼저 들려줄게'],
       you: ['나? 아닌데 ㅋㅋ', '누가 연락했는데? …신경 쓰이네'],
       youGuilty: ['어? 아니 ㅋㅋ', '누가 연락했는데?'],
@@ -785,7 +785,7 @@ const CHAT_STYLE = {
   jay: {
     alias: ['종성', 'jay', '제이'],
     special: [[/감자/, ['우리 집안 감자 안 숭배한다고 몇 번을 말해...']], [/윤지|yunji/i, ['윤지? 그냥 같은 과 동기 ㅋㅋ', '왜, 질투해? ㅋㅋ'], 'jealous']],
-    hi: ['오 ㅋㅋ 이 시간에 웬일이냐'], night: ['벌써 자게? ㅋㅋ', '잘 자라. 이불 차지 말고'],
+    hi: ['오 ㅋㅋ 이 시간에 웬일이냐'], night: ['벌써 자게? ㅋㅋ', '잘 자라 이불 차지 말고'],
     flirt: [['야 갑자기 그러면 어떡해 ㅋㅋ', '아 진짜 얼굴 빨개졌어'], ['ㅋㅋ 뭐야 너', '심장에 안 좋아 그런 말'], ['아 몰라 ㅋㅋ 부끄럽잖아', '근데 싫진 않아']], again: ['아까 말했잖아 ㅋㅋ 내 말 안 들었지'],
     nudge: ['야 읽씹이냐 ㅋㅋ', '바쁜가 보네'],
   },
@@ -1990,7 +1990,7 @@ async function themSay(id, lines) {
   if (rejectedChat(id) && id !== 'unknown') return false;   // 거절한 사람은 더 연락하지 않는다
   const name = id === 'unknown' ? UNKNOWN : CHAT_TITLE[id];
   for (let k = 0; k < lines.length; k++) {
-    let l = lines[k];
+    let l = lines[k]; if (typeof l === 'function') l = l(call());
     if (l && l.pause) { await wait(l.pause); if (S !== g) return false; continue; }   // { pause: ms } = 망설이는 시간
     if (l && l.typing) {   // { typing: ms } = 입력 중이 떴다가 사라진다 (쓰다가 망설임)
       await wait(rnd(500, 900)); if (S !== g) return false;
@@ -2020,7 +2020,7 @@ async function themSay(id, lines) {
     if (id === 'jay' && /들려줄까/.test(l)) S.guitarOffer = true;   // 종성이 기타 소리 들려줄까 물어봄
   }
   /* 연상인 플레이어한테 종성은 소꿉친구라 가끔 툴툴거린다 (한 게임에 세 번까지, 진지한 말 뒤엔 안 함) */
-  if (id === 'jay' && playerOlder('jay') && !S.jayGrumbling && (S.jayGrumbleN || 0) < 3 && Math.random() < 0.18
+  if (id === 'jay' && playerOlder('jay') && !S.jayGrumbling && (S.jayGrumbleN || 0) < 3 && Math.random() < 0.1
     && !lines.some(x => typeof x === 'string' && /좋아|사랑|미안|고백|진심|보고 ?싶|울지|괜찮/.test(x)) && !lines.some(x => x && x.typing)) {
     S.jayGrumbleN = (S.jayGrumbleN || 0) + 1; S.jayGrumbling = true;
     const ok = await themSay(id, [JAY_GRUMBLE[(S.jayGrumbleN - 1) % JAY_GRUMBLE.length]]);
@@ -2692,7 +2692,7 @@ function addressLine(id, l, first) {
   if (older && id === 'sh') l = l.replace(/(^|\s)너(가|는|도|를|랑|한테|의)?(?=\s|$|[?!])/g, (m, a, j) => `${a}누나${j || ''}`).replace(/(^|\s)네가(?=\s)/g, '$1누나가');   // 성훈은 누나한테 "너"라고 안 함
   if (older && id === 'sh' && !SH_OLDER_LINES.has(l) && !/\?\s*[ㅎㅋ]*$/.test(l) && Math.random() < 0.6) l = jwPolite(l, false);   // 성훈은 존댓말 반말 섞어서 (물어볼 땐 반말)
   /* 대답 첫 말풍선 앞에 가끔(30%) 호칭을 붙인다 */
-  const p = older ? ({ jk: 0.45, nk: 0.12 }[id] ?? 0.3) : 0.3;
+  const p = older ? ({ jk: 0.45, nk: 0.12, jay: 0 }[id] ?? 0.3) : 0.3;   // 종성은 누나라고 먼저 부르진 않는다
   if (first && l.length >= 4 && !/^([ㅋㅎ?!…헐헉웅응어아네]|오빠|누나|선배)/.test(l) && !l.includes(older ? '누나' : S.name) && Math.random() < p)
     l = `${older ? '누나' : nm} ${l}`;
   return l;
