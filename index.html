@@ -2221,7 +2221,10 @@ async function respond(id, text) {
     return ok;
   }
   /* 성까지 붙여 부르면 (예: 박종성!, 김선우 뭐해) 은근 서운해한다 */
-  if (FULLNAME_HURT[id] && text.replace(/\s/g, '').startsWith(c.name)) return themSay(id, FULLNAME_HURT[id]);
+  if (FULLNAME_HURT[id] && text.replace(/\s/g, '').startsWith(c.name)) {   // 호감도 15 이상이면 정 없다고 이름만 불러 달라고 한다
+    if (S.affection[ci] >= 15) { S.fullAsk = id; return themSay(id, FULLNAME_COLD[id]); }
+    return themSay(id, FULLNAME_HURT[id]);
+  }
   /* 성훈은 "선배"라고 부르면 좋아함 / 처음 "오빠"라고 부르면 다들 설레함 (종성은 어색해하면서). 처음 한 번 호감도 +1 */
   const once = S.callOnce = S.callOnce || {};
   if (id === 'sh' && /선배/.test(text) && !once.sunbae) {
@@ -2254,15 +2257,18 @@ async function respond(id, text) {
     S.oppaWrong = null;
     const t = text.trim();
     if (/^(응|웅|ㅇㅇ|어|엉|맞아|네|넹|ㅇ)|잘못|실수|미안|쏘리|ㅈㅅ|딴 ?사람|다른 ?사람|헷갈|오타|잘 ?못 ?눌/.test(t) && !/아니|ㄴㄴ|안 ?잘못|잘못 ?안/.test(t)) return themSay(id, OPPA_WRONG_YES[id]);
-    if (/아니|ㄴㄴ|아닌데|너한테|맞게|제대로|일부러/.test(t)) { const ok = await themSay(id, [...OPPA_WRONG_NO[id], ...OPPA_OLDER[id].filter((x, i) => !(i === 0 && /^(ㅋㅋ )?오빠\?/.test(x)))]   /* 이미 "오빠?" 하고 물어봤으니 첫마디는 뺀다 */); if (ok) addAffection(ci); return ok; }
+    if (/아니|ㄴㄴ|아닌데|너한테|맞게|제대로|일부러/.test(t)) { const ok = await themSay(id, [...OPPA_WRONG_NO[id], ...(ageRel(id) === 'older' ? OPPA_OLDER : OPPA_SAME)[id].filter((x, i) => !(i === 0 && /^(ㅋㅋ |헐 )?오빠/.test(x)))]   /* 이미 "오빠?" 하고 물어봤으니 첫마디는 뺀다 */); if (ok) addAffection(ci); return ok; }
   }
   if (/오빠/.test(text) && !once['oppa' + id] && !CHARS.some(o => o !== c && new RegExp(`${o.label}\\s*오빠`).test(text))) {
     once['oppa' + id] = true;
-    if (ageRel(id) === 'older') { S.oppaWrong = id; return themSay(id, OPPA_WRONG_ASK[id]); }   // 연하남: 먼저 잘못 보낸 거냐고 묻는다
+    const asked = (S.jagiAsked = S.jagiAsked || {})[id];   // "잘못 보낸 거야?" 류 질문은 여보·자기야·오빠 통틀어 한 번만
+    if (ageRel(id) !== 'younger' && !asked) { S.jagiAsked[id] = true; S.oppaWrong = id; return themSay(id, OPPA_WRONG_ASK[id]); }   // 동갑·연하남: 먼저 잘못 보낸 거냐고 묻는다 (주인공이 연하면 그냥 좋아함)
     const ok = await themSay(id, { younger: OPPA, same: OPPA_SAME, older: OPPA_OLDER }[ageRel(id)][id]);
     if (ok) addAffection(ci);
     return ok;
   }
+  /* 성 붙여 불러서 서운해한 뒤 이름만 불러 주면 좋아한다 */
+  if (S.fullAsk === id && new RegExp(`^((${c.label})(아|야|이|이야)?\\s*)?(오빠|오빵)?[\\s~!?.ㅋㅎ]*$`).test(text.trim()) && /\S/.test(text.replace(/[~!?.ㅋㅎ\s]/g, ''))) { S.fullAsk = null; return themSay(id, FULLNAME_WARM[id]); }
   /* 연상인 플레이어가 "정원아"라고 부르면 */
   if (id === 'jw' && playerOlder('jw') && /^정원(아|이)?[\s~!?.ㅋㅎ]*$/.test(text.trim())) return themSay(id, ['네', '불렀어요?']);
   if (id === 'jw' && playerOlder('jw') && /^자기(야|아)?[\s~!?.ㅋㅎ]*$/.test(text.trim())) return themSay(id, ['네 누나ㅎㅎ']);
@@ -2275,6 +2281,7 @@ async function respond(id, text) {
     if (/^쫑생(이|아)?(야|아)?[\s~!?.ㅋㅎ]*$/.test(text.trim())) return themSay(id, ['아 그렇게 부르지 말라니까 ㅋㅋ', '왜']);
     await themSay(id, ['쫑생이는 무슨 ㅋㅋ']);   // 문장 속에 섞여 있으면 한마디 하고 원래 대답도 한다
   }
+  /* 호감도 15 이상: 성까지 붙여 부르면 정 없다고 서운해하고, 다음에 이름만 불러 주면 좋아한다 (니키는 성이 없어 제외) */
   /* 이름만 부르면 "왜" (예: 종성아, 니키야, 정원 오빠, 오빠~) */
   if (new RegExp(`^((${c.label})(아|야|이|이야)?\\s*)?(오빠|오빵)?[\\s~!?.ㅋㅎ]*$`).test(text.trim()) && /\S/.test(text.replace(/[~!?.ㅋㅎ\s]/g, ''))) {
     const L = CALL_BACK[id];
@@ -2338,7 +2345,10 @@ async function respond(id, text) {
   const jagi = /자기야|자기얌|자갸/.test(text);
   if (jagi || /여보(?!세)|서방/.test(text)) {   // 서방도 여보와 같은 반응
     /* 여보·자기야·서방은 (셋 합쳐) 처음 부를 때만 딴 사람한테 보내려던 건지 묻고, 그 뒤로는 YEOBO_AGAIN으로 그냥 대답 */
-    if ((S.jagiAsked = S.jagiAsked || {})[id]) return themSay(id, [YEOBO_AGAIN[id]]);
+    if ((S.jagiAsked = S.jagiAsked || {})[id]) {   // 이미 (여보·자기야·오빠로) 한 번 물어봤으면 그냥 대답
+      if (!(S.jagi = S.jagi || {})[id]) { S.jagi[id] = true; addAffection(ci); }
+      return themSay(id, [YEOBO_AGAIN[id]]);
+    }
     const first = jagi && JAGI_FIRST[id] ? [JAGI_FIRST[id], ...YEOBO[id].first.slice(1)] : YEOBO[id].first;
     const ok = await themSay(id, first);
     if (ok) S.yeobo = id;
@@ -3885,28 +3895,42 @@ const AEGI_OLDER = {
 };
 /* 연상인 플레이어가 "오빠"라고 하면: 잘못 보낸 거냐고 묻고 → 응: 기분 상함 / 아니: "아 그렇구나" 하고 원래 반응(OPPA_OLDER) */
 const OPPA_WRONG_ASK = {
-  jay: ['오빠?', '누나 이거 잘못 보낸 거 아니야?'],
-  sh: ['오빠요?', '혹시 잘못 보낸 거예요?'],
-  sunoo: ['헐 오빠?', '누나 혹시 잘못 보냈어?'],
+  jay: ['오빠?', '너 이거 잘못 보낸 거 아니야?'],
+  sh: ['오빠?', '혹시 잘못 보낸 거야?'],
+  sunoo: ['헐 오빠?', '너 혹시 잘못 보냈어?'],
   jk: ['오빠? ㅋㅋ', '잘못 보낸 거 아니지?'],
   nk: ['오빠?', '잘못 보냈어?'],
-  jw: ['오빠요?', '누나 혹시 잘못 보낸 거예요?'],
+  jw: ['오빠?', '너 혹시 잘못 보낸 거야?'],
 };
 const OPPA_WRONG_YES = {
   jay: ['아 그래', '누구한테 보내려던 건데', '됐다 말하지 마'],
-  sh: ['아 ㅎㅎ', '다른 오빠한테 보내려던 거였어요?', '좀 서운하네요'],
+  sh: ['아 ㅎㅎ', '다른 오빠한테 보내려던 거였어?', '좀 서운하네'],
   sunoo: ['헐 진짜?;;', '누구한테 보내려고 했는데', '나 지금 완전 서운해'],
   jk: ['아 ㅋㅋ', '누군데 그 오빠', '좀 별로다;;'],
   nk: ['아', '그래', '누군지는 안 물어볼게'],
-  jw: ['아 네', '누구한테 보내려던 건지 궁금한데', '안 물어볼게요'],
+  jw: ['아 그래', '누구한테 보내려던 건지 궁금한데', '안 물어볼게'],
 };
 const OPPA_WRONG_NO = {
   jay: ['아 진짜?'],
-  sh: ['아 저한테 보낸 거였어요?'],
+  sh: ['아 나한테 보낸 거였어?'],
   sunoo: ['헐 나한테 한 거야? ㅎㅎ'],
   jk: ['아 나한테? ㅋㅋ'],
   nk: ['나한테 한 거였어?'],
   jw: ['아 그렇구나ㅎㅎ'],
+};
+const FULLNAME_COLD = {
+  jay: ['박종성?', '갑자기 성까지 붙이냐', '정 없게', '그냥 종성이라고 불러'],
+  sh: [() => playerOlder('sh') ? '박성훈이요?' : '박성훈?', 'ㅎㅎ 성까지 붙이니까 좀 멀게 느껴진다', '그냥 성훈이라고 불러 줘'],
+  sunoo: ['김선우???', '왜 성까지 붙여어ㅠㅠ', '정 없어', '선우라고 불러 줘 🥺'],
+  jk: ['심재윤? ㅋㅋ', '왜 갑자기 풀네임이야', '좀 서운한데', '재윤이라고 해 줘'],
+  jw: [() => playerOlder('jw') ? '양정원이요?' : '양정원?', '성까지 붙이니까 정 없다', '그냥 정원이라고 불러 줘'],
+};
+const FULLNAME_WARM = {
+  jay: ['그래 그거지', '이제 좀 낫네 ㅋㅋ', '왜 불렀어'],
+  sh: ['ㅎㅎ 그거 좋다', '앞으로 그렇게만 불러 줘'],
+  sunoo: ['헤헤 좋아', '역시 그게 훨씬 좋아 💛', '자주 불러 줘어'],
+  jk: ['ㅋㅋ 그치', '그게 훨씬 좋네'],
+  jw: ['ㅎㅎ 좋다', '앞으로 그렇게 불러 줘'],
 };
 const YA_MID = {
   jay: ['야라고?', '이름 놔두고 야가 뭐냐 ㅋㅋ'],
@@ -3925,7 +3949,7 @@ const YA_DEEP = {
   jw: ['야라고...?', '나 지금 좀 많이 서운해', '나는 너 한 번도 그렇게 안 불렀는데', '이름 불러 줘'],
 };
 /* 진지하게 무너지는 대사 첫마디 앞에는 이름을 붙이지 않는다 */
-const NO_NAME_FIRST = new Set([HATE_YOU_DEEP, GO_AWAY_DEEP, BORED_DEEP, WHATAREWE_SERIOUS, YA_MID, YA_DEEP, AEGI, AEGI_OLDER].flatMap(o => Object.values(o).map(a => a.find(x => typeof x === 'string'))).filter(Boolean).concat(['꺼지라고...?', '꺼지라고요...?', '쫑생이는 무슨 ㅋㅋ']));
+const NO_NAME_FIRST = new Set([HATE_YOU_DEEP, GO_AWAY_DEEP, BORED_DEEP, WHATAREWE_SERIOUS, YA_MID, YA_DEEP, AEGI, AEGI_OLDER, FULLNAME_COLD, FULLNAME_WARM, OPPA_WRONG_ASK, OPPA_WRONG_YES, OPPA_WRONG_NO].flatMap(o => Object.values(o).map(a => a.find(x => typeof x === 'string'))).filter(Boolean).concat(['꺼지라고...?', '꺼지라고요...?', '쫑생이는 무슨 ㅋㅋ']));
 /* 질투하냐는 말에 질투 난다고 했을 때 */
 const JEALOUS_YES_RE = /질투|^(응|웅|어|ㅇㅇ|맞아|그래|당연|ㅇ)(?![가-힣])/;
 const JEALOUS_YES = {
@@ -4269,12 +4293,12 @@ const NUNA_OLDER = {
 };
 /* 처음 "오빠"라고 불렀을 때 */
 const OPPA = {
-  jay: ['오빠?', '아 뭐야 어색하게 ㅋㅋ', '…근데 좀 좋네'],
-  sh: ['오빠? ㅎㅎㅎ', '선배보다 그게 더 좋은데?'],
-  sunoo: ['헐 오빠라고 불렀어??', '한 번 더 불러 주라 ㅎㅎ'],
-  jk: ['ㅋㅋ 오빠?', '오 이거 좋다. 계속 그렇게 불러'],
-  nk: ['오빠…? ㅋㅋ', '아 뭐야 부끄럽게', '또 불러 줘'],
-  jw: ['오빠? ㅎㅎ', '갑자기 그렇게 부르니까 설레잖아 😊'],
+  jay: ['오빠? ㅋㅋ', '아 좋다', '한 번 더 해 봐'],
+  sh: ['오빠? ㅎㅎㅎ', '선배보다 그게 훨씬 좋은데?', '앞으로 계속 그렇게 불러 줘'],
+  sunoo: ['헐 오빠라고 불렀어??', '너무 좋아 ㅎㅎ', '한 번 더 불러 주라'],
+  jk: ['ㅋㅋ 오빠?', '오 이거 좋다', '계속 그렇게 불러'],
+  nk: ['오빠? ㅋㅋ', '좋네', '또 불러 줘'],
+  jw: ['오빠? ㅎㅎ', '갑자기 그렇게 부르니까 설레잖아 😊', '자주 불러 줘'],
 };
 /* 동갑인데 "오빠"라고 불렀을 때 */
 const OPPA_SAME = {
