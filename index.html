@@ -1059,7 +1059,7 @@ const TOPICS = {
     sunoo: [['헐 나 변태 아니야', '나만큼 순수한 사람이 어딨어 ㅎㅎ'], ['억울해애', '너가 더 이상한 생각 한 거잖아']],
     jk: [['ㅋㅋㅋ What', '나 완전 gentleman인데'], ['ㅋㅋ 너 무슨 생각 했어?', '먼저 말해 봐']],
     nk: [['뭐래', '너 머릿속이 더 이상해'], ['ㅋㅋ 왜', '변태 같은 거 하나도 안 했는데']],
-    jw: [['ㅎㅎ 오빠 억울해', '나 진짜 아무 생각 없었어'], ['변태라니 ㅎㅎ', () => playerOlder('jw') ? '누나가 무슨 상상을 했을까요' : '우리 귀여운 애가 무슨 상상을 했을까']],
+    jw: [['ㅎㅎ 오빠 억울해', '나 진짜 아무 생각 없었어'], [() => playerOlder('jw') ? '변태라니요ㅎㅎ' : '변태라니 ㅎㅎ', () => playerOlder('jw') ? '누나가 무슨 상상을 했길래' : '우리 귀여운 애가 무슨 상상을 했을까']],
   } },
   angry: { re: /짜증|화나|열받|빡쳐|빡치|스트레스/, lines: {
     jay: [['누가 열받게 했어? ㅋㅋ', '말만 해. 내가 혼내줌']],
@@ -2714,6 +2714,7 @@ function jwCute(body) {
 }
 /* 희승(01년생)도 나이에 따라: 연상이면 이름 대신 "누나", 동갑·연하면 "미지야" 그대로 */
 const HS_YEAR = 2001;
+const JW_EXACT = new Set(['변태라니요ㅎㅎ', '누나가 무슨 상상을 했길래']);   // 연상일 때 그대로 쓰는 정원 대사 (존댓말 변환 안 함)
 const HS_OLDER_LINE = { '너만 괜찮으면 나도 좋아': '누나만 괜찮으면 나도 좋아ㅎㅎㅎ' };   // 연상일 때 따로 바꾸는 희승 대사
 const hsRel = () => !S.myYear ? 'younger' : S.myYear < HS_YEAR ? 'older' : S.myYear === HS_YEAR ? 'same' : 'younger';
 function hsAddress(t) {
@@ -2723,7 +2724,7 @@ function hsAddress(t) {
   return t;
 }
 function addressLine(id, l, first) {
-  if (!S.name || (id === 'sh' && playerOlder('sh') && SH_OLDER_LINES.has(l))) return l;
+  if (!S.name || (id === 'sh' && playerOlder('sh') && SH_OLDER_LINES.has(l)) || (id === 'jw' && playerOlder('jw') && JW_EXACT.has(l))) return l;
     const older = playerOlder(id);
   let nm = call();
   if (older) l = l.split(nm).join('누나').split(S.name).join('누나').replace(/누나 너(?=[가-힣])/g, '누나').replace(/(^|\s)네 (?=생각|얼굴|목소리|사진|말|옆|편|시간|거|연락)/g, '$1누나 ');
