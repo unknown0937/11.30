@@ -2164,8 +2164,10 @@ async function respond(id, text) {
   }
   /* 니키에게 "일본어 해 줘" → 호감도 10 미만이면 아무 말, 10 이상이면 슬쩍 좋아한다고 한다 (일본어 말풍선은 누르면 복사된다) */
   if (id === 'nk' && /일본어|일어/.test(text)) {
-    const n = S.nkJp = (S.nkJp || 0) + 1;
-    return themSay(id, S.affection[ci] >= 10 ? NIKI_JP.like[(n - 1) % 2] : NIKI_JP.plain[(n - 1) % 2]);
+    const tier = S.affection[ci] >= 10 ? 'like' : 'plain', done = S.nkJp = S.nkJp || {};
+    if (done[tier]) return themSay(id, ['おやすみ、早く寝ろよ']);   // 처음 한 번만 멘트, 그다음부턴 "빨리 자"만 일본어로
+    done[tier] = true;
+    return themSay(id, NIKI_JP[tier][0]);
   }
   /* 재윤을 Jake/제이크라고 부르면 설레한다. 두 번까지 반응하고, 처음 한 번 호감도 +1 */
   if (id === 'jk' && /jake|제이크/i.test(text) && (S.jakeN = (S.jakeN || 0)) < 2) {
