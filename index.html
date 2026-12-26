@@ -1726,14 +1726,19 @@ function hsJealous() {
   }, rnd(3000, 5000)));
 }
 /* 사귄 뒤 15초 동안 내가 아무 말 없으면 희승이 먼저 (조용할 때마다 한 번씩) */
-const HS_QUIET = [() => [call(), '나랑 계속 연락하자'], () => ['어디 갔어?', '벌써 허전하네']];
+const HS_QUIET = [   // 조용할 때마다 차례로 (마지막 다음엔 처음부터). 집착하는데 설레게
+  () => [call(), '어디 갔어?', '방금까지 나랑 얘기했잖아', '나 지금 너 답장 오는 것만 보고 있어'],
+  () => ['자?', { h: 1 }, '아니면 나 말고 딴 사람이랑 연락해?', '농담이야', { h: 1 }, '근데 조금 진심이야'],
+  () => ['답장 안 하면', '나 지금 너네 집 쪽으로 걸어간다', '진짜로', '그러니까 빨리 나 봐 줘'],
+];
 function hsQuiet() {
   clearTimeout(S.hsQuietT);
   if (S.hsState !== 'dating' || S.hsEnded) return;
   const g = S;
   S.hsQuietT = setTimeout(() => {
     if (S !== g || S.hsEnded || S.hsCalling) return;
-    const lines = HS_QUIET[(S.hsQuietN = (S.hsQuietN || 0) + 1) % 2 ? 0 : 1]();
+    S.hsQuietN = (S.hsQuietN || 0) + 1;
+    const lines = HS_QUIET[(S.hsQuietN - 1) % HS_QUIET.length]();
     S.hsChain = (S.hsChain || Promise.resolve()).then(() => S.hsEnded ? null : hsSay(lines)).catch(() => {});
   }, 15000);
   S.timers.push(S.hsQuietT);
