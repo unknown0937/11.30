@@ -2206,6 +2206,11 @@ async function respond(id, text) {
     if (ok) addAffection(ci);
     return ok;
   }
+  /* 연상인 플레이어한테 성훈 (존댓말 반말 섞인 정해진 대사) */
+  if (id === 'sh' && playerOlder('sh')) {
+    const hit = SH_OLDER.find(([re]) => re.test(text));
+    if (hit) return themSay(id, hit[1]);
+  }
   /* 연상인 플레이어가 정원한테 "말 놓아도 돼" → 안 놓음 */
   if (id === 'jw' && playerOlder('jw') && /말 ?(을 ?)?(놓|편하게)|반말 ?(해|써|하)/.test(text)) return themSay(id, ['예의가 아니죠', '안 놓을래요ㅎㅎ']);
   /* 멤버가 "오빠라고 해 봐" 했는데 진짜 "오빠"라고 하면 설레함 */
@@ -2627,6 +2632,15 @@ const BIRTH = { jay: 2002, sh: 2002, jk: 2002, sunoo: 2003, jw: 2004, nk: 2005 }
 const playerOlder = id => !!(S.myYear && BIRTH[id] && S.myYear < BIRTH[id]);
 const playerYounger = id => !S.myYear || !BIRTH[id] || S.myYear > BIRTH[id];   // 생년을 모르면 연하로 본다
 const ageRel = id => playerOlder(id) ? 'older' : playerYounger(id) ? 'younger' : 'same';
+/* 연상인 플레이어한테 성훈이 하는 대사 (그대로 보낸다: 존댓말 바꾸기 안 함) */
+const SH_OLDER = [
+  [/보고 ?싶어(?!\?)|보고싶다|보고 ?싶다/, ['저도 보고 싶어요 ㅎㅎ', '내일 봐요']],
+  [/^(지금 ?)?(뭐|머|모) ?(해|하냐|하니|함|하고 ?있어)\??$/, ['지금은 그냥 쉬고 있어 ㅎㅎ', { img: 'sh' }, '도서관 갔다 와서 이제 집에서 뒹굴거리는 중', '누나는 아직 안 잤어?', '일찍 자야죠']],
+  [/심심/, ['누나 심심하지 ㅎㅎ', '그럼 나랑 얘기하자']],
+  [/배고/, ['이 시간에 먹으면 속 불편한데', '내일 맛있는 거 먹자']],
+  [/^(잘 ?자|굿 ?나잇|굿밤|자러 ?갈게|나 ?잘게|먼저 ?잘게)/, ['응', '누나도 빨리 자ㅎㅎ', '내 꿈 꿔']],
+];
+const SH_OLDER_LINES = new Set(SH_OLDER.flatMap(([, ls]) => ls.filter(x => typeof x === 'string')));
 /* 정원 존댓말: 말풍선 끝 반말 어미를 해요체로, 너→누나, 나→저 */
 function jwPolite(l, cute = false) {
   l = l.replace(/(^|\s)너(가|는|도|를|랑|한테|의)?(?=\s|$|[?!])/g, (m, a, j) => `${a}누나${j || ''}`).replace(/(^|\s)네가(?=\s)/g, '$1누나가')
@@ -2655,7 +2669,7 @@ function hsAddress(t) {
   return t;
 }
 function addressLine(id, l, first) {
-  if (!S.name) return l;
+  if (!S.name || (id === 'sh' && playerOlder('sh') && SH_OLDER_LINES.has(l))) return l;
   const older = playerOlder(id);
   let nm = call();
   if (older) l = l.split(nm).join('누나').split(S.name).join('누나');
@@ -2665,7 +2679,7 @@ function addressLine(id, l, first) {
       .replace('동생으로 말고', older ? '그냥 누나로 말고' : '친구로 말고');
   }
   if (older && id === 'jw') l = jwPolite(l);   // 정원은 연상인 플레이어한테 존댓말
-  if (older && id === 'sh' && !/\?\s*[ㅎㅋ]*$/.test(l) && Math.random() < 0.6) l = jwPolite(l, false);   // 성훈은 존댓말 반말 섞어서 (물어볼 땐 반말)
+  if (older && id === 'sh' && !SH_OLDER_LINES.has(l) && !/\?\s*[ㅎㅋ]*$/.test(l) && Math.random() < 0.6) l = jwPolite(l, false);   // 성훈은 존댓말 반말 섞어서 (물어볼 땐 반말)
   /* 대답 첫 말풍선 앞에 가끔(30%) 호칭을 붙인다 */
   if (first && l.length >= 4 && !/^([ㅋㅎ?!…헐헉웅응어아]|오빠|누나|선배)/.test(l) && !l.includes(older ? '누나' : S.name) && Math.random() < 0.3)
     l = `${older ? '누나' : nm} ${l}`;
@@ -3276,7 +3290,7 @@ const EXTRA = [
   /* "바보" */
   { key: 'babo', re: /바보/, lines: {
     jay: ['너보단 아니거든ㅋㅋ', '너가 더 바보'],
-    sh: ['ㅎㅎ 바보?', '너한테만 바보 되는 거면 괜찮아'],
+    sh: ['ㅎㅎ 바보?', '바다의 보배라는거지?ㅎㅎㅎ'],
     sunoo: ['바보라니이', '그럼 너는 바보 좋아하는 바보야'],
     jk: ['ㅋㅋ 누가 바보래', '너도 똑가타'],
     nk: ['ㅋㅋㅋ 너도'],
