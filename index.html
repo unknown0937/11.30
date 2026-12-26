@@ -4580,7 +4580,24 @@ const WEB_RESULTS = [
     ['음악 · 가사', 'EXO - Sing For You', '"하고픈 말, 놓쳐버린 말 고백할 테지만 좀 어색하지만" 말로는 다 전하지 못한 마음을 노래로라도 들려주고 싶다는 겨울 고백 노래예요.'],
   ]],
 ];
+/* 니키가 보낸 일본어를 복사해서 검색하면 번역기 결과가 뜬다 */
+const JP_KO = [
+  ['お前、ほんとに変なやつだな', '너 진짜 이상한 녀석이구나'],
+  ['おやすみ、早く寝ろよ', '잘 자, 빨리 자라'],
+  ['ほんとはさ', '사실은 말이야'],
+  ['お前のこと、けっこう好きなんだよね', '나 너 꽤 좋아하거든'],
+  ['お前と話してると、なんか嬉しい', '너랑 얘기하고 있으면 왠지 기뻐'],
+];
+const jpNorm = t => t.replace(/[\s、。,.!?！？]/g, '');
+function jpTranslate(q) {
+  if (!/[\u3040-\u30ff]/.test(q)) return null;   // 히라가나·가타카나가 있을 때만
+  const n = jpNorm(q), hits = JP_KO.filter(([jp]) => n.includes(jpNorm(jp)));
+  const ko = hits.length ? hits.map(([, k]) => k).join(' ') : '번역 결과를 찾을 수 없어요';
+  return [['번역기', '일본어 → 한국어', `<span style="color:var(--sub)">${esc(q)}</span><br><span style="font-size:16px;color:#fff">${ko}</span>`]];
+}
 const webResults = q => {
+  const tr = jpTranslate(q);
+  if (tr) return tr;
   const hit = WEB_RESULTS.find(([re]) => re.test(q));
   if (hit) return hit[1];
   const old = SEARCHES.find(([x]) => x.replace(/\s/g, '') === q.replace(/\s/g, ''));
