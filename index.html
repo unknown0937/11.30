@@ -3308,7 +3308,7 @@ const WHO_LIKE_DIRECT = {
   get nk() { return ['너', { pause: 2000 }, '두 번은 안 말해']; },
   get jw() { return ['ㅎㅎ 이제 숨길 수가 없네', `${call()} 나 너 좋아해`]; },
 };
-const whoLikeLines = (id, ci, soft) => S.affection[ci] > 10 ? WHO_LIKE_DIRECT[id] : soft;
+const whoLikeLines = (id, ci, soft) => S.affection[ci] >= 15 ? WHO_LIKE_DIRECT[id] : soft;
 const EXTRA = [
   /* "바보" */
   { key: 'babo', re: /바보/, lines: {
@@ -3543,7 +3543,7 @@ async function flirtSay(id, ci, key, lines) {
 async function extraTalk(id, ci, c, text) {
   /* "사랑해": 좋아해보다 무거운 말. 호감도 10 미만이면 부끄러워하고, 10 이상이면 진지하게 받아들이고 좋아함 */
   if (/사랑해|사랑한다|사랑함/.test(text) && !/사랑해 ?(줘|봐)|얼마나|얼만큼|만큼|사랑한다고 ?(해|말해)/.test(text))
-    { const L = LOVE_WORD[id][S.affection[ci] >= 10 ? 'deep' : 'shy']; return flirtSay(id, ci, 'love', typeof L === 'function' ? L(call()) : L); }
+    { const L = LOVE_WORD[id][S.affection[ci] >= 15 ? 'deep' : 'shy']; return flirtSay(id, ci, 'love', typeof L === 'function' ? L(call()) : L); }
   if (id === 'jay' && S.guitarPlayed && GUITAR_PRAISE.test(text)) return undefined;   // 기타 영상 칭찬은 따로 처리
   /* "나 너한테 할 말 있어" → 긴장 → "아니야 ㅋㅋ"면 "기대했잖아" */
   if (S.sayAsk === id) {
