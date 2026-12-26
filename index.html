@@ -2824,9 +2824,9 @@ async function groupFight() {
   G.state = 'talking';
   pushMsg('group', sys(`${CHARS[a].label}님이 ${S.name}님과 ${CHARS[b].label}님을 초대했습니다.`));
   const liker = Math.random() < .5 ? a : b, asker = liker === a ? b : a;
-  const toMe = (i, t) => addressLine(CHARS[i].chat, t, false);   // 나한테 하는 말은 연상이면 누나·존댓말로
+  const toMe = (i, t) => addressLine(CHARS[i].chat, t, false);   // 나한테 하는 말은 연상이면 누나·존댓말로 (since는 형 앞이면 동생이 존댓말)
   if (!await groupSay([[a, toMe(a, GF.intro[A])], [a, toMe(a, '할 말이 있어서')], [b, gfLine('cut', b, a)], [a, gfLine('annoy', a, b)], [b, gfLine('first', b, a)], [a, gfLine('counter', a, b)],
-    [a, BIRTH[A] > BIRTH[B] ? jwPolite(GF.since[A]) : GF.since[A]], [b, BIRTH[B] > BIRTH[A] ? jwPolite(GF.since[B]) : GF.since[B]],   // 형 앞에서는 동생이 존댓말 [liker, toMe(liker, GF.like[CHARS[liker].chat])], [asker, toMe(asker, GF.ask[CHARS[asker].chat])]])) return;
+    [a, BIRTH[A] > BIRTH[B] ? jwPolite(GF.since[A]) : GF.since[A]], [b, BIRTH[B] > BIRTH[A] ? jwPolite(GF.since[B]) : GF.since[B]], [liker, toMe(liker, GF.like[CHARS[liker].chat])], [asker, toMe(asker, GF.ask[CHARS[asker].chat])]])) return;
   G.state = 'choose'; refreshChat('group');
   openGroupPick();
 }
