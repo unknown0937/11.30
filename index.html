@@ -2680,10 +2680,11 @@ function addressLine(id, l, first) {
       .replace('동생으로 말고', older ? '그냥 누나로 말고' : '친구로 말고');
   }
   if (older && id === 'jw') l = jwPolite(l);   // 정원은 연상인 플레이어한테 존댓말
+  if (older && id === 'sh') l = l.replace(/(^|\s)너(가|는|도|를|랑|한테|의)?(?=\s|$|[?!])/g, (m, a, j) => `${a}누나${j || ''}`).replace(/(^|\s)네가(?=\s)/g, '$1누나가');   // 성훈은 누나한테 "너"라고 안 함
   if (older && id === 'sh' && !SH_OLDER_LINES.has(l) && !/\?\s*[ㅎㅋ]*$/.test(l) && Math.random() < 0.6) l = jwPolite(l, false);   // 성훈은 존댓말 반말 섞어서 (물어볼 땐 반말)
   /* 대답 첫 말풍선 앞에 가끔(30%) 호칭을 붙인다 */
   const p = older ? ({ jk: 0.45, nk: 0.12 }[id] ?? 0.3) : 0.3;
-  if (first && l.length >= 4 && !/^([ㅋㅎ?!…헐헉웅응어아]|오빠|누나|선배)/.test(l) && !l.includes(older ? '누나' : S.name) && Math.random() < p)
+  if (first && l.length >= 4 && !/^([ㅋㅎ?!…헐헉웅응어아네]|오빠|누나|선배)/.test(l) && !l.includes(older ? '누나' : S.name) && Math.random() < p)
     l = `${older ? (id === 'sunoo' && Math.random() < 0.5 ? '누나아' : '누나') : nm} ${l}`;
   return l;
 }
