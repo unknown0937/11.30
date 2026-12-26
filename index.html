@@ -2452,6 +2452,7 @@ async function respond(id, text) {
     return themSay(id, c.replies[ci === S.culprit ? 'youGuilty' : 'you']);
   }
   const topic = topicOf(text, TOPIC_ORDER);
+  if (topic === 'ok' && /^(응|웅|ㅇㅇ|어|엉)[.!~ㅋㅎ\s]*$/.test(text.trim())) { const g = S; S.timers.push(setTimeout(() => { if (S === g) markRead(id); }, rnd(1500, 3000))); return true; }   // 그냥 "응"이면 읽씹
   if (topic) return topicSay(id, topic);
   if (intent === 'now' || intent === 'day') {
     if (asked.has(intent)) return themSay(id, st.again);
