@@ -2249,6 +2249,11 @@ async function respond(id, text) {
   /* 연상인 플레이어가 "정원아"라고 부르면 */
   if (id === 'jw' && playerOlder('jw') && /^정원(아|이)?[\s~!?.ㅋㅎ]*$/.test(text.trim())) return themSay(id, ['네', '불렀어요?']);
   if (id === 'jw' && playerOlder('jw') && /^자기(야|아)?[\s~!?.ㅋㅎ]*$/.test(text.trim())) return themSay(id, ['네 누나ㅎㅎ']);
+  /* 종성을 "쫑생이"라고 부르면: 싫은 척하면서 대답은 한다 */
+  if (id === 'jay' && /쫑생/.test(text)) {
+    if (/^쫑생(이|아)?(야|아)?[\s~!?.ㅋㅎ]*$/.test(text.trim())) return themSay(id, ['아 그렇게 부르지 말라니까 ㅋㅋ', '왜']);
+    await themSay(id, ['쫑생이는 무슨 ㅋㅋ']);   // 문장 속에 섞여 있으면 한마디 하고 원래 대답도 한다
+  }
   /* 이름만 부르면 "왜" (예: 종성아, 니키야, 정원 오빠, 오빠~) */
   if (new RegExp(`^((${c.label})(아|야|이|이야)?\\s*)?(오빠|오빵)?[\\s~!?.ㅋㅎ]*$`).test(text.trim()) && /\S/.test(text.replace(/[~!?.ㅋㅎ\s]/g, ''))) {
     const L = CALL_BACK[id];
@@ -3820,7 +3825,7 @@ const BORED_DEEP = {
   jw: ['질렸어...?', '내가 너무 매달렸나 봐', '근데 나 너 아니면 안 되는데', '나 조금만 더 봐 주면 안 돼?'],
 };
 /* 진지하게 무너지는 대사 첫마디 앞에는 이름을 붙이지 않는다 */
-const NO_NAME_FIRST = new Set([HATE_YOU_DEEP, GO_AWAY_DEEP, BORED_DEEP].flatMap(o => Object.values(o).map(a => a.find(x => typeof x === 'string'))).filter(Boolean).concat(['꺼지라고...?', '꺼지라고요...?']));
+const NO_NAME_FIRST = new Set([HATE_YOU_DEEP, GO_AWAY_DEEP, BORED_DEEP].flatMap(o => Object.values(o).map(a => a.find(x => typeof x === 'string'))).filter(Boolean).concat(['꺼지라고...?', '꺼지라고요...?', '쫑생이는 무슨 ㅋㅋ']));
 /* 질투하냐는 말에 질투 난다고 했을 때 */
 const JEALOUS_YES_RE = /질투|^(응|웅|어|ㅇㅇ|맞아|그래|당연|ㅇ)(?![가-힣])/;
 const JEALOUS_YES = {
