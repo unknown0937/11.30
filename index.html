@@ -2428,7 +2428,7 @@ function addAffection(who, n = 1) {
       (S.postAsk = S.postAsk || {})[id] = 'pending';
     S.timers.push(setTimeout(() => { if (S === g) enqueue(id, async () => { if (await themSay(id, POST_ASK[id].ask(`pa${who}`))) S.postAsk[id] = 'ask'; }); }, 8000));
     } else if (n === 2) {
-      S.timers.push(setTimeout(() => { if (S === g) enqueue(id, async () => { if (await themSay(id, SONG_SHARE[id].ask)) (S.songAsk = S.songAsk || {})[id] = true; }); }, 8000));
+      S.timers.push(setTimeout(() => { if (S === g) enqueue(id, async () => { if (await themSay(id, SONG_SHARE[id].ask)) { (S.songAsk = S.songAsk || {})[id] = true; (S.songRec = S.songRec || {})[id] = true; } }); }, 8000));
     } else if (n === 3) {
       S.timers.push(setTimeout(() => { if (S === g) textStory(who); }, 8000));
     }
