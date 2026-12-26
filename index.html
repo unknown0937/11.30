@@ -3311,7 +3311,7 @@ const DREAM_SHY = {
 /* 호감도 10을 넘으면 "누구 좋아해?"에 내 이름을 대며 대놓고 말한다 */
 const WHO_LIKE_DIRECT = {
   get jay() { return ['하 진짜 눈치 없네', call(), '너라고 ㅋㅋ 어릴 때부터 쭉']; },
-  get sh() { return [`${josa(S.name, '이라고', '라고')} 있는데`, '내가 되게 좋아해ㅎㅎ']; },
+  get sh() { if (!playerOlder('sh')) return [`${josa(S.name, '이라고', '라고')} 있는데`, '내가 되게 좋아해ㅎㅎ']; const l = `${josa(S.name, '이라고', '라고')} 있는데요`; SH_OLDER_LINES.add(l); return [l, '내가 되게 좋아해ㅎㅎ']; },   // 연상이어도 이름으로 말한다
   get sunoo() { return ['그걸 지금 나한테 물어보는 거야아?', '너야 너', '너 좋아해ㅎㅎ']; },
   get jk() { return ['ㅋㅋ 진짜 말해?', '후회 안 하지?', playerOlder('jk') ? '누나' : `${S.name} 너`, '됐냐 ㅋㅋ']; },
   get nk() { return ['너', { pause: 2000 }, '두 번은 안 말해']; },
