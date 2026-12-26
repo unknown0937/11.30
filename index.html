@@ -255,6 +255,13 @@ body.playing .intro{display:none}
 .sb.styping.tail::before,.sb.styping.tail::after{display:none}
 .stime{text-align:center;font-size:11.5px;color:var(--sub);margin:16px 0 6px}
 .blurred{filter:blur(4px);user-select:none}
+.kb.jp{cursor:copy;user-select:text;-webkit-user-select:text}
+.ksong2{width:220px;padding:0!important;overflow:hidden;background:#fff!important;color:#111}
+.ks-art{position:relative;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-size:60px}
+.ks-art i{position:absolute;width:48px;height:48px;border-radius:50%;background:rgba(0,0,0,.35);color:#fff;font-style:normal;font-size:20px;display:flex;align-items:center;justify-content:center;padding-left:3px;bottom:12px;right:12px}
+.ks-meta{padding:10px 12px 12px;display:flex;flex-direction:column;gap:3px}
+.ks-meta b{font-size:14.5px;font-weight:600}
+.ks-meta small{font-size:12.5px;color:#777}
 .unblk{color:#0a84ff;font-size:14px;padding:6px 8px}
 .dot{width:9px;height:9px;border-radius:50%;background:#2f7bf6}
 
@@ -939,7 +946,7 @@ const TOPICS = {
     jw: [['그거 좀 어감이 별로다ㅎㅎ']],
   } },
   /* "자기야" — 다들 부끄러워한다 (호감도 +1) */
-  jagiya: { aff: true, re: /자기야|자기얌|자갸/, lines: {
+  jagiya: { aff: true, re: /자기야|자기얌|자갸|^자기[\s~!?ㅎㅋ♡]*$/, lines: {
     jay: [['자기야??????', '야 갑자기 그러면 어떡해 ㅋㅋ 얼굴 터질 것 같아']],
     sh: [['어?', '자기야라니 ㅎㅎ 나 지금 좀 부끄러운데']],
     sunoo: [['헉 자기야아??', '나 지금 이불 속에서 발 동동 구르는 중이야']],
@@ -1020,6 +1027,31 @@ const TOPICS = {
     jk: [['그럼 나랑 놀자아 ㅋㅋ', '강아지 얘기 더 해줄까?']],
     nk: [['그럼 나랑 얘기하자 ㅋㅋ'], ['심심하면 나한테 연락해']],
     jw: [['심심하구나 ㅎㅎ', '나랑 얘기하자. 오늘 뭐 했어?']],
+  } },
+  /* 가벼운 놀림말: 미친놈 → 미쳤어 → 변태 순서로 본다 */
+  michinom: { re: /미친 ?(놈|넘|놈아|애)/, lines: {
+    jay: [['야 ㅋㅋ 말 이쁘게 해라', '그래도 너니까 봐준다'], ['ㅋㅋㅋ 소꿉친구한테 미친놈이 뭐냐', '서운하다 진짜']],
+    sh: [['ㅎㅎ 선배한테 미친놈이라니', '조금 상처받았어'], ['어허 말 예쁘게 하자 ㅎㅎ', '그래도 귀여우니까 넘어갈게']],
+    sunoo: [['헉 미친놈이라니 😢', '너 지금 나한테 그런 말 한 거야?'], ['나 상처받았어', '떡볶이 사주면 용서해 줄게 ㅎㅎ']],
+    jk: [['Wow ㅋㅋㅋ', '엄마한테 이를 거야'], ['ㅋㅋ 그래 나 미친놈 할게', '대신 너한테만']],
+    nk: [['뭐래', '너도 만만치 않거든'], ['ㅋㅋ 그래서', '싫어?']],
+    jw: [['ㅎㅎ 말이 좀 심하다', '오빠 상처받으면 어떡하려고'], ['그래 오빠가 미친놈 할게 ㅎㅎ', '대신 화 풀어']],
+  } },
+  crazy: { re: /미쳤(어|냐|니|나|구나)|미친 ?거 ?(아니|야)|돌았|정신 ?나갔/, lines: {
+    jay: [['아 미쳤냐니 ㅋㅋㅠ', '나름 상처받았다'], ['야 그건 좀 너무하다', '나 진짜 서운해']],
+    sh: [['ㅎㅎ 미쳤냐니', '그 말은 조금 상처네'], ['내가 뭐 잘못했어?', '갑자기 그러니까 좀 서운하다 ㅎㅎ']],
+    sunoo: [['헐 나 미친 거 아닌뎅', '나한테 왜그랭ㅠㅠ'], ['힝 또 미쳤대ㅠㅠ', '나 진짜 멀쩡하단 말이양']],
+    jk: [['ㅋㅋㅋ Maybe?', '시차 적응 아직 안 돼서 그래'], ['ㅋㅋㅋㅋ 귀여워', '나 완전 제정신이야']],
+    nk: [['왜', '내가 뭐 했다고'], ['그렇게 말하면', '나도 좀 상처받거든']],
+    jw: [['ㅎㅎ 응 좀 미쳤나 봐', '너 생각만 하면 그래'], ['그런가 ㅎㅎ', '너랑 얘기하면 좀 들뜨긴 해']],
+  } },
+  pervert: { re: /변태/, lines: {
+    jay: [['뭐가 변태야 ㅋㅋ', '혼자 이상한 상상 한 거 아니야?'], ['ㅋㅋㅋ 억울하다', '나 아무 말도 안 했는데']],
+    sh: [['ㅎㅎ 나 그런 사람 아니야', '오해야 진짜'], ['내가? ㅎㅎ', '무슨 생각 했는지 말해 봐']],
+    sunoo: [['헐 나 변태 아니야', '나만큼 순수한 사람이 어딨어 ㅎㅎ'], ['억울해애', '너가 더 이상한 생각 한 거잖아']],
+    jk: [['ㅋㅋㅋ What', '나 완전 gentleman인데'], ['ㅋㅋ 너 무슨 생각 했어?', '먼저 말해 봐']],
+    nk: [['뭐래', '너 머릿속이 더 이상해'], ['ㅋㅋ 왜', '변태 같은 거 하나도 안 했는데']],
+    jw: [['ㅎㅎ 오빠 억울해', '나 진짜 아무 생각 없었어'], ['변태라니 ㅎㅎ', '우리 귀여운 애가 무슨 상상을 했을까']],
   } },
   angry: { re: /짜증|화나|열받|빡쳐|빡치|스트레스/, lines: {
     jay: [['누가 열받게 했어? ㅋㅋ', '말만 해. 내가 혼내줌']],
@@ -1134,7 +1166,7 @@ const CUTE_SERIOUS = {
   jw: ['…', '진짜 왜 그래…', '너 때문에 잠 다 깼어'],
 };
 const TOPIC_FIRST = ['wholike', 'slang', 'jagiya', 'lastweek', 'myBirthday', 'birthday', 'crush', 'gf', 'thinkme', 'missme', 'pretty', 'date', 'hold', 'ideal', 'photo'];
-const TOPIC_ORDER = ['food', 'drink', 'scared', 'bored', 'angry', 'weather', 'study', 'music', 'media', 'meet', 'call', 'thanks', 'sorry', 'laugh', 'bye', 'ok', 'sad'];
+const TOPIC_ORDER = ['michinom', 'crazy', 'pervert', 'food', 'drink', 'scared', 'bored', 'angry', 'weather', 'study', 'music', 'media', 'meet', 'call', 'thanks', 'sorry', 'laugh', 'bye', 'ok', 'sad'];
 const topicOf = (t, order) => order.find(k => TOPICS[k].re.test(t));
 /* 플레이어 생일(잠금 비밀번호) → "3월 14일" */
 const myBday = () => `${+S.myBirthday.slice(0, 2)}월 ${+S.myBirthday.slice(2)}일`;
@@ -1367,7 +1399,8 @@ const HS_TALK = [
   [HS_CALL_RE, ['응']],
   [HS_STILL_RE, t => ['응', `아직도 ${/사랑/.test(t) ? '사랑해' : '좋아해'}`]],
   [/얼마나 ?(나를?|날)? ?(좋아|사랑)/, ['그걸 어떻게 말로 해', { h: 1 }, '헤어지고 나서 하루도 안 빼고 생각났을 만큼', '그 정도면 알겠지?']],
-  [/바보|멍청/, ['응 맞아', '나 진짜 바보인 것 같아', '바보라서 아직도 너 못 잊고', '이 시간에 미친 사람처럼 너한테 연락이나 하고 있잖아']],
+  [/미쳤|미친/, ['맞아', '내가 미쳐가지고 정신도 못차리고 지금 너한테 연락하나봐']],
+  [/바보/, ['응 맞아', '나 진짜 바보인 것 같아', '바보라서 아직도 너 못 잊고', '이 시간에 미친 사람처럼 너한테 연락이나 하고 있잖아']],
   [HS_SLEEP_RE, [{ t: 3000 }, '혹시 파트너라도 하자는 건가?', '그렇게라도 널 볼 수 있다면 좋아']],
   [/차단 ?(풀|해제)/, ['알아', { h: 1 }, '풀어 줘서 고마워'], 1],
   [HS_COLD_RE, null],
@@ -1589,7 +1622,7 @@ const HS_DATE_TALK = [   // 사귀고 난 뒤의 대답 (앞에 있는 것부터
   [/엄마|부모|어머니/, ['어머님 잘 계셔?', '나중에 제대로 인사드리고 싶어']],
   [/서운|섭섭|삐졌|흥/, ['왜 서운했어?', '말해 주면 바로 고칠게']],
   [/피곤/, ['오늘 고생 많았어', '만나면 어깨 주물러 줄게']],
-  [/바보|멍청/, ['응 너한테만', '바보 맞아 ㅎㅎ']],
+  [/바보/, ['응 너한테만', '바보 맞아 ㅎㅎ']],
   [/귀여|귀엽/, ['내가?', '그건 너지']],
   [/음악|같이 ?듣|플리|플레이리스트/, ['플레이리스트 하나 만들어 줄게', '우리 둘만 듣는 걸로']],
   [/기다릴|기다려/, ['나도 기다렸어', '되게 오래']],
@@ -1695,6 +1728,25 @@ function hsFarewell() {
   S.hsState = 'closed';
   const g = S;
   S.timers.push(setTimeout(() => { if (S !== g) return; S.hsMsgs.push({ text: '잘 지내', time: stamp() }); S.hsUnread = 1; renderHome(); if (inApp('sms')) renderApp(); }, 6000));
+}
+
+/* 음악 공유 카드의 앨범 자리 색 (곡 제목마다 고정) */
+function songArt(title) {
+  let h = 0; for (const ch of title) h = (h * 31 + ch.charCodeAt(0)) % 360;
+  return `linear-gradient(160deg,hsl(${h},35%,22%),hsl(${(h + 40) % 360},55%,62%))`;
+}
+/* 일본어 말풍선(니키)은 누르면 복사된다. 네이버 등에 붙여 넣어 뜻을 찾아볼 수 있다 */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-copy]'); if (!el) return;
+  const t = el.textContent, done = () => toast('메시지를 복사했어요');
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(done, () => fallbackCopy(t, done));
+  else fallbackCopy(t, done);
+});
+function fallbackCopy(t, done) {
+  const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); done(); } catch (_) {}
+  ta.remove();
 }
 
 /* ===================== 화면 1: 잠금화면 ===================== */
@@ -1841,9 +1893,9 @@ PAGES.kakao = {
       const cont = prev === who; prev = who;
       const bubble = m.img ? `<div class="kb kimg"><img src="${SELFIES[m.img]}" data-zoom="${m.img}" alt="사진"></div>`
         : m.vid ? `<div class="kb kimg"><video src="${VIDEOS[m.vid]}" controls playsinline preload="auto"></video></div>`
-        : m.song ? `<div class="kb kpl ksong"><div class="kpl-h">🎵 ${esc(m.song[0])}</div><div class="kpl-t">${esc(m.song[1])}</div><div class="ksong-bar"><i></i></div></div>`
+        : m.song ? `<div class="kb ksong2"><div class="ks-art" style="background:${songArt(m.song[0])}"><span>🎵</span><i>▶</i></div><div class="ks-meta"><b>${esc(m.song[0])}</b><small>♫ ${esc(m.song[1])}</small></div></div>`
         : m.pl ? `<div class="kb kpl"><div class="kpl-h">🎧 ${esc(m.pl.name)}</div>${m.pl.tracks.map((t, i) => `<div class="kpl-t"><span>${i + 1}</span>${esc(t)}</div>`).join('')}</div>`
-        : m.deleted ? `<div class="kb kdel">삭제된 메시지입니다.</div>` : `<div class="kb">${esc(m.text)}</div>`;
+        : m.deleted ? `<div class="kb kdel">삭제된 메시지입니다.</div>` : /[\u3040-\u30ff]/.test(m.text) ? `<div class="kb jp" data-copy>${esc(m.text)}</div>` : `<div class="kb">${esc(m.text)}</div>`;
       return `<div class="km ${cont ? 'cont' : ''} ${isNew ? 'new' : ''}">${avatarOf(who)}<div><div class="kn">${who}</div>${bubble}</div><span class="kt">${m.time}</span></div>`;
     }).join('');
     S.newCount[id] = 0;
@@ -1908,7 +1960,7 @@ async function themSay(id, lines) {
     await wait(l.img || l.vid ? rnd(1500, 2500) : rnd(700, 1100) + Math.min(l.length * 45, 2200)); if (S !== g) return false;
     S.typing = null;
     pushMsg(id, l.img ? { ...them(name, '사진을 보냈습니다.'), img: l.img } : l.vid ? { ...them(name, '동영상을 보냈습니다.'), vid: l.vid }
-      : l.pl ? { ...them(name, '플레이리스트를 공유했습니다.'), pl: l.pl } : l.song ? { ...them(name, '노래를 공유했습니다.'), song: l.song } : them(name, l));
+      : l.pl ? { ...them(name, '플레이리스트를 공유했습니다.'), pl: l.pl } : l.song ? { ...them(name, `'${l.song[0]}-${l.song[1]}' 음악을 공유했습니다.`), song: l.song } : them(name, l));
     if (id === 'jay' && /들려줄까/.test(l)) S.guitarOffer = true;   // 종성이 기타 소리 들려줄까 물어봄
   }
   return true;
@@ -2038,6 +2090,23 @@ async function respond(id, text) {
       if (ok) uploadPost(ci);
       return ok;
     }
+  }
+  /* "노래 추천해 줘", "요즘 노래 뭐 들어?" → 호감도 12 노래 공유 때의 그 노래를 보낸다 (이미 받았으면 들어 봤냐고 묻는다) */
+  if (SONG_REC_RE.test(text)) {
+    const done = (S.songRec = S.songRec || {})[id] || (S.songAsk && S.songAsk[id]);
+    S.songRec[id] = true;
+    return themSay(id, done ? SONG_AGAIN[id] : SONG_SHARE[id].ask);
+  }
+  /* 니키에게 "일본어 해 줘" → 호감도 10 미만이면 아무 말, 10 이상이면 슬쩍 좋아한다고 한다 (일본어 말풍선은 누르면 복사된다) */
+  if (id === 'nk' && /일본어|일어/.test(text)) {
+    const n = S.nkJp = (S.nkJp || 0) + 1;
+    return themSay(id, S.affection[ci] >= 10 ? NIKI_JP.like[(n - 1) % 2] : NIKI_JP.plain[(n - 1) % 2]);
+  }
+  /* 재윤을 Jake/제이크라고 부르면 설레한다. 두 번까지 반응하고, 처음 한 번 호감도 +1 */
+  if (id === 'jk' && /jake|제이크/i.test(text) && (S.jakeN = (S.jakeN || 0)) < 2) {
+    const ok = await themSay(id, JAKE_CALL[S.jakeN++]);
+    if (ok && S.jakeN === 1) addAffection(ci);
+    return ok;
   }
   /* 성까지 붙여 부르면 (예: 박종성!, 김선우 뭐해) 은근 서운해한다 */
   if (FULLNAME_HURT[id] && text.replace(/\s/g, '').startsWith(c.name)) return themSay(id, FULLNAME_HURT[id]);
@@ -3044,7 +3113,7 @@ const WHO_LIKE_DIRECT = {
 const whoLikeLines = (id, ci, soft) => S.affection[ci] > 10 ? WHO_LIKE_DIRECT[id] : soft;
 const EXTRA = [
   /* "바보" */
-  { key: 'babo', re: /바보|멍청이|멍충이/, lines: {
+  { key: 'babo', re: /바보/, lines: {
     jay: ['너보단 아니거든 ㅋㅋ', '근데 너한테만 바보 되는 건 맞아'],
     sh: ['ㅎㅎ 바보?', '바다의 보배라는거지?ㅎㅎㅎ'],
     sunoo: ['바보라니이', '그럼 너는 바보 좋아하는 바보야'],
@@ -3687,6 +3756,22 @@ const CALL_BACK = {
   nk: [['왜'], ['뭐']],
   jw: [['응 왜 ㅎㅎ'], ['응, 불렀어? 😊']],
 };
+/* 노래 추천해 달라고 했을 때 (곡은 SONG_SHARE) */
+const SONG_REC_RE = /노래 ?추천|추천.{0,6}노래|플리 ?추천|(요즘|무슨|뭔) ?노래 ?(뭐 ?)?들|노래 ?뭐 ?들/;
+const SONG_AGAIN = {
+  jay: ['아까 보낸 노래 들어 봤냐', '어땠어'], sh: ['아까 보낸 노래 들어 봤어? ㅎㅎ', '제목 뜻도 찾아봤어?'], sunoo: ['아까 보낸 노래 들어 봤어? ㅎㅎ', '나랑 같이 듣는 거다아'],
+  jk: ['아까 보낸 노래 들어 봤어? ㅋㅋ', '가사 한번 잘 들어 봐'], nk: ['아까 보낸 거 들어 봤어?', '제목 보라니까'], jw: ['아까 보낸 노래 들어 봤어? ㅎㅎ', '가사 꼭 찾아봐'],
+};
+/* 니키에게 일본어 해 달라고 했을 때 */
+const NIKI_JP = {
+  plain: [['ㅋㅋ 갑자기?', 'お前、ほんとに変なやつだな', '뜻은 안 알려줄 거야'], ['おやすみ、早く寝ろよ', '빨리 자라는 뜻이야 ㅋㅋ']],
+  like: [['ほんとはさ', 'お前のこと、けっこう好きなんだよね'], ['お前と話してると、なんか嬉しい', '아 몰라', '한국어로는 절대 안 말해']],
+};
+/* 재윤을 영어 이름으로 불렀을 때 */
+const JAKE_CALL = [
+  ['헐 방금 Jake라고 불렀어?', '한국 와서 그렇게 불러주는 사람 너밖에 없어 ㅋㅋ', '한 번만 더 불러 줘'],
+  ['ㅋㅋㅋ 또 불렀다', '너가 Jake라고 부르면 이상하게 심장이 좀 뛰어', 'I like it 계속 그렇게 불러 줘'],
+];
 /* 성 붙여서 불렀을 때 (니키는 성이 없음) */
 const FULLNAME_HURT = {
   jay: ['아 왜 성 붙여 ㅋㅋㅠ', '갑자기 좀 서운하다'],
