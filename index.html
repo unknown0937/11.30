@@ -2091,13 +2091,20 @@ function send(id, text) {
   pushMsg(id, { ...me(text), un: true });   // un: 상대가 아직 안 읽음 (말풍선 옆에 노란 1)
   /* 다른 멤버 얘기를 세 번째로 하면, 대답 뒤에 "근데 왜 자꾸 내 앞에서 딴 남자 얘기해?" */
   const ci = charOfChat(id), om = S.otherMention = S.otherMention || {};
-  const third = ci >= 0 && CHARS.some(o => o !== CHARS[ci] && text.includes(o.label)) && (om[id] = (om[id] || 0) + 1) === 3;
+  let third = ci >= 0 && CHARS.some(o => o !== CHARS[ci] && text.includes(o.label)) && (om[id] = (om[id] || 0) + 1) === 3;
   /* 플러팅을 다섯 번째로 하면, 대답 뒤에 "이럴 거면 그냥 나랑 사귀든가" (진짜 사귀는 건 아님) */
   const fc = S.flirtCount = S.flirtCount || {};
   const fifth = ci >= 0 && S.flirtLast[id] && (fc[id] = (fc[id] || 0) + 1) === 5;
   if (ci >= 0) (S.sendAt = S.sendAt || {})[id] = Date.now();
   /* 집착 모드(호감도 15 이상인 정원·종성·선우): 다른 멤버나 딴 남자 얘기를 하면 바로 질투 (점점 세게) */
-  const obs = OBSESS[id] && obsessed(id) && !third && (CHARS.some(o => o.chat !== id && text.includes(o.label)) || /딴 ?남자|다른 ?남자|남사친|남자 ?(애|사람)|소개팅|미팅/.test(text));
+  const obs = OBSESS[id] && obsessed(id) && (CHARS.some(o => o.chat !== id && text.includes(o.label)) || /딴 ?남자|다른 ?남자|남사친|남자 ?(애|사람)|소개팅|미팅/.test(text));
+  if (obs) third = false;   // 집착 모드에선 "왜 자꾸 딴 남자 얘기해" 대신 단계별 질투
+  /* 세 번 질투한 뒤에도 또 다른 남자 얘기를 하면: 읽고 답장 안 함 (읽씹) */
+  if (obs && (obsState(id).jeal || 0) >= OBSESS[id].jealous.length) {
+    const g = S;
+    S.timers.push(setTimeout(() => { if (S === g) markRead(id); }, rnd(1500, 3000)));
+    return;
+  }
   enqueue(id, async () => {
     await respondLoose(id, text);
     if (obs && !rejectedChat(id) && !S.over) { const o = obsState(id), J = OBSESS[id].jealous; o.jeal = (o.jeal || 0) + 1; await themSay(id, J[Math.min(o.jeal, J.length) - 1]); }
