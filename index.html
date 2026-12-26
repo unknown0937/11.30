@@ -4187,7 +4187,7 @@ function memos() {
     { id: 'm_js', title: '소꿉친구', date: '2025. 10. 18.', lock: '0420', body: '카톡할 때 맨날 ㅋㅋ만 씀 ㅋㅋ\n답장 엄청 빠름. 요즘은 야구랑 기타에 빠져 있음\n장난 많이 치는데 부끄러우면 말 돌림' },
     { id: 'm_mom', title: '엄마 친구 아들', date: '2025. 10. 18.', lock: '1115', body: '웃을 때 ㅋㅋ\n가끔 영어 섞어 씀\n강아지 엄청 좋아함. 3년 만에 봐도 여전히 다정함' },
     { id: 'm_bff', title: '내 베프', date: '2025. 10. 18.', lock: '0624', body: 'ㅎㅎ 쓰고 애교 많음\n떡볶이 = 행복\n씻고 나오면 바로 연락함 ㅋㅋ' },
-    { id: 'm_club', title: '동아리 선배', date: '2025. 10. 18.', lock: '1208', body: 'ㅎㅎ만 씀. 다정함\n도서관 아니면 집\n과제 물어보면 다 알려줌' },
+    { id: 'm_club', title: { younger: '동아리 선배', same: '동아리 동기', older: '동아리 후배' }[ageRel('sh')], date: '2025. 10. 18.', lock: '1208', body: 'ㅎㅎ만 씀. 다정함\n도서관 아니면 집\n과제 물어보면 다 알려줌' },
     { id: 'm_class', title: '같은 수업', date: '2025. 10. 18.', lock: '1209', body: '말 진짜 짧음. 웃을 땐 ㅋㅋ\n춤 연습 맨날 감\n딸기우유 좋아함 (나 줄 때도 있음)' },
     { id: 'm_cafe', title: '알바 같이 한 사람', date: '2025. 10. 18.', lock: '0209', body: 'ㅎㅎ 쓰고 이모티콘 😊 자주 씀\n밤에 산책 자주 나감\n우산 아직 못 돌려줌…' },
     /* 썸 테스트: 플레이어가 할 수 있는 말들에 대한 힌트 (호감도 15부터 대답이 달라진다는 것도) */
@@ -4625,14 +4625,51 @@ const BLOG = [
     body: '오늘은 내 베프 선우 생일!\n한 살 많은데 진짜 친구처럼 지내는 게 신기하다. 떡볶이 케이크 대성공 ㅋㅋ',
     cmt: [['윤아', '선우 오빠 케이크 보고 울 뻔했다며 ㅋㅋㅋ'], ['유진', '둘이 맨날 붙어 다니잖아 베프 맞냐고'], ['지원', '떡볶이 케이크 나도 해줘']] },
 ];
+/* 나이에 따라 바뀌는 일기 (who = 그 글의 인물). same = 동갑, older = 플레이어가 연상. 없는 칸은 원래 글 그대로 */
+const BLOG_AGE = {
+  b1: { who: 'jk',
+    same: { body: '엄마 친구 아들인 재윤이가 3년 만에 한국에 왔다.\n동갑이라 어릴 때부터 그냥 이름 부르면서 반말했다. 3년 만에 봐도 하나도 안 어색함.\n엄마는 벌써 반찬 갖다주라고 난리.' },
+    older: { body: '엄마 친구 아들인 재윤이가 3년 만에 한국에 왔다.\n나보다 어린데 어릴 때부터 누나 누나 하면서 졸졸 따라다녔다. 근데 3년 만에 보니까 나보다 훨씬 커져서 좀 당황함.\n엄마는 벌써 반찬 갖다주라고 난리.' } },
+  b2: { who: 'jay',
+    same: { body: '종성이가 축제 무대에서 기타 쳤다.\n어릴 때 놀이터에서 맨날 붙어 놀던 소꿉친구가 무대 위에 있으니까 기분이 너무 이상했음.\n동갑인데 어릴 때부터 맨날 오빠처럼 굴더니 오늘은 좀 멋있었다. 아주 조금.' },
+    older: { body: '종성이가 축제 무대에서 기타 쳤다.\n어릴 때 놀이터에서 맨날 붙어 놀던 소꿉친구가 무대 위에 있으니까 기분이 너무 이상했음.\n나보다 어리면서 누나 대접은 한 번도 안 해 주더니 오늘은 좀 멋있었다. 아주 조금.' } },
+  f3: { who: 'sunoo',
+    same: { body: '중학교 입학식 날. 교문 앞에 개나리가 노랗게 펴 있었던 게 아직도 기억남.\n반을 못 찾아서 복도에서 울고 있는데 같은 동네 사는 애가 자기도 같은 반이라며 같이 찾아줬다. 그게 선우.\n그날부터 지금까지 베프.' },
+    older: { body: '선우가 중학교 입학하던 날. 교문 앞에 개나리가 노랗게 펴 있었던 게 아직도 기억남.\n반을 못 찾아서 복도에서 울먹이는 1학년이 있길래 같이 찾아줬다. 그게 선우.\n그날부터 누나 누나 하면서 따라다니더니 지금까지 베프.' } },
+  f4: { who: 'sh',
+    same: { title: '처음 만난 날 ④ 동아리 동기', body: '동아리 들어간 첫날, 신입 환영회.\n가는 길에 은행잎이 노랗게 깔려 있어서 사진 엄청 찍었다 ㅎㅎ\n게임하다 웃음 못 참고 사레들렸는데 옆에 앉은 성훈이가 물 건네주면서 같이 웃어줌.\n동기라서 그날부터 바로 반말 ㅋㅋ',
+      cmt: [['지원', '동기가 물 챙겨 주는 거 = 관심 있다는 뜻'], ['유진', '그건 너무 앞서갔다 ㅋㅋㅋ']] },
+    older: { title: '처음 만난 날 ④ 동아리 후배', body: '성훈이가 동아리 들어온 첫날, 신입 환영회.\n가는 길에 은행잎이 노랗게 깔려 있어서 사진 엄청 찍었다 ㅎㅎ\n게임하다 웃음 못 참고 사레들렸는데 신입인 성훈이가 물 건네주면서 같이 웃어줌.\n후배인데 너무 다정해서 그날 바로 말 편하게 하라고 했다 ㅋㅋ',
+      cmt: [['지원', '후배가 그렇게 다정한 거 = 관심 있다는 뜻'], ['유진', '그건 너무 앞서갔다 ㅋㅋㅋ']] } },
+  f6: { who: 'jw',
+    same: { body: '카페 알바 첫날. 진짜 겁나 추웠던 날ㅠㅠ 출근하는데 손이 꽁꽁 얼어서 결국 컵 엎음.\n당황해서 웃기만 할 때 정원이가 괜찮다고 같이 치워줌.\n동갑이라 그날 바로 말 놓기로 했다.' },
+    older: { body: '카페 알바 첫날. 진짜 겁나 추웠던 날ㅠㅠ 출근하는데 손이 꽁꽁 얼어서 결국 컵 엎음.\n당황해서 웃기만 할 때 정원이가 괜찮다고 같이 치워줌.\n나보다 어린데 누나 누나 하면서 엄청 싹싹했다. 귀여운 연하 그 자체.',
+      cmt: [['유진', '우산 빌려준 거 아직 안 돌려줬지?'], ['윤아', '연하인데 그렇게 착한 거 반칙 아님?']] } },
+  b4: { who: 'sunoo',
+    same: { body: '오늘은 내 베프 선우 생일!\n동갑이라 그런지 말 안 해도 다 통함. 떡볶이 케이크 대성공 ㅋㅋ' },
+    older: { body: '오늘은 내 베프 선우 생일!\n나보다 어린데 가끔은 나보다 더 어른 같아서 신기하다. 떡볶이 케이크 대성공 ㅋㅋ' } },
+};
+/* 친구들 댓글의 "선우 오빠" 같은 호칭도 그 사람이 오빠가 아니면 이름만 */
+function blogPost(b) {
+  const a = BLOG_AGE[b.id], v = a && ageRel(a.who) !== 'younger' ? a[ageRel(a.who)] || {} : {};
+  const out = { ...b, ...v };
+  out.cmt = out.cmt.map(([n, t]) => [n, CHARS.reduce((x, c) => playerYounger(c.chat) ? x : x.split(`${c.label} 오빠`).join(c.label), t)]);
+  return out;
+}
+/* 관계 이름 (성훈: 선배/동기/후배, 정원: 오빠/친구/연하) */
+const REL_NAME = {
+  sh: { younger: ['아는 선배', '동아리 선배'], same: ['동아리 동기', '동아리 동기'], older: ['아는 후배', '동아리 후배'] },
+  jw: { younger: ['친한 오빠', '알바 같이 한 오빠'], same: ['친한 친구', '알바 같이 한 친구'], older: ['귀여운 연하', '알바 같이 한 동생'] },
+};
+const relRole = c => REL_NAME[c.chat] ? REL_NAME[c.chat][ageRel(c.chat)][0] : c.role;
 PAGES.blog = {
   start: 'home',
   home() {
-    const posts = BLOG.map(b => `<div class="bpost" data-go="bview:${b.id}"><div class="bmood">${b.mood}</div><div class="mid"><div class="t1">${b.title}</div><div class="t2">${b.date} · <span class="blk">🔒 서로이웃공개</span> · 댓글 ${b.cmt.length}</div></div></div>`).join('');
+    const posts = BLOG.map(blogPost).map(b => `<div class="bpost" data-go="bview:${b.id}"><div class="bmood">${b.mood}</div><div class="mid"><div class="t1">${b.title}</div><div class="t2">${b.date} · <span class="blk">🔒 서로이웃공개</span> · 댓글 ${b.cmt.length}</div></div></div>`).join('');
     return head('<span class="blogo">blog</span>', '<span>🔔</span><span>☰</span>') + `<div class="scroll"><div class="bhead"><div class="bav">${esc(S.name)[0]}</div><div><b>${esc(S.name)}의 일기장</b><small>나만 보는 거 아님 · 유진, 지원, 윤아만 ✌️</small></div></div><div class="sec">전체 글 ${BLOG.length}</div>${posts}</div>`;
   },
   bview(id) {
-    const b = BLOG.find(x => x.id === id);
+    const b = blogPost(BLOG.find(x => x.id === id));
     return head('') + `<div class="scroll"><div class="bview"><div class="t2">일기 · <span class="blk">🔒 서로이웃공개</span></div><h2>${b.title}</h2><div class="t2">${esc(S.name)} · ${b.date}</div>${b.weather ? `<div class="bweather">그날의 날씨 · ${b.weather}</div>` : ''}<div class="bbody">${b.body}</div></div>
       <div class="sec">댓글 ${b.cmt.length}</div>${b.cmt.map(([n, t]) => `<div class="cmt">${avatar(n, n === '유진' ? '#e6829e' : n === '지원' ? '#6aa5e6' : '#a98bff', 'round')}<div><small>${n}</small><p>${t}</p></div></div>`).join('')}</div>`;
   },
@@ -4805,7 +4842,7 @@ function ending(type, i = S.culprit) {
     const title = { happy: 'HAPPY END', bad: 'BAD END', missed: 'THE END', secret: 'SECRET END' }[type];
     f.innerHTML = `<div class="etitle">${title}</div>
       ${type === 'secret' ? '<div class="ewho">비밀 엔딩 · 다시, 봄<br><b>희승</b><br><span style="font-size:13px">2025년 봄에 헤어진 사람</span></div>'
-        : `<div class="ewho">${esc(josa(S.name, '을', '를'))} 좋아하는 사람은<br><b>${c.label}</b><br><span style="font-size:13px">${c.role} · @${c.handle}</span></div>`}
+        : `<div class="ewho">${esc(josa(S.name, '을', '를'))} 좋아하는 사람은<br><b>${c.label}</b><br><span style="font-size:13px">${relRole(c)} · @${c.handle}</span></div>`}
       <button data-restart>다시 하기</button>`;
     e.appendChild(f);
   };
