@@ -2098,6 +2098,7 @@ function send(id, text) {
   hsJealous();
   if (id !== 'unknown') S.flirtLast[id] = LOVE_RE.test(text) || CUTE_RE.test(text) || intentOf(text) === 'flirt';
   pushMsg(id, { ...me(text), un: true });   // un: 상대가 아직 안 읽음 (말풍선 옆에 노란 1)
+  text = text.replace(/리키/g, '니키');   // 니키 = 리키 (본명). 화면엔 쓴 그대로, 알아듣는 건 똑같이
   /* 다른 멤버 얘기를 세 번째로 하면, 대답 뒤에 "근데 왜 자꾸 내 앞에서 딴 남자 얘기해?" */
   const ci = charOfChat(id), om = S.otherMention = S.otherMention || {};
   let third = ci >= 0 && CHARS.some(o => o !== CHARS[ci] && text.includes(o.label)) && (om[id] = (om[id] || 0) + 1) === 3;
@@ -4183,7 +4184,7 @@ const OBSESS = {
     ],
   },
   nk: {
-    ignored: ['읽었잖아', '왜 답 안 해'],
+    ignored: ['읽었잖아', '나 계속 기다렸는데', '왜 아무 말도 없어'],
     gap: 20000,
     cling: [
       () => ['안 읽네', '나 계속 기다리고 있어', '언제 올꺼야?'],
