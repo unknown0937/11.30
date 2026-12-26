@@ -1963,7 +1963,7 @@ async function themSay(id, lines) {
   if (rejectedChat(id) && id !== 'unknown') return false;   // 거절한 사람은 더 연락하지 않는다
   const name = id === 'unknown' ? UNKNOWN : CHAT_TITLE[id];
   for (let k = 0; k < lines.length; k++) {
-    const l = lines[k];
+    let l = lines[k];
     if (l && l.pause) { await wait(l.pause); if (S !== g) return false; continue; }   // { pause: ms } = 망설이는 시간
     if (l && l.typing) {   // { typing: ms } = 입력 중이 떴다가 사라진다 (쓰다가 망설임)
       await wait(rnd(500, 900)); if (S !== g) return false;
