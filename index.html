@@ -1990,7 +1990,7 @@ async function themSay(id, lines) {
   if (rejectedChat(id) && id !== 'unknown') return false;   // 거절한 사람은 더 연락하지 않는다
   const name = id === 'unknown' ? UNKNOWN : CHAT_TITLE[id];
   for (let k = 0; k < lines.length; k++) {
-    let l = lines[k]; if (typeof l === 'function') l = l(call());
+    let l = lines[k]; if (typeof l === 'function') l = l(call()); if (l == null || l === '') continue;
     if (l && l.pause) { await wait(l.pause); if (S !== g) return false; continue; }   // { pause: ms } = 망설이는 시간
     if (l && l.typing) {   // { typing: ms } = 입력 중이 떴다가 사라진다 (쓰다가 망설임)
       await wait(rnd(500, 900)); if (S !== g) return false;
@@ -2674,11 +2674,12 @@ function jwCute(body) {
 }
 /* 희승(01년생)도 나이에 따라: 연상이면 이름 대신 "누나", 동갑·연하면 "미지야" 그대로 */
 const HS_YEAR = 2001;
+const HS_OLDER_LINE = { '너만 괜찮으면 나도 좋아': '누나만 괜찮으면 나도 좋아ㅎㅎㅎ' };   // 연상일 때 따로 바꾸는 희승 대사
 const hsRel = () => !S.myYear ? 'younger' : S.myYear < HS_YEAR ? 'older' : S.myYear === HS_YEAR ? 'same' : 'younger';
 function hsAddress(t) {
   if (!S.name || typeof t !== 'string') return t;
   const r = hsRel();
-  if (r === 'older') return t.split(call()).join('누나').split(S.name).join('누나');
+  if (r === 'older') { if (HS_OLDER_LINE[t]) return HS_OLDER_LINE[t]; return t.split(call()).join('누나').split(S.name).join('누나'); }
   return t;
 }
 function addressLine(id, l, first) {
@@ -3504,8 +3505,8 @@ const EXTRA = [
     jay: ['그래ㅋㅋㅋ', '나도 너 안고 싶어'], sh: ['ㅎㅎ 만나면', '꼭 안아줄게'], sunoo: ['헉 이리 와아 🥺', '꼬옥 안아줄게 ㅎㅎ'],
     jk: ['지금 당장 갈까?', '만나면 안 놔줄 거야'], nk: ['ㅋㅋ 만나면', '부끄러운데'], jw: ['ㅎㅎ 다음에 만나면 꼭', '오늘 고생했어 😊'] } },
   { key: 'sleepwith', aff: true, re: /나랑 ?(잘래|자자|잘까|자고 ?싶|잘 ?거)|같이 ?(자|잘래|잘까)/, lines: {
-    jay: ['…???', '야 너 무슨 소리야ㅠㅠㅠ', '아 진짜 미치겠네'], sh: ['어?', '잠깐만 ㅎㅎ 나 지금 너무 당황했어', '그런 말 갑자기 하면 안 돼'],
-    sunoo: ['헉…!!', '무ㅏㄹㅏ는거야 ㅔㅠㅠㅠㅠ', '나 지금 얼굴 터질 거 같아ㅠㅠ'], jk: ['뭐래', '나 좀 부끄럽네'],
+    jay: ['…???', () => playerOlder('jay') ? '아니 누나 무슨 소리야ㅠㅠㅠ' : '야 너 무슨 소리야ㅠㅠㅠ', '아 진짜 미치겠네'], sh: ['어?', '잠깐만 ㅎㅎ 나 지금 너무 당황했어', '그런 말 갑자기 하면 안 돼'],
+    sunoo: ['헉…!!', '무ㅏㄹㅏ는거야 ㅔㅠㅠㅠㅠ', '나 지금 얼굴 터질 거 같아ㅠㅠ'], jk: ['뭐래', '나 좀 부끄럽네', () => playerOlder('jk') ? '근데 진심인거지?ㅋㅋㅋ' : null],
     nk: ['…?', '어..??', '아 몰라 부끄러워 ㅋㅋㅋ'], jw: ['응?', '아니 그… ㅎㅎ', '나 지금 진짜 당황했어..'] } },
   { key: 'sleep', re: /자장가|재워 ?줘|잠이 ?안 ?와|못 ?자겠/, lines: {
     jay: ['뭐래 ㅋㅋ', '기타로 자장가 쳐줄까?'], sh: ['ㅎㅎ 잠 안 와?', '눈 감고 내 목소리 생각해 봐'], sunoo: ['자장가 불러줄까아? ㅎㅎ', '자장자장 🥺'],
