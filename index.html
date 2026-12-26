@@ -2254,7 +2254,7 @@ async function respond(id, text) {
     S.oppaWrong = null;
     const t = text.trim();
     if (/^(응|웅|ㅇㅇ|어|엉|맞아|네|넹|ㅇ)|잘못|실수|미안|쏘리|ㅈㅅ|딴 ?사람|다른 ?사람|헷갈|오타|잘 ?못 ?눌/.test(t) && !/아니|ㄴㄴ|안 ?잘못|잘못 ?안/.test(t)) return themSay(id, OPPA_WRONG_YES[id]);
-    if (/아니|ㄴㄴ|아닌데|너한테|맞게|제대로|일부러/.test(t)) { const ok = await themSay(id, [...OPPA_WRONG_NO[id], ...OPPA_OLDER[id].filter((x, i) => !(i === 0 && /^오빠\?/.test(x)))]   /* 이미 "오빠?" 하고 물어봤으니 첫마디는 뺀다 */); if (ok) addAffection(ci); return ok; }
+    if (/아니|ㄴㄴ|아닌데|너한테|맞게|제대로|일부러/.test(t)) { const ok = await themSay(id, [...OPPA_WRONG_NO[id], ...OPPA_OLDER[id].filter((x, i) => !(i === 0 && /^(ㅋㅋ )?오빠\?/.test(x)))]   /* 이미 "오빠?" 하고 물어봤으니 첫마디는 뺀다 */); if (ok) addAffection(ci); return ok; }
   }
   if (/오빠/.test(text) && !once['oppa' + id] && !CHARS.some(o => o !== c && new RegExp(`${o.label}\\s*오빠`).test(text))) {
     once['oppa' + id] = true;
@@ -2725,7 +2725,7 @@ function jwCute(body) {
 /* 희승(01년생)도 나이에 따라: 연상이면 이름 대신 "누나", 동갑·연하면 "미지야" 그대로 */
 const HS_YEAR = 2001;
 const RAW_LINES = new Set();   // 호칭·존댓말 변환 없이 그대로 보내는 말
-const JW_EXACT = new Set(['변태라니요ㅎㅎ', '누나가 무슨 상상을 했길래', '네 누나 애기ㅎㅎ', '네 누나ㅎㅎ', 'ㅎㅎ 자꾸 그러면', '저랑 사귀어 줘야하는거 아니에요?']);   // 연상일 때 그대로 쓰는 정원 대사 (존댓말 변환 안 함)
+const JW_EXACT = new Set(['변태라니요ㅎㅎ', '누나가 무슨 상상을 했길래', '네 누나 애기ㅎㅎ', '네 누나ㅎㅎ', 'ㅎㅎ 자꾸 그러면', '저랑 사귀어 줘야하는거 아니에요?', '아 그렇구나ㅎㅎ']);   // 연상일 때 그대로 쓰는 정원 대사 (존댓말 변환 안 함)
 const HS_OLDER_LINE = { '너만 괜찮으면 나도 좋아': '누나만 괜찮으면 나도 좋아ㅎㅎㅎ' };   // 연상일 때 따로 바꾸는 희승 대사
 const hsRel = () => !S.myYear ? 'younger' : S.myYear < HS_YEAR ? 'older' : S.myYear === HS_YEAR ? 'same' : 'younger';
 function hsAddress(t) {
@@ -3895,8 +3895,8 @@ const OPPA_WRONG_ASK = {
 const OPPA_WRONG_YES = {
   jay: ['아 그래', '누구한테 보내려던 건데', '됐다 말하지 마'],
   sh: ['아 ㅎㅎ', '다른 오빠한테 보내려던 거였어요?', '좀 서운하네요'],
-  sunoo: ['헐 진짜?', '누구한테 보내려고 했는데ㅠㅠ', '나 지금 완전 서운해'],
-  jk: ['아 ㅋㅋ', '누군데 그 오빠', '나 기분 좀 별로다'],
+  sunoo: ['헐 진짜?;;', '누구한테 보내려고 했는데', '나 지금 완전 서운해'],
+  jk: ['아 ㅋㅋ', '누군데 그 오빠', '좀 별로다;;'],
   nk: ['아', '그래', '누군지는 안 물어볼게'],
   jw: ['아 네', '누구한테 보내려던 건지 궁금한데', '안 물어볼게요'],
 };
@@ -3906,7 +3906,7 @@ const OPPA_WRONG_NO = {
   sunoo: ['헐 나한테 한 거야? ㅎㅎ'],
   jk: ['아 나한테? ㅋㅋ'],
   nk: ['나한테 한 거였어?'],
-  jw: ['아 저한테 한 거예요?'],
+  jw: ['아 그렇구나ㅎㅎ'],
 };
 const YA_MID = {
   jay: ['야라고?', '이름 놔두고 야가 뭐냐 ㅋㅋ'],
@@ -4284,7 +4284,7 @@ const OPPA_SAME = {
 /* 플레이어가 연상인데 "오빠"라고 불렀을 때 */
 const OPPA_OLDER = {
   jay: ['오빠?', '뭐라는거야', '누나 뭐 잘못 먹었어?'], sh: ['오빠? ㅎㅎ', '누나가 그렇게 부르니까 좀 설렌다'], sunoo: ['헐 누나가 나한테 오빠래', '완전 좋아 ㅎㅎ', '또 불러 줘어'],
-  jk: ['ㅋㅋ 오빠?', '누나한테 오빠 소리 들으니까 기분 묘하다'], nk: ['뭐야', '누나가 오빠라고 하니까 이상하잖아', '근데 또 해 줘'], jw: ['오빠? ㅎㅎ', '누나한테 그런 말 들으니까 설레는데'],
+  jk: ['ㅋㅋ 오빠?', '누나한테 오빠 소리 들으니까 기분 묘하다'], nk: ['뭐야', '누나가 오빠라고 하니까 이상하잖아ㅋㅋㅋㅋ'], jw: ['오빠? ㅎㅎ', '누나한테 그런 말 들으니까 설레는데'],
 };
 /* 이름만 불렀을 때 */
 const CALL_BACK = {
