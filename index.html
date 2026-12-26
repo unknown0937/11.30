@@ -2095,7 +2095,7 @@ function send(id, text) {
   /* 플러팅을 다섯 번째로 하면, 대답 뒤에 "이럴 거면 그냥 나랑 사귀든가" (진짜 사귀는 건 아님) */
   const fc = S.flirtCount = S.flirtCount || {};
   const fifth = ci >= 0 && S.flirtLast[id] && (fc[id] = (fc[id] || 0) + 1) === 5;
-  if (id !== 'jw' && ci >= 0) S.lastOtherSend = Date.now();
+  if (id !== 'jw' && ci >= 0) { S.lastOtherSend = Date.now(); S.lastOtherChat = id; }
   /* 정원 호감도 15 이상: 다른 멤버나 딴 남자 얘기를 하면 바로 집착 (세 번까지 점점 세게) */
   const jwObs = id === 'jw' && jwObsessed() && !third && (CHARS.some(o => o.chat !== 'jw' && text.includes(o.label)) || /딴 ?남자|다른 ?남자|남사친|남자 ?(애|사람)|소개팅|미팅/.test(text));
   enqueue(id, async () => {
@@ -3805,7 +3805,7 @@ function lonelyTick() {
     const wn = S.jwWatchN || 0;
     if (wn < JW_WATCH.length && S.lastOtherSend && now - S.lastOtherSend < 15000 && now - (S.jwWatchAt || S.jwObsSince || now) >= 60000 && !S.unread.jw) {
       S.jwWatchN = wn + 1; S.jwWatchAt = now;
-      enqueue('jw', () => themSay('jw', JW_WATCH[wn])); return;
+      enqueue('jw', () => themSay('jw', typeof JW_WATCH[wn] === 'function' ? JW_WATCH[wn]() : JW_WATCH[wn])); return;
     }
   }
   /* 호감도 15 이상인 사람의 메시지를 20초 동안 안 읽으면, 집착하듯 독촉 (한 게임에 한 번) */
@@ -3878,7 +3878,7 @@ const JW_JEALOUS = [
 ];
 const JW_WATCH = [
   ['지금 누구랑 연락해?', '내 답장은 늦게 하면서'],
-  ['아까부터 계속 폰 하던데', '나 말고 누구야?'],
+  () => { const o = CHARS.find(c => c.chat === S.lastOtherChat); return [o ? `너 혹시 지금 ${josa(o.label, '이랑', '랑')} 연락중이야?` : '너 혹시 지금 딴 사람이랑 연락중이야?']; },   // 지금 카톡하고 있는 멤버 이름
 ];
 const CLINGY = {
   jay: (n, nm) => [`${nm}.`, '왜 안 읽냐', '혹시 나 말고 딴 애랑 연락 중이냐...?'],
