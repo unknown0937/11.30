@@ -2628,7 +2628,7 @@ const playerOlder = id => !!(S.myYear && BIRTH[id] && S.myYear < BIRTH[id]);
 const playerYounger = id => !S.myYear || !BIRTH[id] || S.myYear > BIRTH[id];   // 생년을 모르면 연하로 본다
 const ageRel = id => playerOlder(id) ? 'older' : playerYounger(id) ? 'younger' : 'same';
 /* 정원 존댓말: 말풍선 끝 반말 어미를 해요체로, 너→누나, 나→저 */
-function jwPolite(l, cute = true) {
+function jwPolite(l, cute = false) {
   l = l.replace(/(^|\s)너(가|는|도|를|랑|한테|의)?(?=\s|$|[?!])/g, (m, a, j) => `${a}누나${j || ''}`).replace(/(^|\s)네가(?=\s)/g, '$1누나가')
     .replace(/(^|\s)내가(?=\s)/g, '$1제가').replace(/(^|\s)나(도|는|한테|랑)?(?=\s|$)/g, (m, a, j) => `${a}저${j || ''}`);
   const m = l.match(/^(.*?)(\s*(?:ㅎ+|ㅋ+|ㅠ+|ㅜ+|[😊💛🥺🌿]|[?!~.])*)$/u);
