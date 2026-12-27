@@ -2254,12 +2254,15 @@ async function respond(id, text) {
     return themSay(id, NIKI_JP[tier][0]);
   }
   /* 재윤한테 "했또?" "먹었또" 같은 애교체: 처음엔 놀리냐고, 두 번째엔 귀엽다고 */
-  if (id === 'jk' && (S.ddoN || 0) < 2 && /([가-힣])또[\s?!~ㅋㅎ.]*$/.test(text.trim())) {
+  if (id === 'jk' && /([가-힣])또[\s?!~ㅋㅎ.]*$/.test(text.trim())) {
     const pc = text.trim().match(/([가-힣])또[\s?!~ㅋㅎ.]*$/)[1], code = pc.charCodeAt(0) - 0xAC00;
     if (code % 28 === 20 || /[해돼와줘봐자가어아지야]/.test(pc)) {
       S.ddoN = (S.ddoN || 0) + 1;
       const n = playerOlder('jk') ? '누나' : S.name;
-      const L = S.ddoN === 1 ? ['헐', n, '나 지금 놀리는거야?ㅋㅋㅋ'] : ['근데', playerOlder('jk') ? '누나가 쓰니까' : `${josa(S.name, '이가', '가')} 쓰니까`, '좀 귀엽다ㅋㅋ'];
+      const L = S.ddoN === 1 ? ['헐', n, '나 지금 놀리는거야?ㅋㅋㅋ']
+        : S.ddoN === 2 ? ['근데', playerOlder('jk') ? '누나가 쓰니까' : `${josa(S.name, '이가', '가')} 쓰니까`, '좀 귀엽다ㅋㅋ']
+        : S.ddoN === 3 ? ['ㅋㅋㅋ 또 했어', '이제 완전 입에 붙었네', '나도 해 볼까?', '밥 먹었또?ㅋㅋㅋ']
+        : pickFresh('ddo', [['ㅋㅋㅋ 귀여워 진짜'], ['그 말투 계속 써 줘ㅋㅋ'], ['나 이제 그 말투 없으면 허전할 것 같아'], ['응 했또ㅋㅋㅋ']]);
       L.forEach(x => RAW_LINES.add(x));
       return themSay(id, L);
     }
