@@ -3056,6 +3056,11 @@ const CALL_TALK = {
   jw: ['응, 나야 ㅎㅎ', '늦었는데 목소리 듣고 싶어서', '오늘도 고생했어', '푹 자 😊'],
   hidden: ['…', '(숨소리만 들린다)', '목소리 들으니까 좋다', '(뚝)'],
 };
+/* 연상인 플레이어한테 오는 전화 (성훈·정원은 존댓말을 자연스럽게 따로) */
+const CALL_TALK_OLDER = {
+  sh: ['아 받았네요 ㅎㅎ', '자기 전에 누나 목소리 한 번 듣고 싶어서요', '내일 학교에서 봐요', '잘 자요'],
+  jw: ['누나 저예요 ㅎㅎ', '늦었는데 목소리 듣고 싶어서요', '오늘도 고생했어요', '푹 자요 😊'],
+};
 const CALL_MISS = {
   jay: ['왜 안 받아 ㅋㅋ'], sh: ['바쁜가 보네 ㅎㅎ 나중에 통화하자'], sunoo: ['왜 안 바다'],
   jk: ['왜 안 받아? 기다렸는데'], nk: ['바빠? ㅋㅋ 나중에 다시 걸게'], jw: ['바빴구나 ㅎㅎ 괜찮아'],
@@ -3096,7 +3101,8 @@ async function answerCall() {
   const st = el.querySelector('.call-state');
   c.tick = setInterval(() => { c.sec++; st.textContent = `${String(Math.floor(c.sec / 60)).padStart(2, '0')}:${String(c.sec % 60).padStart(2, '0')}`; }, 1000);
   st.textContent = '00:00';
-  const lines = c.script || CALL_TALK[c.who === 'hidden' ? 'hidden' : CHARS[c.who].chat];
+  const member = typeof c.who === 'number' ? CHARS[c.who].chat : null;
+  const lines = c.script || (member ? (playerOlder(member) && CALL_TALK_OLDER[member] || CALL_TALK[member]).map(l => typeof l === 'string' ? addressLine(member, l, false).replace(/\s*,\s*/g, ' ') : l) : CALL_TALK.hidden);   // 멤버 전화도 연상이면 누나·존댓말
   const sub = el.querySelector('.call-sub');
   for (const l of lines) {
     if (l.h) continue;
@@ -3359,6 +3365,15 @@ const EXTRA_BF = {
   jk: { who: ['뭐?', '누구랑?'], relief: ['ㅋㅋ 아 진짜', '그런 장난 치지 마. 진짜 놀랐어'] },
   nk: { who: ['진짜?', '누군데'], relief: ['아 진짜 놀랐잖아 ㅋㅋ'] },
   jw: { who: ['아 그래?', '누군지 물어봐도 돼?'], relief: ['ㅎㅎ 다행이다', '나 순간 진짜 놀랐어'] },
+};
+/* 호감도 15 이상일 때 남친 생겼다고 하면: 진짜 당황하고 집착 */
+const BF_DEEP = {
+  jay: ['뭐?', {pause:2500}, '잠깐만', '남친이 생겼다고?', '언제', '누군데', '나 지금 장난 아니야 빨리 말해'],
+  sh: ['어?', {pause:2500}, '잠깐만 나 지금 좀 당황스러운데', '언제부터?', '누구야', '나한테는 왜 말 안 했어'],
+  sunoo: ['헐???', '뭐라고??', '아니 잠깐만ㅠㅠ', '누구야 진짜로', '나 지금 손 떨려', '거짓말이라고 해 줘 🥺'],
+  jk: ['뭐??', {pause:2000}, '아니 잠깐', '누구랑?', '언제부터?', '나 지금 머리가 하얘졌어', '말도 안 돼'],
+  nk: [{typing:3500}, '뭐', '누구', '언제', '그런 말 없었잖아', '누군지 말해'],
+  jw: ['어?', {pause:3000}, '남친?', '누구야', '나 지금 진짜 아무 생각도 안 들어', '빨리 말해 줘'],
 };
 /* (알 수 없음)인지 떠볼 때: 본인이면 얼버무리고(me), 아니면 모른다(other) */
 const EXTRA_ANON = {
@@ -3739,7 +3754,8 @@ async function extraTalk(id, ci, c, text) {
   if (/이름 ?(좀 ?)?(불러|말해) ?(줘|봐|주라)|내 ?이름 ?(불러|말해)/.test(text)) return flirtSay(id, ci, 'callname', CALL_MY_NAME[id](call()));
   /* 남친 생겼다고 하면 진지하게 질투 → 다음에 "장난이야"면 안도 */
   if (/(남친|남자 ?친구) ?(생겼|있어|있음|있거든|있는데|있다)|애인 ?생겼|연애 ?시작/.test(text)) {
-    const ok = await themSay(id, EXTRA_BF[id].who);
+    const deep = S.affection[ci] >= 15 && !S.over && S.love[id] !== 'done';   // 호감도 15 이상: 진짜 당황하고 집착
+    const ok = await themSay(id, deep ? BF_DEEP[id] : EXTRA_BF[id].who);
     if (ok) S.bfTease = id;
     return ok;
   }
