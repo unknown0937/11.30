@@ -2267,7 +2267,7 @@ async function respond(id, text) {
   if (/오빠/.test(text) && !once['oppa' + id] && !CHARS.some(o => o !== c && new RegExp(`${o.label}\\s*오빠`).test(text))) {
     once['oppa' + id] = true;
     const asked = (S.jagiAsked = S.jagiAsked || {})[id];   // "잘못 보낸 거야?" 류 질문은 여보·자기야·오빠 통틀어 한 번만
-    if (ageRel(id) !== 'younger' && !asked) { S.jagiAsked[id] = true; S.oppaWrong = id; return themSay(id, OPPA_WRONG_ASK[id]); }   // 동갑·연하남: 먼저 잘못 보낸 거냐고 묻는다 (주인공이 연하면 그냥 좋아함)
+    if (ageRel(id) !== 'younger' && !asked && wrongAsker(id)) { S.jagiAsked[id] = true; S.oppaWrong = id; return themSay(id, OPPA_WRONG_ASK[id]); }   // 동갑·연하남: 먼저 잘못 보낸 거냐고 묻는다 (주인공이 연하면 그냥 좋아함)
     const ok = await themSay(id, { younger: OPPA, same: OPPA_SAME, older: OPPA_OLDER }[ageRel(id)][id]);
     if (ok) addAffection(ci);
     return ok;
@@ -2354,7 +2354,7 @@ async function respond(id, text) {
   const jagi = /자기야|자기얌|자갸/.test(text);
   if (jagi || /여보(?!세)|서방/.test(text)) {   // 서방도 여보와 같은 반응
     /* 여보·자기야·서방은 (셋 합쳐) 처음 부를 때만 딴 사람한테 보내려던 건지 묻고, 그 뒤로는 YEOBO_AGAIN으로 그냥 대답 */
-    if ((S.jagiAsked = S.jagiAsked || {})[id]) {   // 이미 (여보·자기야·오빠로) 한 번 물어봤으면 그냥 대답
+    if ((S.jagiAsked = S.jagiAsked || {})[id] || !wrongAsker(id)) {   // 묻는 3명이 아니거나 이미 (여보·자기야·오빠로) 한 번 물어봤으면 그냥 대답
       if (!(S.jagi = S.jagi || {})[id]) { S.jagi[id] = true; addAffection(ci); }
       return themSay(id, [YEOBO_AGAIN[id]]);
     }
@@ -2703,6 +2703,8 @@ const GF = {
 /* 나이: 동갑(02)끼리는 반말, 동생은 "형 잠깐만요;;"처럼 형한테 말하고, 형은 동생 이름을 부른다 */
 const BIRTH = { jay: 2002, sh: 2002, jk: 2002, sunoo: 2003, jw: 2004, nk: 2005 };
 /* 플레이어 나이(잠금 비밀번호 생년)에 따른 호칭: 플레이어가 연상이면 이름 대신 "누나"만, 동갑·연하면 이름을 자주 부른다 */
+/* "혹시 다른 사람한테 보내려던 거야?"는 게임마다 랜덤 3명만 묻는다 */
+const wrongAsker = id => (S.wrongAskers = S.wrongAskers || CHARS.map(c => c.chat).sort(() => Math.random() - 0.5).slice(0, 3)).includes(id);
 const playerOlder = id => !!(S.myYear && BIRTH[id] && S.myYear < BIRTH[id]);
 const playerYounger = id => !S.myYear || !BIRTH[id] || S.myYear > BIRTH[id];   // 생년을 모르면 연하로 본다
 const ageRel = id => playerOlder(id) ? 'older' : playerYounger(id) ? 'younger' : 'same';
