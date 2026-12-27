@@ -2258,7 +2258,8 @@ async function respond(id, text) {
     if (n >= 2 && OBSESS[id] && obsessed(id)) {
       const o = obsState(id), J = OBSESS[id].jealous;
       S.exJealDone = id; o.jeal = (o.jeal || 0) + 1;
-      return themSay(id, J[Math.min(o.jeal, J.length) - 1]);
+      const tier = J[Math.min(o.jeal, J.length) - 1];
+      return themSay(id, n === 2 ? [...EX_AGAIN[id], ...tier] : tier);   // 두 번째는 "또 그 형 얘기야?"도 같이
     }
     return themSay(id, n >= 2 ? EX_AGAIN[id] : EX_TALK[id][EX_CONTACT_RE.test(text) ? 'contact' : 'mention']);
   }
@@ -4420,7 +4421,7 @@ const OBSESS = {
     jealous: [
       ['근데 그 사람 얘기는 왜 해?', '나랑 얘기할 땐 나만 생각해'],
       ['너 나 질투 나는 거 알지?', '알면 그만 얘기하면 안될까?'],
-      ['그만 얘기해 줘', '너는 내 거잖아'],
+      ['그만 얘기해 줘', '너는 내 생각만 했으면 좋겠어'],
     ],
     watch: [
       () => ['지금 누구랑 연락해?', '내 답장은 늦게 하면서'],
