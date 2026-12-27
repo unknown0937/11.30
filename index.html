@@ -3333,8 +3333,8 @@ const SAVED_AS = {
   nk: n => ['아 그거 왜 물어봐 부끄럽게', n],
   jw: n => [/누나$/.test(n) ? `${n} ㅎㅎ` : `우리 ${n} ㅎㅎ`, '처음부터 이렇게 해놨어 😊'],
 };
-/* 내 번호: 잠금 비밀번호(생년월일)로 대충 만든다. 050314 → 010-0503-1405 */
-const myPhone = () => { const y = S.myYear ? String(S.myYear).slice(2) : '', b = S.myBirthday || ''; return y && b.length === 4 ? `010-${y}${b.slice(0, 2)}-${b.slice(2)}${y}` : '010-2030-1130'; };
+/* 내 번호: 010-1130-(생일 월일). 050314 → 010-1130-0314 */
+const myPhone = () => { const b = S.myBirthday || ''; return b.length === 4 ? `010-1130-${b}` : '010-2030-1130'; };
 /* 실제 연락처 저장명 (종성은 이름이라고 해 놓고 사실 ❤️) */
 function savedName(id) {
   const n = S.name, older = playerOlder(id), nm = older ? `${n}누나` : n;
