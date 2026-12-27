@@ -2273,7 +2273,7 @@ async function respond(id, text) {
   /* 성 붙여 불러서 서운해한 뒤 이름만 불러 주면 좋아한다 */
   if (S.fullAsk === id && new RegExp(`^((${c.label})(아|야|이|이야)?\\s*)?(오빠|오빵)?[\\s~!?.ㅋㅎ]*$`).test(text.trim()) && /\S/.test(text.replace(/[~!?.ㅋㅎ\s]/g, ''))) { S.fullAsk = null; return themSay(id, FULLNAME_WARM[id]); }
   /* 연상인 플레이어가 "정원아"라고 부르면 */
-  if (id === 'jw' && playerOlder('jw') && /^정원(아|이)?[\s~!?.ㅋㅎ]*$/.test(text.trim())) return themSay(id, ['네', '불렀어요?']);
+  if (id === 'jw' && playerOlder('jw') && /^정원(아|이)?[\s~!?.ㅋㅎ]*$/.test(text.trim())) return themSay(id, callBack(id));
   if (id === 'jw' && playerOlder('jw') && /^자기(야|아)?[\s~!?.ㅋㅎ]*$/.test(text.trim())) return themSay(id, ['네 누나ㅎㅎ']);
   /* "야"라고만 부르면: 호감도 10 이상은 조금 서운, 15 이상은 많이 서운 */
   if (/^야[\s!?~.ㅋㅎ]*$/.test(text.trim())) return themSay(id, S.affection[ci] >= 15 ? YA_DEEP[id] : S.affection[ci] >= 10 ? YA_MID[id] : ['왜?']);   // 10 미만이면 그냥 "왜?"
@@ -2282,7 +2282,7 @@ async function respond(id, text) {
   /* 종성을 "제이"라고 부르면: 처음엔 반가워하고, 그 뒤로는 이름 불렀을 때처럼 대답 */
   if (id === 'jay' && /^제이(야|아)?[\s~!?.ㅋㅎ]*$/.test(text.trim())) {
     if ((S.jayNick = (S.jayNick || 0) + 1) === 1) return themSay(id, ['제이? ㅋㅋ', '그렇게 부르는 사람 별로 없는데', '너가 부르니까 좀 좋다']);
-    return themSay(id, pickFresh('call:' + id, CALL_BACK[id]));
+    return themSay(id, callBack(id));
   }
   /* 종성을 "쫑생이"라고 부르면: 싫은 척하면서 대답은 한다 */
   if (id === 'jay' && /쫑생/.test(text)) {
@@ -2292,8 +2292,7 @@ async function respond(id, text) {
   /* 호감도 15 이상: 성까지 붙여 부르면 정 없다고 서운해하고, 다음에 이름만 불러 주면 좋아한다 (니키는 성이 없어 제외) */
   /* 이름만 부르면 "왜" (예: 종성아, 니키야, 정원 오빠, 오빠~) */
   if (new RegExp(`^((${c.label})(아|야|이|이야)?\\s*)?(오빠|오빵)?[\\s~!?.ㅋㅎ]*$`).test(text.trim()) && /\S/.test(text.replace(/[~!?.ㅋㅎ\s]/g, ''))) {
-    const L = CALL_BACK[id];
-    return themSay(id, pickFresh('call:' + id, L));
+    return themSay(id, callBack(id));
   }
   /* "질투해?"에 질투 난다고 하면 귀여워하거나 "난 어차피 너 좋아하는데" (처음 한 번 호감도 +1) */
   if (S.jealAsk === id) {
@@ -4388,14 +4387,20 @@ const OPPA_OLDER = {
   jk: ['ㅋㅋ 오빠?', '누나한테 오빠 소리 들으니까 기분 묘하다'], nk: ['뭐야', '누나가 오빠라고 하니까 이상하잖아ㅋㅋㅋㅋ'], jw: ['오빠? ㅎㅎ', '누나한테 그런 말 들으니까 설레는데'],
 };
 /* 이름만 불렀을 때 */
+/* 이름만 불렀을 때: 처음 한 번은 "불렀어?"까지, 그 뒤로는 짧게 대답만 */
 const CALL_BACK = {
-  jay: [['왜 ㅋㅋ'], ['왜 불러']],
-  sh: [['응 왜 ㅎㅎ'], ['응?']],
-  sunoo: [['웅 왜애? ㅎㅎ'], ['왜 불러엉 🥺']],
-  jk: [['왜'], ['웅 왜애?']],
-  nk: [['왜'], ['뭐']],
-  jw: [['응 왜 ㅎㅎ'], ['응, 불렀어? 😊']],
+  jay: { first: ['왜 ㅋㅋ', '불렀냐'], again: ['왜'] },
+  sh: { first: ['응 ㅎㅎ', '불렀어?'], again: ['응'] },
+  sunoo: { first: ['웅 왜애? ㅎㅎ', '불렀어?'], again: ['웅'] },
+  jk: { first: ['웅 왜애?', '불렀어?'], again: ['왜'] },
+  nk: { first: ['왜', '불렀어?'], again: ['왜'] },
+  jw: { first: ['응 ㅎㅎ', '불렀어? 😊'], again: ['응'] },
 };
+function callBack(id) {
+  const n = (S.callBackN = S.callBackN || {})[id] = (S.callBackN[id] || 0) + 1;
+  if (id === 'jw' && playerOlder('jw')) return n === 1 ? ['네', '불렀어요?'] : ['네'];   // 연상이면 정원은 "네"
+  return n === 1 ? CALL_BACK[id].first : CALL_BACK[id].again;
+}
 /* 노래 추천해 달라고 했을 때 (곡은 SONG_SHARE) */
 const SONG_REC_RE = /노래 ?추천|추천.{0,6}노래|플리 ?추천|(요즘|무슨|뭔) ?노래 ?(뭐 ?)?들|노래 ?뭐 ?들/;
 /* 호감도 12 두 번째: 내일 약속 잡기 */
