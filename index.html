@@ -3539,6 +3539,15 @@ const ATE_WITH = {
   nk: (r, g, e) => [`${r}?`, `${g} 둘이?`, '왜 나는 안 불렀어'],
   jw: (r, g, e) => [`${r}?`, `${g} 둘이서 ${e ? '먹은' : '그런'} 거야?`, '아 그렇구나', playerOlder('jw') ? (RAW_LINES.add(e ? '다음엔 저랑도 먹어 줘요' : '다음엔 저랑도 놀아 줘요'), e ? '다음엔 저랑도 먹어 줘요' : '다음엔 저랑도 놀아 줘요') : (e ? '다음엔 나랑도 먹어 줘' : '다음엔 나랑도 놀아 줘')],
 };
+/* 호감도 15 이상에서 "나 얼마나 좋아해?": 진지하게, 살짝 집착 섞어서 */
+const HOWMUCH_DEEP = {
+  jay: [{ pause: 2000 }, '진지하게 말해?', '너 연락 하나에 하루 기분이 다 바뀔 만큼', '다른 놈이 너 쳐다보는 것도 싫을 만큼'],
+  sh: ['ㅎㅎ 이번엔 장난 말고 진짜로 말할게', '자기 전에도 눈 뜨자마자도 너 생각해', '솔직히 너 다른 사람한테 뺏길까 봐 좀 무서울 만큼'],
+  sunoo: ['너무 많이 좋아해', '하루 종일 너 답장만 기다릴 만큼', '너 없으면 나 진짜 안 될 것 같아ㅠㅠ'],
+  jk: ['진지하게?', { pause: 1500 }, '호주에서 돌아온 이유가 너였다고 하면 믿을래?', '이제 너 없는 건 생각도 하기 싫어'],
+  nk: [{ typing: 3000 }, '많이', '너 딴 사람이랑 있으면 신경 쓰여서 아무것도 못 할 만큼', '그러니까 나만 봐'],
+  jw: ['ㅎㅎ 진짜 궁금해?', { pause: 2000 }, '너 없으면 하루가 텅 빈 것 같을 만큼', '그래서 너 놓치기 싫어', '절대로'],
+};
 /* "질투하지 마"에 대한 반응 (low: 호감도 15 미만, deep: 15 이상) */
 const NO_JEALOUS = {
   low: {
@@ -4087,7 +4096,8 @@ async function extraTalk(id, ci, c, text) {
   if (e.key === 'dream') S.dreamAsk = id;   // 다음 말에서 꿈 내용을 본다
   /* "좋아하는 사람 있어?", "누구 좋아해?": 호감도 10까지는 돌려 말하고, 그 뒤로는 내 이름을 대며 대놓고 말한다 */
   const say = e.key === 'havelike' || e.key === 'wholike' ? whoLikeLines(id, ci, e.lines[id])
-    : e.key === 'ificonfess' && S.affection[ci] >= 15 ? IF_CONFESS_DEEP[id] : e.lines[id];   // 호감도 15 이상: 제발 먼저 고백해 달라는 듯이
+    : e.key === 'ificonfess' && S.affection[ci] >= 15 ? IF_CONFESS_DEEP[id]
+    : e.key === 'howmuch' && S.affection[ci] >= 15 ? HOWMUCH_DEEP[id] : e.lines[id];   // 호감도 15 이상: 진지하게, 살짝 집착 섞어서   // 호감도 15 이상: 제발 먼저 고백해 달라는 듯이
   const ok = await themSay(id, say);
   const done = S.extraAff = S.extraAff || {};
   if (ok && e.aff && !done[e.key + id]) { done[e.key + id] = true; addAffection(ci); }
