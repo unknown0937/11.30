@@ -2109,7 +2109,7 @@ function send(id, text) {
   const fifth = ci >= 0 && S.flirtLast[id] && (fc[id] = (fc[id] || 0) + 1) === 5;
   if (ci >= 0) (S.sendAt = S.sendAt || {})[id] = Date.now();
   /* 집착 모드(호감도 15 이상인 정원·종성·선우): 다른 멤버나 딴 남자 얘기를 하면 바로 질투 (점점 세게) */
-  const obs = OBSESS[id] && obsessed(id) && (CHARS.some(o => o.chat !== id && text.includes(o.label)) || /딴 ?남자|다른 ?남자|남사친|남자 ?(애|사람)|소개팅|미팅/.test(text));
+  const obs = OBSESS[id] && obsessed(id) && S.bfTease !== id && (CHARS.some(o => o.chat !== id && text.includes(o.label)) || /딴 ?남자|다른 ?남자|남사친|남자 ?(애|사람)|소개팅|미팅/.test(text));
   if (obs) third = false;   // 집착 모드에선 "왜 자꾸 딴 남자 얘기해" 대신 단계별 질투
   /* 세 번 질투한 뒤에도 또 다른 남자 얘기를 하면: 읽고 답장 안 함 (읽씹) */
   if (obs && (obsState(id).jeal || 0) >= OBSESS[id].jealous.length) {
@@ -2173,7 +2173,8 @@ async function respond(id, text) {
     const x = CHARS.find(o => text.includes(o.label));
     if (x === c || (!x && /^너(야|지|잖아|라고)?[\s.!?~ㅋㅎ]*$|^너 ?말고 ?누구/.test(text.trim()))) return flirtSay(id, ci, 'bfself', BF_NAMED[id].self);
     if (x) {
-      const ok = await themSay(id, BF_NAMED[id].other(x.label));
+      const deepX = S.bfDeep === id; S.bfDeep = null;   // 호감도 15 이상이면 그 사람한테 엄청 빡쳐서 질투
+      const ok = await themSay(id, deepX ? BF_DEEP_NAMED[id](memberRef(id, x.chat), '걔') : BF_NAMED[id].other(x.label));
       const xi = CHARS.indexOf(x), xid = x.chat, g = S;
       if (ok && !rejectedChat(xid)) S.timers.push(setTimeout(() => {
         if (S !== g) return;
@@ -2188,6 +2189,11 @@ async function respond(id, text) {
     if (/장난|농담|구라|뻥|아니|거짓말|ㅋㅋ/.test(text)) { const d = S.bfDeep === id; S.bfDeep = null; return themSay(id, d ? BF_DEEP_RELIEF[id] : EXTRA_BF[id].relief); }
     /* 당황한 뒤 "진짜야" "진심이야": 그동안 가지고 논 거냐며 엄청 질투 */
     if (S.bfDeep === id && /진짜|진심|정말|ㄹㅇ|레알|사실|맞아|^(응|어|엉|ㅇㅇ)/.test(text.trim())) { S.bfDeep = null; return themSay(id, BF_DEEP_REAL[id]); }
+    /* 멤버가 아닌 이름을 대면 (호감도 15 이상일 때만): 그 이름으로 빡쳐서 질투 */
+    if (S.bfDeep === id) {
+      const nm = text.trim().replace(/[\s.!?~ㅋㅎ]+$/, '').replace(/(이?라는 ?(사람|애|남자)|이?라고|이에요|예요|이야|야|임|요)$/, '');
+      if (/^[가-힣]{2,4}$/.test(nm) && !/^(몰라|비밀|그냥|있어|없어|말 ?안 ?해|안 ?알려|누구|싫어)/.test(nm)) { S.bfDeep = null; return themSay(id, BF_DEEP_NAMED[id](nm, '그 사람')); }
+    }
   }
   /* "올릴까 말까?"에 대한 대답: 좋다고 하면 게시물을 올리고, 올리지 말라고 하면 "너한테만 보여주려고 한 거였어" */
   /* 호감도 12 두 번째 이벤트: 내일 약속 잡기. "내일 뭐해?" → (무슨 대답이든) 약속 제안 → 안 된다는 말이 아니면 좋다는 걸로 받는다 */
@@ -3463,6 +3469,15 @@ const BF_DEEP_RELIEF = {
   nk: [{typing:2500}, '하', '진짜 짜증나', '놀랐잖아', '그런 장난 치지 마'],
   jw: ['아', {pause:2000}, '진짜 다행이다', '근데 나 지금 좀 화나려고 해', '그런 장난은 하지 마'],
 };
+/* 당황한 뒤 남친 이름을 대면: 그 사람한테 엄청 빡쳐서 질투 (x = 이름) */
+const BF_DEEP_NAMED = {
+  jay: (x, p) => [`${x}?`, { pause: 2000 }, '하', `${x} 걔가 나보다 뭐가 나은데`, '진짜 열받네', '나 지금 화나서 아무 말도 안 나와'],
+  sh: (x, p) => [`${x}?`, { pause: 2500 }, 'ㅎㅎ', '아니 웃음이 안 나오네', `${p === '걔' ? '걔가' : '그 사람이'} 너한테 뭘 해 줬는데`, '나 지금 진짜 화나'],
+  sunoo: (x, p) => [`${x}???`, '아니 왜 하필', `나 ${p} 진짜 싫어`, `나보다 ${p === '걔' ? '걔가' : '그 사람이'} 좋아?ㅠㅠ`, '질투 나서 미치겠어'],
+  jk: (x, p) => [`${x}? ㅋㅋ`, { pause: 2000 }, '하 진짜 어이없다', `내가 ${p}보다 못한 게 뭔데`, '짜증 나서 아무것도 못 하겠어'],
+  nk: (x, p) => [{ typing: 4000 }, `${x}?`, '왜', '걔가 뭔데', '짜증나'],
+  jw: (x, p) => [`${x}?`, { pause: 3000 }, '나 지금 좀 많이 화나', `${x} ${p === '걔' ? '걔' : '그 사람'} 어디가 그렇게 좋은데`, '나보다 더 잘해 줄 자신 있대?', '말해 봐'],
+};
 /* 당황한 뒤 "진짜야"라고 하면: 엄청 당혹스러워하고 질투 */
 const BF_DEEP_REAL = {
   jay: [{pause:3000}, '진짜라고?', {pause:2000}, '하', '그럼 지금까지 나랑 연락한 건 뭔데', '나 혼자 착각한 거였냐', '됐다', '가서 남친이랑 놀아'],
@@ -3503,11 +3518,11 @@ const NO_CLING = {
   },
   deep: {
     jay: [{ pause: 2000 }, '그럼 어떡하라고', '너 연락 없으면 하루 종일 아무것도 손에 안 잡히는데', '나 버리지 마 진짜'],
-    sh: ['ㅎㅎ 나 집착하는 거 싫어?', { pause: 2000 }, '근데 나 너 아니면 안 돼', '너 없으면 나 진짜 이상해질 것 같아'],
-    sunoo: ['헐 나 싫어진 거야?ㅠㅠ', '싫어하지 마', '나 너밖에 없단 말이야', '나 버리면 안 돼 🥺'],
+    sh: ['ㅎㅎ 나 집착하는 거 싫어?', { pause: 2000 }, '근데 나 너 아니면 안 돼', '너 없으면 나 진짜 미칠 것 같아'],
+    sunoo: ['뭐라고...?', '나 집착안했는데', '근데 너가 이해해줘', '나 너밖에 없단 말이야', '나 버리면 안 돼 🥺'],
     jk: ['집착하지 말라고?', { pause: 1500 }, '그럼 너 딴 데 가면 어떡해', '나 그거 못 참아', '계속 나만 봐 줘'],
     nk: [{ typing: 3500 }, '싫어', '너 놓치는 게 더 무서워', '그러니까 그런 말 하지 마'],
-    jw: ['나 무거워?', { pause: 2500 }, '근데 나 원래 이래', '너 없으면 나 진짜 아무것도 아니야', '그러니까 어디 가지 마'],
+    jw: ['나 무서워?', { pause: 2500 }, '근데 나 원래 이래', '너 없으면 나 진짜 아무것도 아니야', '그러니까 어디 가지 마'],
   },
 };
 /* "다 컸네" "이제 어른이네"에 대한 반응 (older = 플레이어가 연상) */
