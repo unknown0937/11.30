@@ -2253,6 +2253,17 @@ async function respond(id, text) {
     done[tier] = true;
     return themSay(id, NIKI_JP[tier][0]);
   }
+  /* 재윤한테 "했또?" "먹었또" 같은 애교체: 처음엔 놀리냐고, 두 번째엔 귀엽다고 */
+  if (id === 'jk' && (S.ddoN || 0) < 2 && /([가-힣])또[\s?!~ㅋㅎ.]*$/.test(text.trim())) {
+    const pc = text.trim().match(/([가-힣])또[\s?!~ㅋㅎ.]*$/)[1], code = pc.charCodeAt(0) - 0xAC00;
+    if (code % 28 === 20 || /[해돼와줘봐자가어아지야]/.test(pc)) {
+      S.ddoN = (S.ddoN || 0) + 1;
+      const n = playerOlder('jk') ? '누나' : S.name;
+      const L = S.ddoN === 1 ? ['헐', n, '나 지금 놀리는거야?ㅋㅋㅋ'] : ['근데', playerOlder('jk') ? '누나가 쓰니까' : `${josa(S.name, '이가', '가')} 쓰니까`, '좀 귀엽다ㅋㅋ'];
+      L.forEach(x => RAW_LINES.add(x));
+      return themSay(id, L);
+    }
+  }
   /* 재윤을 Jake/제이크라고 부르면 설레한다. 두 번까지 반응하고, 처음 한 번 호감도 +1 */
   if (id === 'jk' && /jake|제이크/i.test(text) && (S.jakeN = (S.jakeN || 0)) < 2) {
     const ok = await themSay(id, JAKE_CALL[S.jakeN++]);
