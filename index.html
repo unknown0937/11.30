@@ -2099,6 +2099,9 @@ function send(id, text) {
   if (id !== 'unknown') S.flirtLast[id] = LOVE_RE.test(text) || CUTE_RE.test(text) || intentOf(text) === 'flirt';
   pushMsg(id, { ...me(text), un: true });   // un: 상대가 아직 안 읽음 (말풍선 옆에 노란 1)
   text = text.replace(/리키/g, '니키');   // 니키 = 리키 (본명). 화면엔 쓴 그대로, 알아듣는 건 똑같이
+  /* 제이 = 종성, 제이크 = 재윤 (본인 채팅에서는 애칭 반응이 따로 있어서 그대로 둔다) */
+  if (id !== 'jk') text = text.replace(/제이크/g, '재윤');
+  if (id !== 'jay') text = text.replace(/제이(?!크)/g, '종성');
   /* 이스터에그: "구미지그녀는감히전설이라고할수있다" → 모든 멤버가 찬양하고 호감도가 바로 15 (몇 번이든) */
   if (!S.over && text.replace(/[\s.!~,]/g, '') === '구미지그녀는감히전설이라고할수있다') { legendEgg(id); return; }
   /* 다른 멤버 얘기를 세 번째로 하면, 대답 뒤에 "근데 왜 자꾸 내 앞에서 딴 남자 얘기해?" */
