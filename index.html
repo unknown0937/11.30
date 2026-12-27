@@ -3333,6 +3333,47 @@ const SAVED_AS = {
   nk: n => ['아 그거 왜 물어봐 부끄럽게', n],
   jw: n => [/누나$/.test(n) ? `${n} ㅎㅎ` : `우리 ${n} ㅎㅎ`, '처음부터 이렇게 해놨어 😊'],
 };
+/* 실제 연락처 저장명 (종성은 이름이라고 해 놓고 사실 ❤️) */
+function savedName(id) {
+  const n = S.name, older = playerOlder(id), nm = older ? `${n}누나` : n;
+  return { jay: '❤️', sh: older ? nm : `우리 ${n}`, sunoo: older ? `${nm}💛` : `${n}공주💛`, jk: `${nm} 🐶❤️`, nk: nm, jw: older ? nm : `우리 ${n}` }[id];
+}
+/* 연락처 화면 캡처 이미지를 만들어 SELFIES에 넣고 키를 돌려준다 */
+function savedShot(id) {
+  const name = savedName(id), key = 'saved_' + id + '_' + name;
+  if (SELFIES[key]) return key;
+  const x = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const F = `font-family="-apple-system,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif"`;
+  const btn = (i, ic, lb) => { const bx = 16 + i * 90; return `<rect x="${bx}" y="318" width="82" height="62" rx="12" fill="#fff"/><text x="${bx + 41}" y="346" font-size="20" text-anchor="middle" fill="#0a84ff">${ic}</text><text x="${bx + 41}" y="368" font-size="11" text-anchor="middle" fill="#0a84ff">${lb}</text>`; };
+  const row = (y, t, last) => `<text x="32" y="${y}" font-size="16" fill="#0a84ff">${t}</text>` + (last ? '' : `<rect x="32" y="${y + 14}" width="342" height="0.6" fill="#d1d1d6"/>`);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="390" height="760" viewBox="0 0 390 760" ${F}>
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4b8c2"/><stop offset="1" stop-color="#868b97"/></linearGradient></defs>
+<rect width="390" height="760" fill="#f2f2f7"/>
+<text x="44" y="34" font-size="16" font-weight="600" fill="#000">${x(clockText(false))}</text>
+<rect x="306" y="22" width="4" height="8" rx="1" fill="#000"/><rect x="312" y="19" width="4" height="11" rx="1" fill="#000"/><rect x="318" y="16" width="4" height="14" rx="1" fill="#000"/>
+<rect x="332" y="17" width="25" height="13" rx="3.5" fill="none" stroke="#000" stroke-opacity=".4"/><rect x="334" y="19" width="16" height="9" rx="2" fill="#000"/><rect x="358" y="21" width="2" height="5" rx="1" fill="#000" fill-opacity=".4"/>
+<text x="14" y="82" font-size="17" fill="#0a84ff">‹ 연락처</text><text x="376" y="82" font-size="17" fill="#0a84ff" text-anchor="end">편집</text>
+<circle cx="195" cy="172" r="56" fill="url(#g)"/><text x="195" y="190" font-size="46" font-weight="500" fill="#fff" text-anchor="middle">${x(S.name.slice(0, 1))}</text>
+<text x="195" y="284" font-size="30" font-weight="600" fill="#000" text-anchor="middle">${x(name)}</text>
+${btn(0, '💬', '메시지')}${btn(1, '📞', '전화')}${btn(2, '📹', '영상 통화')}${btn(3, '✉️', '메일')}
+<rect x="16" y="398" width="358" height="72" rx="12" fill="#fff"/>
+<text x="32" y="426" font-size="13" fill="#000">휴대전화</text><text x="32" y="452" font-size="17" fill="#0a84ff">010-2030-1130</text>
+<rect x="16" y="484" width="358" height="88" rx="12" fill="#fff"/><text x="32" y="510" font-size="13" fill="#000">메모</text>
+<rect x="16" y="586" width="358" height="132" rx="12" fill="#fff"/>
+${row(616, '메시지 보내기')}${row(660, '연락처 공유')}${row(704, '즐겨찾기에 추가', true)}
+</svg>`;
+  SELFIES[key] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  return key;
+}
+/* 캡처 보낼 때 같이 하는 말 */
+const SAVED_PROOF = {
+  jay: img => ['아 몰라', '사실 이렇게 해놨어', img, '됐냐'],
+  sh: img => ['ㅎㅎ 못 믿는 거야?', img, '봤지?'],
+  sunoo: img => ['당연하지이 ㅎㅎ', img, '진짜지? 💛'],
+  jk: img => ['ㅋㅋ 의심하는 거야?', img, '이제 믿지?'],
+  nk: img => ['아 진짜', img, '됐지'],
+  jw: img => [playerOlder('jw') ? (RAW_LINES.add('그럼요 ㅎㅎ'), '그럼요 ㅎㅎ') : 'ㅎㅎ 그럼', img, '처음 저장할 때부터 이거였어'],
+};
 /* 애칭 지어 달라고 할 때 (n = "미지야"처럼 부르는 말) */
 const NICKNAME = {
   jay: n => ['애칭은 무슨 ㅋㅋ', `그냥 ${n}`, '부끄럽게'],
@@ -3765,16 +3806,19 @@ async function extraTalk(id, ci, c, text) {
   if (mm && mm[1] !== c.label && !/^(너|나|엄마|아빠|강아지|집|가족|친구|오빠|우리|자기|여보|얼굴|사진|목소리|셀카|너무|진짜|완전|빨리|지금|오늘|내일)$/.test(mm[1]))
     return CHARS.some(o => o.label === mm[1]) ? themSay(id, MISS_OTHER[id](mm[1])) : false;
   /* "나 폰에 뭐라고 저장했어?": 다들 "(이름)❤️". 종성은 그냥 이름이라고 하고, 진짜냐고 하면 사실 ❤️ 하나로 저장했다고 */
-  if (S.savedAsk === id) {
+  /* 저장명 물어본 다음 "인증해" "캡처해": 연락처 화면 캡처를 보낸다 (종성은 "진짜?"만 해도 사실 ❤️라고 털어놓고 캡처) */
+  if ((S.savedAsk === id && (/인증|캡처|캡쳐|스샷|스크린샷|보여|증거|사진/.test(text) || (id === 'jay' && /진짜|구라|거짓말|뻥|확인/.test(text))))
+      || /(저장|연락처).{0,10}(인증|캡처|캡쳐|스샷|스크린샷|보여)/.test(text)) {
     S.savedAsk = null;
-    if (/진짜|보여|인증|캡처|캡쳐|구라|거짓말|뻥|확인/.test(text)) return themSay(id, ['아 몰라', '❤️ 이렇게만 해놨어', '됐냐']);
+    return themSay(id, SAVED_PROOF[id]({ img: savedShot(id) }));
   }
+  if (S.savedAsk === id) S.savedAsk = null;
   if (/(뭐라고|머라고|어떻게|뭘로|뭐로|머로|무엇으로) ?저장|저장 ?(명|이름)|저장 ?(뭐라고|머라고|뭐로|뭘로) ?(했|해)|저장 ?(된|한) ?거 ?(뭐|머)/.test(text)) {
     const nm = playerOlder(id) ? `${S.name}누나` : S.name;   // 연상이면 "미지누나"로 저장
     const lines = SAVED_AS[id](nm);
     if (playerOlder(id)) lines.forEach(x => typeof x === 'string' && x.includes(nm) && RAW_LINES.add(x));   // 누나 호칭 변환 안 거치게
     const ok = await flirtSay(id, ci, 'saved', lines);
-    if (ok && id === 'jay') S.savedAsk = id;
+    if (ok) S.savedAsk = id;
     return ok;
   }
   /* "다른 남자한테 고백받았어" → 진지하게 질투하며 뭐라고 했냐고 물음 → 거절했다: 안도(+1) / 받았다: "…장난이지?" */
