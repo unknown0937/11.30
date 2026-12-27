@@ -2121,7 +2121,7 @@ function send(id, text) {
   const fifth = ci >= 0 && S.flirtLast[id] && (fc[id] = (fc[id] || 0) + 1) === 5;
   if (ci >= 0) (S.sendAt = S.sendAt || {})[id] = Date.now();
   /* 집착 모드(호감도 15 이상인 정원·종성·선우): 다른 멤버나 딴 남자 얘기를 하면 바로 질투 (점점 세게) */
-  const obs = OBSESS[id] && obsessed(id) && S.bfTease !== id && !ATE_WITH_RE.test(text) && (CHARS.some(o => o.chat !== id && text.includes(o.label)) || /딴 ?남자|다른 ?남자|남사친|남자 ?(애|사람)|소개팅|미팅/.test(text));
+  const obs = OBSESS[id] && obsessed(id) && S.bfTease !== id && !ATE_WITH_RE.test(text) && (CHARS.some(o => o.chat !== id && text.includes(o.label)) || /딴 ?남자|다른 ?남자|남사친|남자 ?(애|사람)|소개팅|미팅/.test(text) || EX_RE.test(text));   // 전남친 얘기도 질투 단계에 들어간다
   if (obs) third = false;   // 집착 모드에선 "왜 자꾸 딴 남자 얘기해" 대신 단계별 질투
   /* 세 번 질투한 뒤에도 또 다른 남자 얘기를 하면: 읽고 답장 안 함 (읽씹) */
   if (obs && (obsState(id).jeal || 0) >= OBSESS[id].jealous.length) {
@@ -2131,7 +2131,8 @@ function send(id, text) {
   }
   enqueue(id, async () => {
     await respondLoose(id, text);
-    if (obs && !rejectedChat(id) && !S.over) { const o = obsState(id), J = OBSESS[id].jealous; o.jeal = (o.jeal || 0) + 1; await themSay(id, J[Math.min(o.jeal, J.length) - 1]); }
+    if (S.exJealDone === id) S.exJealDone = null;
+    else if (obs && !rejectedChat(id) && !S.over) { const o = obsState(id), J = OBSESS[id].jealous; o.jeal = (o.jeal || 0) + 1; await themSay(id, J[Math.min(o.jeal, J.length) - 1]); }
     if (third && !rejectedChat(id)) await themSay(id, OTHER_TALK[id]);
     if (fifth && !rejectedChat(id) && !S.over) await themSay(id, FLIRT_FIVE[id]);
   });
@@ -2253,6 +2254,12 @@ async function respond(id, text) {
   /* 전남친 얘기: 연락 왔다고 하면 / 그냥 얘기만 꺼내면 */
   if (EX_RE.test(text)) {   // 두 번째부터는 더 예민하게
     const n = (S.exN = S.exN || {})[id] = (S.exN[id] || 0) + 1;
+    /* 호감도 15 이상(집착 모드): 두 번째부터는 같은 말 반복 대신 질투 단계만 올라간다 */
+    if (n >= 2 && OBSESS[id] && obsessed(id)) {
+      const o = obsState(id), J = OBSESS[id].jealous;
+      S.exJealDone = id; o.jeal = (o.jeal || 0) + 1;
+      return themSay(id, J[Math.min(o.jeal, J.length) - 1]);
+    }
     return themSay(id, n >= 2 ? EX_AGAIN[id] : EX_TALK[id][EX_CONTACT_RE.test(text) ? 'contact' : 'mention']);
   }
   /* 니키에게 "일본어 해 줘" → 호감도 10 미만이면 아무 말, 10 이상이면 슬쩍 좋아한다고 한다 (일본어 말풍선은 누르면 복사된다) */
