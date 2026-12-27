@@ -1004,6 +1004,15 @@ const TOPICS = {
     nk: [['사진? ㅋㅋ', { img: 'nk' }, '이거면 돼?']],
     jw: [['ㅎㅎ 잘 나왔나 모르겠다', { img: 'jw' }]],
   } },
+  /* 이미 먹었다고 말할 때 (질문이 아닐 때): 뭐 먹었냐고 묻는다 */
+  ate: { re: /(밥|저녁|점심|아침|야식|간식|라면|치킨|피자|떡볶이|고기|파스타).{0,6}(먹었어|먹었다|먹었지|먹었음|먹음|먹고 ?왔|먹고 ?옴)(?![가-힣]*\?)[\s.!~ㅋㅎ]*$/, lines: {
+    jay: [['오 뭐 먹었는데', '맛있었냐']],
+    sh: [['잘했네 ㅎㅎ', '뭐 먹었어?']],
+    sunoo: [['오 뭐 먹었어?', '맛있었어? ㅎㅎ']],
+    jk: [['오 뭐 먹었어?', '나도 데려가지 ㅋㅋ']],
+    nk: [['뭐 먹었는데', '맛있었어?']],
+    jw: [['잘 챙겨 먹었네 ㅎㅎ', '뭐 먹었어?']],
+  } },
   food: { re: /배고|배고파|밥|먹었|먹을|먹고|야식|치킨|라면|피자|맛있|간식|떡볶이/, lines: {
     jay: [['또 배고파? ㅋㅋ', '이 시간에 라면 먹으면 내일 붓는다 ㅋㅋ'], ['나도 배고프다 ㅋㅋ 야구장 핫도그라도 사갈까']],
     sh: [['이 시간에 먹으면 속 불편해 ㅎㅎ', '내일 아침에 맛있는 거 먹자'], ['밥은 제대로 챙겨 먹었어?']],
@@ -1174,7 +1183,7 @@ const CUTE_SERIOUS = {
   jw: ['…', '진짜 왜 그래…', '너 때문에 잠 다 깼어'],
 };
 const TOPIC_FIRST = ['wholike', 'slang', 'jagiya', 'lastweek', 'myBirthday', 'birthday', 'crush', 'gf', 'thinkme', 'missme', 'pretty', 'date', 'hold', 'ideal', 'photo'];
-const TOPIC_ORDER = ['michinom', 'crazy', 'pervert', 'food', 'drink', 'scared', 'bored', 'angry', 'weather', 'study', 'music', 'media', 'meet', 'call', 'thanks', 'sorry', 'laugh', 'bye', 'ok', 'sad'];
+const TOPIC_ORDER = ['michinom', 'crazy', 'pervert', 'ate', 'food', 'drink', 'scared', 'bored', 'angry', 'weather', 'study', 'music', 'media', 'meet', 'call', 'thanks', 'sorry', 'laugh', 'bye', 'ok', 'sad'];
 const topicOf = (t, order) => order.find(k => TOPICS[k].re.test(t));
 /* 플레이어 생일(잠금 비밀번호) → "3월 14일" */
 const myBday = () => `${+S.myBirthday.slice(0, 2)}월 ${+S.myBirthday.slice(2)}일`;
