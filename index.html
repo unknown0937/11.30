@@ -3333,6 +3333,8 @@ const SAVED_AS = {
   nk: n => ['아 그거 왜 물어봐 부끄럽게', n],
   jw: n => [/누나$/.test(n) ? `${n} ㅎㅎ` : `우리 ${n} ㅎㅎ`, '처음부터 이렇게 해놨어 😊'],
 };
+/* 내 번호: 잠금 비밀번호(생년월일)로 대충 만든다. 050314 → 010-0503-1405 */
+const myPhone = () => { const y = S.myYear ? String(S.myYear).slice(2) : '', b = S.myBirthday || ''; return y && b.length === 4 ? `010-${y}${b.slice(0, 2)}-${b.slice(2)}${y}` : '010-2030-1130'; };
 /* 실제 연락처 저장명 (종성은 이름이라고 해 놓고 사실 ❤️) */
 function savedName(id) {
   const n = S.name, older = playerOlder(id), nm = older ? `${n}누나` : n;
@@ -3357,7 +3359,7 @@ function savedShot(id) {
 <text x="195" y="284" font-size="30" font-weight="600" fill="#000" text-anchor="middle">${x(name)}</text>
 ${btn(0, '💬', '메시지')}${btn(1, '📞', '전화')}${btn(2, '📹', '영상 통화')}${btn(3, '✉️', '메일')}
 <rect x="16" y="398" width="358" height="72" rx="12" fill="#fff"/>
-<text x="32" y="426" font-size="13" fill="#000">휴대전화</text><text x="32" y="452" font-size="17" fill="#0a84ff">010-2030-1130</text>
+<text x="32" y="426" font-size="13" fill="#000">휴대전화</text><text x="32" y="452" font-size="17" fill="#0a84ff">${myPhone()}</text>
 <rect x="16" y="484" width="358" height="88" rx="12" fill="#fff"/><text x="32" y="510" font-size="13" fill="#000">메모</text>
 <rect x="16" y="586" width="358" height="132" rx="12" fill="#fff"/>
 ${row(616, '메시지 보내기')}${row(660, '연락처 공유')}${row(704, '즐겨찾기에 추가', true)}
@@ -4719,7 +4721,7 @@ PAGES.phone = {
   },
   contacts() {
     const list = [...CHARS.map(c => [c.label, '휴대전화']), ['엄마', '휴대전화']].sort((x, y) => x[0].localeCompare(y[0], 'ko'));
-    return head('연락처', '<span>＋</span>') + `<div class="scroll"><div class="row" data-toast="내 번호: 010-2030-1130">${myAv('round')}<div class="mid"><div class="t1">${esc(S.name)}</div><div class="t2">내 카드</div></div></div>` +
+    return head('연락처', '<span>＋</span>') + `<div class="scroll"><div class="row" data-toast="내 번호: ${myPhone()}">${myAv('round')}<div class="mid"><div class="t1">${esc(S.name)}</div><div class="t2">내 카드</div></div></div>` +
       list.map(([n, role]) => `<div class="row" data-toast="지금 이 시간에 전화하긴 좀…">${avatarOf(n, 'round')}<div class="mid"><div class="t1">${n}</div><div class="t2">${role}</div></div></div>`).join('') +
       `</div>` + tabs(PHONE_TABS, 'contacts');
   },
@@ -5377,7 +5379,7 @@ PAGES.settings = {
     const r = (ic, bg, t, right, attr = '') => `<div class="row" ${attr}><div class="sic" style="background:${bg}">${ic}</div><div class="mid"><div class="t1" style="font-weight:400">${t}</div></div>${right}</div>`;
     const ch = '<span class="chev">›</span>';
     return head('설정') + `<div class="scroll">
-      <div class="group">${r('🙂', '#555', `<b>${esc(S.name)}</b><br><span style="font-size:13px;color:var(--sub)">010-2030-1130</span>`, ch, 'data-go="about"')}</div>
+      <div class="group">${r('🙂', '#555', `<b>${esc(S.name)}</b><br><span style="font-size:13px;color:var(--sub)">${myPhone()}</span>`, ch, 'data-go="about"')}</div>
       <div class="group">
         ${r('✈️', '#ff9500', '에어플레인 모드', '<span class="tgl" data-tg></span>')}
         ${r('📶', '#0a84ff', 'Wi-Fi', '<span style="color:var(--sub)">Home_5G ›</span>', 'data-toast="Home_5G에 연결됨"')}
@@ -5401,7 +5403,7 @@ PAGES.settings = {
       </div></div>`;
   },
   about() {
-    return head('휴대전화 정보') + `<div class="scroll"><div class="ctable"><div><span>이름</span>${esc(S.name)}의 휴대전화</div><div><span>내 번호</span>010-2030-1130</div><div><span>저장 공간</span>98.2GB / 128GB</div></div></div>`;
+    return head('휴대전화 정보') + `<div class="scroll"><div class="ctable"><div><span>이름</span>${esc(S.name)}의 휴대전화</div><div><span>내 번호</span>${myPhone()}</div><div><span>저장 공간</span>98.2GB / 128GB</div></div></div>`;
   },
 };
 
