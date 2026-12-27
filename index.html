@@ -2178,6 +2178,7 @@ async function respond(id, text) {
     if (x) {
       const deepX = S.bfDeep === id; S.bfDeep = null;   // 호감도 15 이상이면 그 사람한테 엄청 빡쳐서 질투
       const ok = await themSay(id, deepX ? BF_DEEP_NAMED[id](memberRef(id, x.chat), '걔') : BF_NAMED[id].other(x.label));
+      if (ok && deepX && id === 'sunoo') await deleteLastThem(id, 2000);
       const xi = CHARS.indexOf(x), xid = x.chat, g = S;
       if (ok && !rejectedChat(xid)) S.timers.push(setTimeout(() => {
         if (S !== g) return;
@@ -2195,7 +2196,7 @@ async function respond(id, text) {
     /* 멤버가 아닌 이름을 대면 (호감도 15 이상일 때만): 그 이름으로 빡쳐서 질투 */
     if (S.bfDeep === id) {
       const nm = text.trim().replace(/[\s.!?~ㅋㅎ]+$/, '').replace(/(이?라는 ?(사람|애|남자)|이?라고|이에요|예요|이야|야|임|요)$/, '');
-      if (/^[가-힣]{2,4}$/.test(nm) && !/^(몰라|비밀|그냥|있어|없어|말 ?안 ?해|안 ?알려|누구|싫어)/.test(nm)) { S.bfDeep = null; return themSay(id, BF_DEEP_NAMED[id](nm, '그 사람')); }
+      if (/^[가-힣]{2,4}$/.test(nm) && !/^(몰라|비밀|그냥|있어|없어|말 ?안 ?해|안 ?알려|누구|싫어)/.test(nm)) { S.bfDeep = null; const ok = await themSay(id, BF_DEEP_NAMED[id](nm, '그 사람')); if (ok && id === 'sunoo') await deleteLastThem(id, 2000); return ok; }
     }
   }
   /* "올릴까 말까?"에 대한 대답: 좋다고 하면 게시물을 올리고, 올리지 말라고 하면 "너한테만 보여주려고 한 거였어" */
@@ -3474,13 +3475,19 @@ const BF_DEEP_RELIEF = {
 };
 /* 당황한 뒤 남친 이름을 대면: 그 사람한테 엄청 빡쳐서 질투 (x = 이름) */
 const BF_DEEP_NAMED = {
-  jay: (x, p) => [`${x}?`, { pause: 2000 }, '하', `${x} 걔가 나보다 뭐가 나은데`, '진짜 열받네', '나 지금 화나서 아무 말도 안 나와'],
-  sh: (x, p) => [`${x}?`, { pause: 2500 }, 'ㅎㅎ', '아니 웃음이 안 나오네', `${p === '걔' ? '걔가' : '그 사람이'} 너한테 뭘 해 줬는데`, '나 지금 진짜 화나'],
-  sunoo: (x, p) => [`${x}???`, '아니 왜 하필', `나 ${p} 진짜 싫어`, `나보다 ${p === '걔' ? '걔가' : '그 사람이'} 좋아?ㅠㅠ`, '질투 나서 미치겠어'],
-  jk: (x, p) => [`${x}? ㅋㅋ`, { pause: 2000 }, '하 진짜 어이없다', `내가 ${p}보다 못한 게 뭔데`, '짜증 나서 아무것도 못 하겠어'],
-  nk: (x, p) => [{ typing: 4000 }, `${x}?`, '왜', '걔가 뭔데', '짜증나'],
-  jw: (x, p) => [`${x}?`, { pause: 3000 }, '나 지금 좀 많이 화나', `${x} ${p === '걔' ? '걔' : '그 사람'} 어디가 그렇게 좋은데`, '나보다 더 잘해 줄 자신 있대?', '말해 봐'],
+  jay: (x, p) => [`${x}?`, { pause: 2000 }, '하', '와 진짜 화난다', `${x} 걔가 나보다 뭐가 나은데`, '그냥 헤어지면 안돼?'],
+  sh: (x, p) => [`${x}?`, { pause: 2500 }, 'ㅎㅎ', '아니 웃음이 안 나오네', `${p === '걔' ? '걔가' : '그 사람이'} 너한테 뭘 해 줬는데`, () => playerOlder('sh') ? (RAW_LINES.add('제가 옆에 있는데 그런 애랑 사귈 거예요?'), '제가 옆에 있는데 그런 애랑 사귈 거예요?') : '내가 옆에 있는데 그런 애랑 사귈꺼야?'],
+  sunoo: (x, p) => [`${x}???`, '아니...', `나보다 ${p === '걔' ? '걔가' : '그 사람이'} 좋아?ㅠㅠ`, { typing: 3500 }, '진작에 고백할껄...'],   // 마지막 줄은 2초 뒤 삭제
+  jk: (x, p) => [`${x}? ㅋㅋ`, { pause: 2000 }, '하 진짜 어이없다', '내가 훨씬 나은데', '헤어져'],
+  nk: (x, p) => [{ typing: 4000 }, `${x}?`, p === '걔' ? '걔가 뭐가 좋은데' : '뭐하는 사람이야?', '너가 훨씬 아까운데', '너한테는 내가 더 잘 어울리지 않아?'],
+  jw: (x, p) => [`${x}?`, { pause: 3000 }, `${x} ${p === '걔' ? '걔' : '그 사람'} 어디가 그렇게 좋은데`, '나보다 더 잘해 줄 자신 있대?', '말해 봐'],
 };
+/* 마지막으로 보낸 말을 ms 뒤에 지운다 (삭제된 메시지입니다) */
+async function deleteLastThem(id, ms) {
+  const g = S, last = [...(S.extra[id] || [])].reverse().find(x => x.t === 'them' && !x.deleted);
+  await wait(ms); if (S !== g || !last) return;
+  last.deleted = true; last.text = '삭제된 메시지입니다.'; refreshChat(id);
+}
 /* 당황한 뒤 "진짜야"라고 하면: 엄청 당혹스러워하고 질투 */
 const BF_DEEP_REAL = {
   jay: [{pause:3000}, '진짜라고?', {pause:2000}, '하', '그럼 지금까지 나랑 연락한 건 뭔데', '나 혼자 착각한 거였냐', '됐다', '가서 남친이랑 놀아'],
