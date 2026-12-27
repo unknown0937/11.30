@@ -3318,9 +3318,9 @@ const OTHER_CONFESS = {
 };
 /* 폰에 뭐라고 저장했냐고 할 때 (n = 플레이어 이름) */
 const SAVED_AS = {
-  jay: n => ['그냥 이름으로 해놨는데? ㅋㅋ'],
+  jay: n => [/누나$/.test(n) ? `그냥 ${n}로 해놨는데? ㅋㅋ` : '그냥 이름으로 해놨는데? ㅋㅋ'],
   sh: n => [`우리 ${n}`, '왜? ㅎㅎ'],
-  sunoo: n => [`${n}공주💛 ㅎㅎ`, '맘에 들어?'],
+  sunoo: n => [/누나$/.test(n) ? `${n}💛 ㅎㅎ` : `${n}공주💛 ㅎㅎ`, '맘에 들어?'],
   jk: n => [`${n} 🐶❤️ ㅋㅋ`, '강아지 같아서'],
   nk: n => ['아 그거 왜 물어봐 부끄럽게', n],
   jw: n => [`우리 ${n} ㅎㅎ`, '처음부터 이렇게 해놨어 😊'],
@@ -3708,7 +3708,10 @@ async function extraTalk(id, ci, c, text) {
     if (/진짜|보여|인증|캡처|캡쳐|구라|거짓말|뻥|확인/.test(text)) return themSay(id, ['아 몰라', '❤️ 이렇게만 해놨어', '됐냐']);
   }
   if (/(뭐라고|머라고|어떻게|뭘로|뭐로|머로|무엇으로) ?저장|저장 ?(명|이름)|저장 ?(뭐라고|머라고|뭐로|뭘로) ?(했|해)|저장 ?(된|한) ?거 ?(뭐|머)/.test(text)) {
-    const ok = await flirtSay(id, ci, 'saved', SAVED_AS[id](S.name));
+    const nm = playerOlder(id) ? `${S.name}누나` : S.name;   // 연상이면 "미지누나"로 저장
+    const lines = SAVED_AS[id](nm);
+    if (playerOlder(id)) lines.forEach(x => typeof x === 'string' && x.includes(nm) && RAW_LINES.add(x));   // 누나 호칭 변환 안 거치게
+    const ok = await flirtSay(id, ci, 'saved', lines);
     if (ok && id === 'jay') S.savedAsk = id;
     return ok;
   }
